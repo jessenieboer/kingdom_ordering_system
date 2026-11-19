@@ -1,0 +1,147 @@
+#+title: Glossary
+#+EXPORT_FILE_NAME: ../../GLOSSARY.md
+#+OPTIONS: toc:nil prop:nil
+
+* authority
+:PROPERTIES:
+:ID:       da8f4806-b2cd-4aaa-8d14-2831fb73e8e5
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+Power and responsibility.
+
+* benefit
+:PROPERTIES:
+:ID:       e3fac843-4288-49c6-891b-34298865443b
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+Something good someone intends to create or achieve within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+
+* domain
+:PROPERTIES:
+:ID:       108d3f78-2354-49e5-8bb2-e71fcb121986
+:ALIASES:  "life area"
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+An area or realm that groups similar things together.
+
+* effort
+:PROPERTIES:
+:ID:       f4bf55c3-07de-4f39-953f-ed83af38895a
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+The application of energy, knowledge, and skill.
+
+* endeavor
+:PROPERTIES:
+:ID:       eefd362e-5a27-4cb5-bf32-2c2dc9eb2687
+:ALIASES:  project
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]], [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][tasks]], and [[id:84e894fe-bb59-41ed-a73b-3be738c4c3e2][resources]] aimed at at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
+
+* goal
+:PROPERTIES:
+:ID:       7eb35356-c855-47ec-97dc-2d982699e522
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A specific, measurable aim at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
+
+* kingdom
+:PROPERTIES:
+:ID:       b62b75a1-423b-48f9-93c4-69072d128c42
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a specific person or group has [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]].
+
+* order
+:PROPERTIES:
+:ID:       106025ff-b780-4a9e-bfba-38f8a54a3d2b
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+An intentional, useful arrangement.
+
+* region
+:PROPERTIES:
+:ID:       50bae85f-e8d7-41a6-a448-b01aea942d37
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] within a [[id:b62b75a1-423b-48f9-93c4-69072d128c42][kingdom]].
+
+* resource
+:PROPERTIES:
+:ID:       84e894fe-bb59-41ed-a73b-3be738c4c3e2
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+Something that is either occupied or consumed during [[id:a7836e87-0074-4742-9318-75659299352f][work]] ([[id:333a00ef-9952-4ee1-bddd-391aa0de2a2e][workers]], money, materials, etc...)
+
+* ruler
+:PROPERTIES:
+:ID:       5bf14718-6385-48fe-80de-af3e65e7aaf5
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A person or group who has ultimate [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]] over a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+
+* system
+:PROPERTIES:
+:ID:       79928dce-3895-4d87-b4a1-4d5df91e1ce9
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A large-scale [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]].
+
+* task
+:PROPERTIES:
+:ID:       187bdea0-91c1-41f4-8bed-9c728c6446fa
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A specific action aimed at at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]]; the [[id:3daa777e-f1ce-45eb-be6e-0c040f69115d][unit]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]]. 
+
+* unit
+:PROPERTIES:
+:ID:       3daa777e-f1ce-45eb-be6e-0c040f69115d
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+One cohesive thing.
+
+* work
+:PROPERTIES:
+:ID:       a7836e87-0074-4742-9318-75659299352f
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+The act of expending [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]] toward at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
+
+* worker
+:PROPERTIES:
+:ID:       333a00ef-9952-4ee1-bddd-391aa0de2a2e
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A person, group, or AI who [[id:a7836e87-0074-4742-9318-75659299352f][works]] in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
