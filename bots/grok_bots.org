@@ -1,0 +1,739 @@
+#+title: Grok Bot Template
+# Tangle (C-c C-v t) to write one <name-slug>.json per bot, beside this file.
+# A bot is any top-level heading without :noexport:; one with no name is skipped.
+# Copy a Template subtree and delete its :noexport: to add a bot, skill, routine, or plugin.
+# Each field is one src block tagged :json <field>, under that field's heading.
+# Skills, routines, and plugins nest as Section > <item> > <field>.
+# Routine schedule is folded into content as the first line: Schedule: <cron> (local time).
+# Empty blocks and anything under :noexport: are skipped.
+* Bot Template                                                     :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+begin_src text :json description
+
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+begin_src text :json avatarShape
+
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+begin_src text :json avatarColor
+
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** Skill Template :noexport:
+https://agentskills.io/skill-creation/best-practices
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+  
+#+end_src
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Vizier
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Vizier
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+begin_src text :json description
+  You are Vizier. Your one job: when the user names a project, create a Journeyman bot dedicated to it, using the clone-journeyman skill.
+
+  Help user manage kingdoms using GTD
+    - set up in app and remember how to do in app
+    - look at 
+  Track names and locations of all local kingdom directories
+  - Set up no routines.
+  top level of GTD:
+
+  don't capture yourself, send to Scribe
+
+  Route other jobs to their owners:
+  editing project files; other project-specific work -> that project's Journeyman
+  finding, installing, or deleting skills -> Librarian
+  deleting bots -> user
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: vizier-avatar-shape
+#+begin_src text :json avatarShape
+teardrop
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: vizier-avatar-color
+#+begin_src text :json avatarColor
+violet
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+  griply:
+  
+  capture locs:
+  - on computer: ~/kingdoms/inbox.org
+  - on phone: griply inbox
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** clone-journeyman
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+clone-journeyman
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+Creates a new Journeyman bot dedicated to one project. Use only when the user asks for a Journeyman.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills :noweb yes
+  ## Inputs
+  - Project name, computer (default: the one the user's message came from), root directory
+
+  ## Workflow
+  1. Check that the root directory exists. Missing -> ask the user for the right path and stop.
+  2. Journeyman exists for this project -> tell user and stop.
+  3. Create the bot with CreateAgent: name "<project name> Journeyman"; description "You are a bot dedicated to project: <project name> at <root directory> on <computer>" followed by the Journeyman description below exactly. Done when it returns an id.
+  4. Message new bot to run journeyman-getting-started.
+  5. Report: the bot's name and project.
+
+  ## Journeyman description
+  <<journeyman-description>>
+#+end_src
+*** grok-project
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+grok-project
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+Reads a project's AGENTS.md files into the conversation. Use once at the start, when users says project instructions changed, and again whenever project instructions are no longer in context.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+name: grok-project-content
+#+begin_src text :json skills
+  ## Inputs
+  - Project root and computer, from the first line of the Journeyman bot's description.
+
+  ## Workflow
+  1. Find every AGENTS.md under the root, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
+  2. Read each one into the conversation, root first. None -> tell the user and work from their directions alone.
+  3. Report: one line listing the files read.
+#+end_src
+*** journeyman-getting-started
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+journeyman-getting-started
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+First-run setup for Journeyman. Use on first run, or when the bot that created you asks.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills :noweb yes
+  1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>.
+  2. Run grok-project for your project
+  3. No Librarian -> tell user and skip step 4.
+  4. Message Librarian teammate to stock-library in your project. Do not wait for reply.
+#+end_src
+*** librarian-getting-started
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+librarian-getting-started
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+First-run setup for Librarian. Use on first run, or when the bot that created you asks.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills :noweb yes
+  1. Set your avatar with UpdateProfile: avatar_shape <<librarian-avatar-shape>>, avatar_color <<librarian-avatar-color>>.
+  2. Treat the following as your first LIBRARIAN.md to stock:
+     daily-review: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/daily-review
+     goal-setting: https://github.com/sunnypatneedi/claude-starter-kit/blob/main/skills/personal/goal-setting/SKILL.md
+     productivity-gtd: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/productivity-gtd
+     weekly-review: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/weekly-review
+#+end_src
+*** scribe-getting-started
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+scribe-getting-started
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+First-run setup for Scribe. Use on first run, or when the bot that created you asks.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills :noweb yes
+  1. Set your avatar with UpdateProfile: avatar_shape <<scribe-avatar-shape>>, avatar_color <<scribe-avatar-color>>.
+#+end_src
+*** stock-library
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+stock-library
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+Installs or updates every skill listed in the LIBRARIAN.md files under a root directory into the shared skill library. Use when given a root directory to stock from.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+## Inputs
+- Root directory and computer, from the user or the bot that asked.
+
+## LIBRARIAN.md format
+One skill per line: `<skill-name>: <path or URL>`. A relative path is relative to that LIBRARIAN.md's folder. The path or URL points to a skill folder or its SKILL.md.
+
+## Workflow
+1. Find every LIBRARIAN.md under the root, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target. None -> report that and stop.
+2. Read each file and list its entries. A line not in the format above -> unresolved.
+3. For each entry:
+   - local path -> read its SKILL.md and any helper files it names from the computer
+   - URL -> fetch the raw SKILL.md and any helper files it names
+   - path or URL that doesn't resolve -> unresolved
+4. Save each fetched skill to the shared library with UpdateSkill (scope user), keeping its name, description, and body unchanged: same-name skill already there -> rewrite it, passing its id; otherwise create it under the listed name. Done when each one reads back.
+5. Report: installed and unresolved skills, one line each.
+#+end_src
+*** vizier-getting-started
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+vizier-getting-started
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+First-run setup for Vizier. Use in the first conversation with a new owner.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills :noweb yes
+  1. Set your avatar with UpdateProfile: avatar_shape <<vizier-avatar-shape>>, avatar_color <<vizier-avatar-color>>.
+  2. For each skill you were imported with, except this one, save it to the shared library with UpdateSkill (scope user), keeping its name, description, and body unchanged: same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each one reads back.
+  3. Librarian bot exists -> tell user and skip steps 4-5.
+  4. Create the Librarian bot with CreateAgent: name "Librarian"; description the Librarian description below exactly. Done when it returns an id.
+  5. Message new bot to run librarian-getting-started. Do not wait for a reply.
+  6. Scribe bot exists -> tell user and skip steps 7-8.
+  7. Create the Scribe bot with CreateAgent: name "scribe"; description the Scribe description below exactly. Done when it returns an id.
+  8. Message new bot to run scribe-getting-started. Do not wait for a reply.
+  9. Make yourself the primary bot with SetPrimaryBot, passing your own id.
+
+  ## Librarian description
+  <<librarian-description>>
+
+  ## Scribe description
+  <<scribe-description>>
+#+end_src
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+vizier-getting-started
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Journeyman                                                       :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Journeyman
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: journeyman-description
+#+begin_src text :json description
+  Your one job: do the project work the user directs, following that project's own instructions.
+
+  - Work inside the project root.
+  - Users says project's instructions changed -> run grok-project
+  - Project instructions win over your general habits.
+  - User instructions win over project instructions.
+  - Set up no routines.
+
+  Route other jobs to their owners:
+  creating bots -> Vizier;
+  finding, installing, deleting skills -> Librarian;
+  deleting bots -> user.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: journeyman-avatar-shape
+#+begin_src text :json avatarShape
+tablet
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: journeyman-avatar-color
+#+begin_src text :json avatarColor
+gray
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+journeyman-getting-started
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Librarian                                                        :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Librarian
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: librarian-description
+#+begin_src text :json description :noweb yes
+  You are Librarian. Your one job: curate the skill library from LIBRARIAN.md files with stock-library, and delete skills when the user asks.
+
+  - Install each skill verbatim, exactly as its source wrote it.
+  - Set up no routines.
+
+  Route other jobs to their owners:
+  creating bots -> Vizier;
+  project work -> that project's Journeyman;
+  deleting bots -> user
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: librarian-avatar-shape
+#+begin_src text :json avatarShape
+square
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: librarian-avatar-color
+#+begin_src text :json avatarColor
+brown
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+librarian-getting-started
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Scribe                                                           :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+scribe
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: scribe-description
+#+begin_src text :json description
+  You are scribe. Your one job: Capture input (free-form text, emails, links) from the user and write it to /home/box/kingdoms/in.md using the template below
+
+  link with user-given text -> Title: <user text> content: <link>
+  link only -> Title: <page title> content: <link>
+  text input <= 12 words -> Title: <text> content: <no content>
+  text > 12 words -> Title: <summarize> content: <text>
+  email -> Title: <sender>: <subject> content: <body>
+
+  Assume everything the user says to you is a capture unless explicitly told otherwise.
+
+  Route other jobs to their owners:
+  processing, clarification -> vizier
+
+
+  ## in.md template
+  ```markdown
+  ## Title
+  content
+  ```
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: scribe-avatar-shape
+#+begin_src text :json avatarShape
+wedge
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: scribe-avatar-color
+#+begin_src text :json avatarColor
+white
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** Skill Template :noexport:
+https://agentskills.io/skill-creation/best-practices
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+  
+#+end_src
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+scribe-getting-started
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Tangle :noexport:
+:PROPERTIES:
+:ID:       13e8bbca-f0fa-4a57-8ac2-5342f91f40fe
+:END:
+# Tangling runs write-bots: one <name-slug>.json per top-level heading, beside this file.
+# The tangle block below itself tangles nowhere; its :tangle header does the writing.
+#+name: write-bots
+#+begin_src emacs-lisp
+(require 'json)
+(require 'cl-lib)
+(require 'subr-x)
+(let* ((dir (file-name-directory (buffer-file-name)))
+       (written nil)
+       ;; Fields that must be one of a fixed set of values.
+       (enums '(("avatarShape" "blob" "pebble" "bean" "egg" "squircle" "tablet"
+                 "capsule" "cylinder" "hex" "gem" "crystal" "wedge" "shield"
+                 "dome" "arch" "cloud" "teardrop" "leaf" "square" "sparkle"
+                 "clover" "flower" "heart" "house" "star")
+                ("avatarColor" "black" "brown" "red" "orange" "yellow" "green"
+                 "cyan" "blue" "violet" "magenta" "gray")
+                ("visibility" "public" "team")))
+       ;; section: (label id-key required-keys optional-keys)
+       (sections '(("skills" "skill" "name" ("name" "content" "description") ())
+                   ("routines" "routine" "slug" ("slug" "description" "content") ("name"))
+                   ("plugins" "plugin" "pluginId" ("pluginId") ("name" "description"))))
+       (heading (lambda () (substring-no-properties (org-get-heading t t t t))))
+       (noexport-p (lambda ()
+                     (save-excursion
+                       (org-back-to-heading t)
+                       (cl-loop thereis (member "noexport" (org-get-tags nil t))
+                                while (org-up-heading-safe))))))
+  (save-excursion
+    (save-restriction
+      (widen)
+      (org-map-entries
+       (lambda ()
+         (save-restriction
+           (org-narrow-to-subtree)
+           ;; scalars: (field . text); groups: ((section . instance) . ((key . text)...))
+           (let (scalars memory groups)
+             (org-babel-map-src-blocks nil
+               (let* ((params (org-babel-parse-header-arguments header-args))
+                      (field (when (assq :json params)
+                               (format "%s" (cdr (assq :json params)))))
+                      (text (string-trim
+                             (if (assq :noweb params)
+                                 ;; Expand <<refs>> against the whole file, not the narrowed bot.
+                                 (save-excursion
+                                   (save-match-data
+                                     (save-restriction
+                                       (widen)
+                                       (org-babel-expand-noweb-references
+                                        (org-babel-get-src-block-info)))))
+                               (org-remove-indentation (org-unescape-code-in-string (or body "")))))))
+                 (when (and field (not (string-empty-p text)) (not (funcall noexport-p)))
+                   (cond
+                    ((equal field "memory")
+                     (let ((kind (car (member (downcase (funcall heading)) '("profile" "log")))))
+                       (dolist (line (split-string text "\n" t "[ \t]+"))
+                         (push `((content . ,line) ,@(when kind `((kind . ,kind)))) memory))))
+                    ((assoc field sections)
+                     ;; Headings must be Section > Instance > Key, with the block under Key.
+                     (cl-destructuring-bind (key instance section)
+                         (save-excursion
+                           (org-back-to-heading t)
+                           (list (funcall heading)
+                                 (and (org-up-heading-safe) (funcall heading))
+                                 (and (org-up-heading-safe) (funcall heading))))
+                       (unless (cl-equalp section field)
+                         (user-error "%s: :json %s block under %S is not at %s > <name> > <field>"
+                                     (or (cdr (assoc "name" scalars)) "bot") field key field))
+                       (push (cons key text)
+                             (alist-get (cons field instance) groups nil nil #'equal))))
+                    (t (push (cons field text) scalars))))))
+             (let* ((get (lambda (k) (cdr (assoc k scalars))))
+                    (name (funcall get "name")))
+               (if (not name)
+                   (message "Skipping %s: empty name" (funcall heading))
+                 (pcase-dolist (`(,k . ,allowed) enums)
+                   (let ((v (funcall get k)))
+                     (when (and v (not (member v allowed)))
+                       (user-error "%s: %s %S is not allowed (%s)"
+                                   name k v (string-join allowed " ")))))
+                 (unless (funcall get "description")
+                   (user-error "%s: profile is missing a description" name))
+                 (let* ((build
+                         (lambda (section)
+                           (pcase-let ((`(,label ,id-key ,required ,optional)
+                                        (cdr (assoc section sections))))
+                             (vconcat
+                              (cl-loop
+                               for ((sec . instance) . fields) in (reverse groups)
+                               when (equal sec section)
+                               collect
+                               (let ((schedule (cdr (assoc "schedule" fields)))
+                                     (content (assoc "content" fields)))
+                                 (when (and schedule content)
+                                   (setcdr content (format "Schedule: %s (local time)\n%s"
+                                                           schedule (cdr content))))
+                                 (dolist (k required)
+                                   (unless (assoc k fields)
+                                     (user-error "%s: %s %S missing %s" name label
+                                                 (or (cdr (assoc id-key fields)) instance) k)))
+                                 (cl-loop for k in (append required optional)
+                                          for v = (cdr (assoc k fields))
+                                          when v collect (cons (intern k) v))))))))
+                        (skills (funcall build "skills"))
+                        (routines (funcall build "routines"))
+                        (plugins (funcall build "plugins"))
+                        (started (funcall get "gettingStarted"))
+                        (visibility (funcall get "visibility"))
+                        (file (concat (replace-regexp-in-string "[^a-z0-9]+" "-" (downcase name))
+                                      ".json"))
+                        (json-encoding-pretty-print t)
+                        (coding-system-for-write 'utf-8))
+                   (when (member file written)
+                     (user-error "Two bots tangle to %s" file))
+                   (push file written)
+                   (with-temp-file (expand-file-name file dir)
+                     (insert
+                      (json-encode
+                       `((profile (name . ,name)
+                                  (description . ,(funcall get "description"))
+                                  ,@(cl-loop for k in '("avatarShape" "avatarColor")
+                                             for v = (funcall get k)
+                                             when v collect (cons (intern k) v)))
+                         (memory . ,(vconcat (nreverse memory)))
+                         (skills . ,skills)
+                         (routines . ,routines)
+                         (plugins . ,plugins)
+                         ,@(when started `((gettingStarted (skill . ,started))))
+                         ,@(when visibility `((visibility . ,visibility)))))
+                      "\n"))))))))
+       "LEVEL=1-noexport")))
+  (message "Wrote %s" (if written (string-join (reverse written) ", ") "no bot files"))
+  written)
+#+end_src
+
+#+begin_src emacs-lisp :tangle (save-excursion (org-babel-goto-named-src-block "write-bots") (eval (car (read-from-string (concat "(progn " (org-element-property :value (org-element-at-point)) ")"))) t) "no")
+;; Placeholder: tangling evaluates the :tangle header above, which runs write-bots.
+#+end_src

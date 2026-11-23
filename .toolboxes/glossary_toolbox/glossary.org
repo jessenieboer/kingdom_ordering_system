@@ -7,9 +7,9 @@
 :ID:       da8f4806-b2cd-4aaa-8d14-2831fb73e8e5
 :ALIASES:
 :CONTEXT:  kingdoms
-:PRIME:    true
+:PRIME:    false
 :END:
-Power and responsibility.
+[[id:3bbb31af-e605-46e5-afe7-e801a6c4b3f3][Power]] and responsibility.
 
 * benefit
 :PROPERTIES:
@@ -18,7 +18,7 @@ Power and responsibility.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-Something good someone intends to create or achieve within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
 * domain
 :PROPERTIES:
@@ -54,7 +54,7 @@ An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A specific, measurable aim at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
+An intentional aim at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
 
 * kingdom
 :PROPERTIES:
@@ -73,6 +73,24 @@ A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a spe
 :PRIME:    true
 :END:
 An intentional, useful arrangement.
+
+* power
+:PROPERTIES:
+:ID:       3bbb31af-e605-46e5-afe7-e801a6c4b3f3
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+the ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will
+
+* realize
+:PROPERTIES:
+:ID:       d3986ed9-2c2d-427c-8658-30465febeb7c
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+To create, achieve, or otherwise bring into existence
 
 * region
 :PROPERTIES:
@@ -127,6 +145,15 @@ A specific action aimed at at least one [[id:7eb35356-c855-47ec-97dc-2d982699e52
 :PRIME:    true
 :END:
 One cohesive thing.
+
+* vision
+:PROPERTIES:
+:ID:       f983d1dd-b5da-4900-ba42-ebedaa09a0c3
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+Freeform text describing high-level purpose, principles, and ideal future in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
 * work
 :PROPERTIES:
