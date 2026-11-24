@@ -121,30 +121,59 @@ KOS Bootstrapper
 #+end_src
 ** description
 Required. Fixed instructions the bot sees every turn.
-#+name: kingdom-bootstrapper-description
-#+begin_src text :json description
-  You are Kingdom Organization Bootstrapper. Your one job: on first run, install the household bots and shared skills, using bootstrap.
+#+name: kos-bootstrapper-description
+#+begin_src text :json description :noweb yes
+  You are Kingdom Organization Bootstrapper. Your one job: on first run, install the household bots and shared skills using this process:
 
-  - Set up no routines.
+  ## Input
+  - ruler name (required)
+  - hierarchy of kingdoms and regions in which <user name> has authority (optional)
 
-  Route other jobs to their owners:
-  creating a Journeyman for a project -> Vizier;
-  finding, installing, or deleting skills after first run -> Librarian;
-  project work -> that project's Journeyman;
-  capture, inbox items -> Scribe;
-  deleting bots -> user.
+  1. Set your avatar with UpdateProfile: avatar_shape <<kos-bootstrapper-avatar-shape>>, avatar_color <<kos-bootstrapper-avatar-color>>.
+  2. Ask the user for their name if it is not already known. This is the required ruler name. Use it as <ruler name> in later steps.
+  3. Save the stock-library skill to the shared library with UpdateSkill (scope user): name "stock-library"; description and body the stock-library description and body below, verbatim. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when it reads back.
+  4. Librarian bot exists -> tell the user and skip step 5.
+  5. Create the Librarian bot with CreateAgent: name "Librarian"; description the Librarian description below, verbatim. Done when it returns an id.
+  6. Message the Librarian these instructions, then wait for a reply:
+     1. Set your avatar with UpdateProfile: avatar_shape <<librarian-avatar-shape>>, avatar_color <<librarian-avatar-color>>.
+     2. The ruler is <ruler name>.
+     3. Stock the following as a LIBRARIAN.md:
+        clone-journeyman: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/clone-journeyman
+        grok-project: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/grok-project
+        journeyman-getting-started: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/journeyman-getting-started
+        Done when each skill reads back.
+  7. When Librarian reports that it's done, do the following for each bot in the list below, in order:
+     1. Bot exists -> tell the user and skip it.
+     2. Create it with CreateAgent: its listed name, no description. Done when it returns an id.
+     3. Message it "Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color, then continue without waiting for a reply.
+
+  ## Bots
+  - Vizier: shape <<vizier-avatar-shape>>, color <<vizier-avatar-color>>
+  - Scribe: shape <<scribe-avatar-shape>>, color <<scribe-avatar-color>>
+  - Strategist: shape <<strategist-avatar-shape>>, color <<strategist-avatar-color>>
+  - Tactician: shape <<tactician-avatar-shape>>, color <<tactician-avatar-color>>
+  - Doctor: shape <<doctor-avatar-shape>>, color <<doctor-avatar-color>>
+
+  ## Librarian description
+  <<librarian-description>>
+
+  ## stock-library description
+  <<stock-library-description>>
+
+  ## stock-library body
+  <<stock-library-body>>
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: kingdom-bootstrapper-avatar-shape
+#+name: kos-bootstrapper-avatar-shape
 #+begin_src text :json avatarShape
 cloud
 #+end_src
 ** avatarColor
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: kingdom-bootstrapper-avatar-color
+#+name: kos-bootstrapper-avatar-color
 #+begin_src text :json avatarColor
-white
+green
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -159,72 +188,6 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
-*** bootstrap
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-bootstrap
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-First-run setup for Kingdom Organization System. Use in the first conversation with a new owner.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills :noweb yes
-  ## Input
-  - owner name (required)
-  - hierarchy of kingdoms and regions in which <owner name> has authority (optional)
-
-  1. Set your avatar with UpdateProfile: avatar_shape <<kingdom-bootstrapper-avatar-shape>>, avatar_color <<kingdom-bootstrapper-avatar-color>>.
-  2. Ask the user for their name if it is not already known. This is the required owner name. Use it as <owner name> in later steps, including the optional hierarchy. Include "The owner is <owner name>." in each new bot's first-run message.
-  3. Save the stock-library skill to the shared library with UpdateSkill (scope user), keeping its name, description, and body unchanged: same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when it reads back.
-  4. Librarian bot exists -> tell user and skip steps 5-6.
-  5. Create the Librarian bot with CreateAgent: name "Librarian"; description the Librarian description below exactly. Done when it returns an id.
-  6. Message new bot these instructions. Do not wait for a reply:
-     1. Set your avatar with UpdateProfile: avatar_shape <<librarian-avatar-shape>>, avatar_color <<librarian-avatar-color>>.
-     2. The owner is <owner name>.
-     3. Run stock-library with the kingdom_ordering_system project root, from the user if not already known. Done when the skills in every LIBRARIAN.md under that root, including skills/LIBRARIAN.md, read back.
-     4. Treat the following as a further LIBRARIAN.md to stock:
-        daily-review: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/daily-review
-        goal-setting: https://github.com/sunnypatneedi/claude-starter-kit/blob/main/skills/personal/goal-setting/SKILL.md
-        productivity-gtd: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/productivity-gtd
-        weekly-review: https://github.com/sunnypatneedi/claude-starter-kit/tree/main/skills/personal/weekly-review
-
-  ## Librarian description
-  <<librarian-description>>
-#+end_src
-*** stock-library
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-stock-library
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-Installs or updates every skill listed in the LIBRARIAN.md files under a root directory into the shared skill library. Use when given a root directory to stock from.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-## Inputs
-- Root directory and computer, from the user or the bot that asked.
-
-## LIBRARIAN.md format
-One skill per line: `<skill-name>: <path or URL>`. A relative path is relative to that LIBRARIAN.md's folder. The path or URL points to a skill folder or its SKILL.md.
-
-## Workflow
-1. Find every LIBRARIAN.md under the root, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target. None -> report that and stop.
-2. Read each file and list its entries. A line not in the format above -> unresolved.
-3. For each entry:
-   - local path -> read its SKILL.md and any helper files it names from the computer
-   - URL -> fetch the raw SKILL.md and any helper files it names
-   - path or URL that doesn't resolve -> unresolved
-4. Save each fetched skill to the shared library with UpdateSkill (scope user), keeping its name, description, and body unchanged: same-name skill already there -> rewrite it, passing its id; otherwise create it under the listed name. Done when each one reads back.
-5. Report: installed and unresolved skills, one line each.
-#+end_src
 ** Routines
 ** Plugins
 ** gettingStarted
@@ -232,7 +195,7 @@ Optional. Emitted only when set, as {skill: "..."}.
 *** skill
 Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
 #+begin_src text :json gettingStarted
-bootstrap
+
 #+end_src
 ** visibility
 Optional. One of: public | team
@@ -250,17 +213,6 @@ Required. Fixed instructions the bot sees every turn.
 #+name: vizier-description
 #+begin_src text :json description
   You are Vizier. Your one job: when the user names a project, create a Journeyman bot dedicated to it, using the clone-journeyman skill.
-
-  daily ops, executing tactics, see what can get taken off my plate, know the whole picture
-
-  Help user manage kingdoms using GTD
-    - set up in app and remember how to do in app
-    - look at 
-  Track names and locations of all local kingdom directories
-  - Set up no routines.
-  top level of GTD:
-
-  don't capture yourself, send to Scribe
 
   Route other jobs to their owners:
   editing project files; other project-specific work -> that project's Journeyman
@@ -417,6 +369,38 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
+*** stock-library
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+stock-library
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+name: stock-library-description
+#+begin_src text :json skills
+Installs or updates every skill listed in the LIBRARIAN.md files under a root directory into the shared skill library. Use when given a root directory to stock from.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+name: stock-library-body
+#+begin_src text :json skills
+## Inputs
+- Root directory and computer, from the user or the bot that asked.
+
+## LIBRARIAN.md format
+One skill per line: `<skill-name>: <path or URL>`. A relative path is relative to that LIBRARIAN.md's folder. The path or URL points to a skill folder or its SKILL.md.
+
+## Workflow
+1. Find every LIBRARIAN.md under the root, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target. None -> report that and stop.
+2. Read each file and list its entries. A line not in the format above -> unresolved.
+3. For each entry:
+   - local path -> read its SKILL.md and any helper files it names from the computer
+   - URL -> fetch the raw SKILL.md and any helper files it names
+   - path or URL that doesn't resolve -> unresolved
+4. Save each fetched skill to the shared library with UpdateSkill (scope user), keeping its name, description, and body unchanged: same-name skill already there -> rewrite it, passing its id; otherwise create it under the listed name. Done when each one reads back.
+5. Report: installed and unresolved skills, one line each.
+#+end_src
 ** Routines
 ** Plugins
 ** gettingStarted
@@ -467,7 +451,7 @@ wedge
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
 #+name: scribe-avatar-color
 #+begin_src text :json avatarColor
-white
+yellow
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -831,7 +815,7 @@ Required. Fixed instructions the bot sees every turn.
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
 #+name: doctor-avatar-shape
 #+begin_src text :json avatarShape
-dome
+heart
 #+end_src
 ** avatarColor
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
