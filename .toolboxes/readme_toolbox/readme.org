@@ -27,6 +27,10 @@ implementation
 started in griply so i could get going faster and so that i could iterate on the system before building a platform-independent solution
 
 moved to box because beorg works with it
+
+project vs endeavor:
+- gtd uses its own def of project
+- endeavor is a better term for something that doesn't have a "product" like an effort to learn something
 *** To Do
 *** Contributing
 * By Whom :noexport:
