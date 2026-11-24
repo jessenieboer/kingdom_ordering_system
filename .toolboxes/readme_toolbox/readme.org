@@ -6,6 +6,12 @@
 
 * What
 ** Features :noexport:
+conceptual model
+
+implementation
+- grok bot + org + box
+- grok bot + griply
+
 * Why
 * For Whom :noexport:
 * How :noexport:
@@ -18,6 +24,9 @@
 ** Development :noexport:
 *** Instructions
 *** Important Decisions
+started in griply so i could get going faster and so that i could iterate on the system before building a platform-independent solution
+
+moved to box because beorg works with it
 *** To Do
 *** Contributing
 * By Whom :noexport:

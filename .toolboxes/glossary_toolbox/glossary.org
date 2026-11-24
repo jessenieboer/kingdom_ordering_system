@@ -29,6 +29,15 @@ Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] wi
 :END:
 An area or realm that groups similar things together.
 
+* dream
+:PROPERTIES:
+:ID:       8557cd0d-2e53-48af-b4e8-f43bfbbc76f3
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] with no [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]] aiming at it.
+
 * effort
 :PROPERTIES:
 :ID:       f4bf55c3-07de-4f39-953f-ed83af38895a
@@ -41,7 +50,7 @@ The application of energy, knowledge, and skill.
 * endeavor
 :PROPERTIES:
 :ID:       eefd362e-5a27-4cb5-bf32-2c2dc9eb2687
-:ALIASES:  project
+:ALIASES:
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
@@ -55,6 +64,15 @@ An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4
 :PRIME:    false
 :END:
 An intentional aim at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
+
+* inbox
+:PROPERTIES:
+:ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+A directory where captures (text files, voice transcriptions, links) go.
 
 * kingdom
 :PROPERTIES:
@@ -82,6 +100,15 @@ An intentional, useful arrangement.
 :PRIME:    false
 :END:
 the ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will
+
+* project
+:PROPERTIES:
+:ID:       1c64f5c6-f5ba-4db7-a133-bb2574d04fef
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]] that takes more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete.
 
 * realize
 :PROPERTIES:
@@ -131,7 +158,7 @@ A large-scale [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]].
 * task
 :PROPERTIES:
 :ID:       187bdea0-91c1-41f4-8bed-9c728c6446fa
-:ALIASES:
+:ALIASES:  action
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
