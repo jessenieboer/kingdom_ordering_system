@@ -1,12 +1,12 @@
 ---
-name: grok-project
-description: Reads a project's AGENTS.md files into context. Use at the start of project work, when the user says the project instructions changed, or when they have dropped out of context.
+name: grok-endeavor
+description: Reads an endeavor's AGENTS.md files into context. Use at the start of endeavor work, when the user says the endeavor's instructions changed, or when they have dropped out of context.
 ---
 
-# grok-project
+# grok-endeavor
 
 ## Inputs
-- Project root and computer, from the first line of the Journeyman bot's description.
+- Endeavor root directory and computer, from the first line of the Journeyman bot's description.
 
 ## Workflow
 1. Find every AGENTS.md under the root, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
