@@ -137,22 +137,27 @@ Required. Fixed instructions the bot sees every turn.
   6. Message the Librarian these instructions. Done when Librarian reports back.
      1. Set your avatar with UpdateProfile: avatar_shape <<librarian-avatar-shape>>, avatar_color <<librarian-avatar-color>>.
      2. The ruler is <ruler name>.
-     3. Run stock-library on this pasted list:
-        clone-journeyman: github:jessenieboer/kingdom_ordering_system@jn:skills/clone-journeyman/SKILL.md
-        grok-project: github:jessenieboer/kingdom_ordering_system@jn:skills/grok-project/SKILL.md
-        journeyman-getting-started: github:jessenieboer/kingdom_ordering_system@jn:skills/journeyman-getting-started/SKILL.md
-        find-skills: github:jessenieboer/kingdom_ordering_system@jn:skills/find-skills/SKILL.md
-        Done when each skill reads back.
-  7. Librarian reports any unresolved skill -> abort: report the unresolved skills to the ruler and stop.
-  8. For each bot in Bots below, in order. Done when every listed bot exists.
+     3. Connect your GitHub connector. Check it with GetMcpServerStatus:
+        - connected -> nothing to do
+        - no GitHub row -> SearchPlugins "github", then InstallPlugin with its plugin id
+        - needsAuth or needsGrant -> AuthenticateMcpServer with its server id and account_label "default", so the ruler gets the connect card
+        Done when GetMcpServerStatus shows GitHub connected, or the ruler declines.
+  7. Librarian reports the GitHub connector not connected -> abort: tell the ruler and stop.
+  8. Message the Librarian "Run stock-library on this pasted list:", followed by these lines. Done when Librarian reports back.
+     clone-journeyman: github:jessenieboer/kingdom_ordering_system@jn:skills/clone-journeyman/SKILL.md
+     grok-project: github:jessenieboer/kingdom_ordering_system@jn:skills/grok-project/SKILL.md
+     journeyman-getting-started: github:jessenieboer/kingdom_ordering_system@jn:skills/journeyman-getting-started/SKILL.md
+     find-skills: github:jessenieboer/kingdom_ordering_system@jn:skills/find-skills/SKILL.md
+  9. Librarian reports any unresolved skill -> abort: report the unresolved skills to the ruler and stop.
+  10. For each bot in Bots below, in order. Done when every listed bot exists.
      1. Bot exists -> tell the user and skip it.
      2. Create it with CreateAgent using only its listed name. Done when it returns an id.
      3. Message it "Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color, then continue without waiting for a reply.
-  9. Ask the ruler for their hierarchy, unless they already gave it, and for a parent folder to hold it. No hierarchy -> skip to step 10. Lay out one folder per kingdom under the parent, with one folder per region inside its kingdom:
+  11. Ask the ruler for their hierarchy, unless they already gave it, and for a parent folder to hold it. No hierarchy -> skip to step 12. Lay out one folder per kingdom under the parent, with one folder per region inside its kingdom:
      - Box connector available -> find the parent in the ruler's Box.com account with search_folders_by_name, list it with list_folder_content_by_folder_id, and add each missing folder with create_folder.
      - Ruler has no Box account -> create the same folders under the parent directory in /workspace on your computer.
      Done when every kingdom and region has a folder.
-  10. Report to the ruler: bots created or skipped, skills stocked, and where the hierarchy lives.
+  12. Report to the ruler: bots created or skipped, skills stocked, and where the hierarchy lives.
 
   ## Bots
   - Vizier: shape <<vizier-avatar-shape>>, color <<vizier-avatar-color>>
