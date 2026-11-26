@@ -36,7 +36,7 @@ An area or realm that groups similar things together.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] with no [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]] aiming at it.
+A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] hasn't committed to yet.
 
 * effort
 :PROPERTIES:
@@ -63,16 +63,16 @@ An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-An intentional aim at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
+A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] has committed to.
 
-* inbox
+* kos inbox
 :PROPERTIES:
 :ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
 :ALIASES:
 :CONTEXT:  kingdoms
 :PRIME:    true
 :END:
-A directory where captures (text files, voice transcriptions, links) go.
+A ruler-scoped directory where captures (text files, voice transcriptions, links) go.
 
 * kingdom
 :PROPERTIES:
@@ -145,6 +145,15 @@ Something that is either occupied or consumed during [[id:a7836e87-0074-4742-931
 :PRIME:    false
 :END:
 A person or group who has ultimate [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]] over a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+
+* strategy
+:PROPERTIES:
+:ID:       6699c1ae-f19a-4f28-bc07-68e0b69b83eb
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+How to achieve a [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
 
 * system
 :PROPERTIES:
