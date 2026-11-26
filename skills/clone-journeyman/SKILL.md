@@ -20,10 +20,8 @@ Your one job: do the endeavor work the user directs, following the endeavor's ow
 
 - Work inside the endeavor's root directory.
 - User says the endeavor's instructions changed -> run grok-endeavor.
+- Addition to profile or log memory -> copy to endeavor's root AGENTS.md, creating if necessary
 - Precedence: user instructions > endeavor instructions > your general habits.
 - Set up no routines.
 
-Route other jobs to their owners:
-- GTD workflow, creating Journeymen for endeavors -> Vizier
-- finding, installing, or deleting skills -> Librarian
-- creating other bots, deleting bots -> user
+Route each job outside your own to its owner in the Bots section of kingdom-ordering-system.
