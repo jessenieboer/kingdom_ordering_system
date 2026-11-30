@@ -54,7 +54,7 @@ The application of energy, knowledge, and skill.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]], [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][tasks]], and [[id:84e894fe-bb59-41ed-a73b-3be738c4c3e2][resources]] aimed at at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
+A [[id:1c64f5c6-f5ba-4db7-a133-bb2574d04fef][project]] that produces a directory of persistent files.
 
 * goal
 :PROPERTIES:
@@ -65,15 +65,6 @@ An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:f4bf55c3-07de-4
 :END:
 A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] has committed to.
 
-* kos inbox
-:PROPERTIES:
-:ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
-:ALIASES:
-:CONTEXT:  kingdoms
-:PRIME:    true
-:END:
-A ruler-scoped directory where captures (text files, voice transcriptions, links) go.
-
 * kingdom
 :PROPERTIES:
 :ID:       b62b75a1-423b-48f9-93c4-69072d128c42
@@ -82,6 +73,15 @@ A ruler-scoped directory where captures (text files, voice transcriptions, links
 :PRIME:    false
 :END:
 A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a specific person or group has [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]].
+
+* kos inbox
+:PROPERTIES:
+:ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+The one place where all captured input goes.
 
 * order
 :PROPERTIES:
@@ -99,7 +99,7 @@ An intentional, useful arrangement.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-the ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will
+The ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will.
 
 * project
 :PROPERTIES:
@@ -108,7 +108,7 @@ the ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]] that takes more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete.
+An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete.
 
 * realize
 :PROPERTIES:
@@ -117,7 +117,7 @@ A [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]] that takes more than one [[i
 :CONTEXT:  kingdoms
 :PRIME:    true
 :END:
-To create, achieve, or otherwise bring into existence
+To create, achieve, or otherwise bring into existence.
 
 * region
 :PROPERTIES:
@@ -153,7 +153,7 @@ A person or group who has ultimate [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][au
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-How to achieve a [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
+A plan for how to achieve a [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
 
 * system
 :PROPERTIES:
@@ -171,7 +171,7 @@ A large-scale [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]].
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A specific action aimed at at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]]; the [[id:3daa777e-f1ce-45eb-be6e-0c040f69115d][unit]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]]. 
+A specific action aimed at [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realizing]] a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]]; the [[id:3daa777e-f1ce-45eb-be6e-0c040f69115d][unit]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]].
 
 * unit
 :PROPERTIES:
@@ -198,7 +198,7 @@ Freeform text describing high-level purpose, principles, and ideal future in a [
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-The act of expending [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]] toward at least one [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
+The act of expending [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]] toward [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realizing]] a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
 
 * worker
 :PROPERTIES:
