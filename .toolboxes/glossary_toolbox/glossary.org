@@ -20,6 +20,15 @@
 :END:
 Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
+* capture file
+:PROPERTIES:
+:ID:       1cda30ff-0e4f-4e24-b5d5-3e13ac824538
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+The one file in the inbox where captured text goes.
+
 * domain
 :PROPERTIES:
 :ID:       108d3f78-2354-49e5-8bb2-e71fcb121986
@@ -54,7 +63,7 @@ The application of energy, knowledge, and skill.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A [[id:1c64f5c6-f5ba-4db7-a133-bb2574d04fef][project]] that produces a directory of persistent files.
+A [[id:1c64f5c6-f5ba-4db7-a133-bb2574d04fef][project]] with a directory of persistent files.
 
 * goal
 :PROPERTIES:
@@ -74,12 +83,12 @@ A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48
 :END:
 A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a specific person or group has [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]].
 
-* kos inbox
+* inbox
 :PROPERTIES:
 :ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
 :ALIASES:
 :CONTEXT:  kingdoms
-:PRIME:    true
+:PRIME:    false
 :END:
 The one place where all captured input goes.
 
@@ -108,7 +117,7 @@ The ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete.
+An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete. Aims at a benefit.
 
 * realize
 :PROPERTIES:
@@ -136,6 +145,9 @@ A [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] within a [[id:b62b75a1-423
 :PRIME:    false
 :END:
 Something that is either occupied or consumed during [[id:a7836e87-0074-4742-9318-75659299352f][work]] ([[id:333a00ef-9952-4ee1-bddd-391aa0de2a2e][workers]], money, materials, etc...)
+
+* root
+The ruler-specified container that contains kingdoms.
 
 * ruler
 :PROPERTIES:
