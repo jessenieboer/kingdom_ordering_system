@@ -2,6 +2,15 @@
 #+EXPORT_FILE_NAME: ../../GLOSSARY.md
 #+OPTIONS: toc:nil prop:nil
 
+* archive file
+:PROPERTIES:
+:ID:       0d10736c-cb02-4c2b-b567-930d96b6591f
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+The file beside a [[id:1cda30ff-0e4f-4e24-b5d5-3e13ac824538][capture file]] or [[id:3ef70eca-bde4-440a-ae48-6635cfbeaab9][benefit file]] that holds what has been archived.
+
 * authority
 :PROPERTIES:
 :ID:       da8f4806-b2cd-4aaa-8d14-2831fb73e8e5
@@ -20,14 +29,23 @@
 :END:
 Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
+* benefit file
+:PROPERTIES:
+:ID:       3ef70eca-bde4-440a-ae48-6635cfbeaab9
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+The file where a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]]'s [[id:e3fac843-4288-49c6-891b-34298865443b][benefits]] live.
+
 * capture file
 :PROPERTIES:
 :ID:       1cda30ff-0e4f-4e24-b5d5-3e13ac824538
 :ALIASES:
 :CONTEXT:  kingdoms
-:PRIME:    true
+:PRIME:    false
 :END:
-The one file in the inbox where captured text goes.
+The one file in the [[id:81e99531-adb8-436c-9c4c-9c0462c7b75e][inbox]] where captured text goes.
 
 * domain
 :PROPERTIES:
@@ -74,6 +92,15 @@ A [[id:1c64f5c6-f5ba-4db7-a133-bb2574d04fef][project]] with a directory of persi
 :END:
 A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] has committed to.
 
+* inbox
+:PROPERTIES:
+:ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+The one place where all captured input goes.
+
 * kingdom
 :PROPERTIES:
 :ID:       b62b75a1-423b-48f9-93c4-69072d128c42
@@ -83,14 +110,14 @@ A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48
 :END:
 A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a specific person or group has [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]].
 
-* inbox
+* kos-root
 :PROPERTIES:
-:ID:       81e99531-adb8-436c-9c4c-9c0462c7b75e
+:ID:       9dd24dec-8dd7-4494-b1df-85a4a149e99f
 :ALIASES:
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-The one place where all captured input goes.
+The [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]]-specified container that contains [[id:b62b75a1-423b-48f9-93c4-69072d128c42][kingdoms]].
 
 * order
 :PROPERTIES:
@@ -117,7 +144,7 @@ The ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete. Aims at a benefit.
+An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete. Aims at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
 
 * realize
 :PROPERTIES:
@@ -127,6 +154,15 @@ An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4
 :PRIME:    true
 :END:
 To create, achieve, or otherwise bring into existence.
+
+* reference
+:PROPERTIES:
+:ID:       2dfdd884-0dfa-465c-b14b-4024ff260302
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    true
+:END:
+Information kept for later use rather than acted on.
 
 * region
 :PROPERTIES:
@@ -144,10 +180,7 @@ A [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] within a [[id:b62b75a1-423
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-Something that is either occupied or consumed during [[id:a7836e87-0074-4742-9318-75659299352f][work]] ([[id:333a00ef-9952-4ee1-bddd-391aa0de2a2e][workers]], money, materials, etc...)
-
-* root
-The ruler-specified container that contains kingdoms.
+Something that is either occupied or consumed during [[id:a7836e87-0074-4742-9318-75659299352f][work]] ([[id:333a00ef-9952-4ee1-bddd-391aa0de2a2e][workers]], money, materials, etc.)
 
 * ruler
 :PROPERTIES:
@@ -219,4 +252,4 @@ The act of expending [[id:f4bf55c3-07de-4f39-953f-ed83af38895a][effort]] toward 
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A person, group, or AI who [[id:a7836e87-0074-4742-9318-75659299352f][works]] in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+A person, group, or AI who [[id:a7836e87-0074-4742-9318-75659299352f][works]] in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]], including the ruler.

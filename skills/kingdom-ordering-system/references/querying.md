@@ -1,41 +1,30 @@
 # Querying a kingdom
 
-Search the files, then read only the subtree you need; leave whole files unread. Run every command from the root, `cd "/workspace/<root>"`. The inbox is excluded: captures are not kingdom content until clarified.
+Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skill's folder. It searches a file, or every `*.org` file under a directory, and prints each match's file, outline path, and subtree, so read only what it prints. The inbox is not kingdom content until refiled, so query a kingdom or region folder, not the kos-root.
 
 ```sh
-# benefits by intent, as file:line: heading
-oi() { find . -name '*.org' -not -path './inbox/*' -exec awk -v want="$1" '
-  FNR==1 {h=""; hl=0}
-  /^\*+ / {h=$0; hl=FNR}
-  tolower($0) ~ "^[[:space:]]*:intent:[[:space:]]+" want "[[:space:]]*$" {print FILENAME ":" hl ": " h}' {} +; }
-oi yes                                                                # goals and subgoals
-oi maybe                                                              # dreams
+# benefits by intent
+scripts/query.sh <kingdom> '(property "intent" "yes")'                         # goals and subgoals
+scripts/query.sh <kingdom> '(property "intent" "maybe")'                       # dreams
 
-og() { grep -rn --include='*.org' --exclude-dir=inbox -E "$@" .; }
-og '^\*+ .*:aemelia:'                                                 # work delegated to one worker, done or not
-og '^\*+ .*:@errands:'                                                # tasks in one context
-og '^\*+ .*:@[^:]+:'                                                  # every heading with a context
-find . -name '*.org' -not -path './inbox/*' -exec awk '           # open delegated tasks: worker <TAB> endeavor location (- for none) <TAB> file:line: heading
-  FNR==1 {delete e}
-  /^\*+ / {l=index($0," ")-1; for(k in e) if(k+0>=l) delete e[k]; hl=l
-    if($2!="DONE" && match($0,/[[:space:]]:([^[:space:]:]+:)+[[:space:]]*$/)){
-      n=split(substr($0,RSTART,RLENGTH),t,":"); loc="-"; m=0
-      for(k in e) if(k+0<l && k+0>m){m=k+0; loc=e[k]}
-      for(i=1;i<=n;i++) if(t[i]~/^[^@[:space:]]/) print t[i] "\t" loc "\t" FILENAME ":" FNR ": " $0}}
-  /^[[:space:]]*:endeavor:/ {e[hl]=$2}' {} + | sort
-find . -name '*.org' -not -path './inbox/*' -exec awk '           # endeavors: endeavor heading -> content location
-  /^\*+ / {h=$0; hl=FNR}
-  /^[[:space:]]*:endeavor:/ {print FILENAME ":" hl ": " h " -> " $2}' {} +
-find . -name vision.txt -not -path './inbox/*'                        # every domain vision
-find . -mindepth 1 -type d -not -path './inbox*'                      # kingdoms and regions
-grep -n '^\*' Household/Property/Property.org                         # one file's outline
+# tags
+scripts/query.sh <kingdom> '(tags "#dana_smith")'                              # work delegated to one worker, done or not
+scripts/query.sh <kingdom> '(tags "@out_and_about")'                           # tasks in one context
+scripts/query.sh <kingdom> '(tags "@computer" "@phone" "@out_and_about")'      # every heading with a context
 
-# one heading's subtree (a goal's or an endeavor's tasks), from its line number S
-awk -v s=S 'NR<s{next} {if(match($0,/^\*+ /)){l=RLENGTH-1; if(NR==s)L=l; else if(l<=L)exit} print NR": "$0}' Household/Property/Property.org
+# structure
+scripts/query.sh <kingdom> '(property "endeavor")'                             # endeavors
+scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     # one heading's subtree
 ```
 
-Read a `vision.txt` whole; it is short free-form text.
+Folders and visions are not org content, so list them with `find <kos-root> -mindepth 1 -type d -not -path '<kos-root>/inbox*'` and `find <kos-root> -name vision.txt`. Read a `vision.txt` whole; it is short free-form text.
 
 ## Delegated tasks
 
-Courier's lookup: the open-delegated-tasks query lists headings without `DONE` that carry a worker tag (a tag without `@`), each with its worker and the location of the nearest endeavor heading above it (`-` means none). The worker's entry is in that endeavor's `courier.md`, or else in `<root>/courier.md`. A heading's checkboxes are its steps and go with it. Done when every open delegated task is listed under its worker.
+Open delegated tasks are headings without `DONE` that carry a worker tag, a `#` tag rather than `@`:
+
+```sh
+scripts/query.sh <kos-root> '(and (not (done)) (tags-regexp "^#"))'
+```
+
+The worker's entry is in the kingdom's `courier.md`.

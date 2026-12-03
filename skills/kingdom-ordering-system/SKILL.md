@@ -1,30 +1,36 @@
 ---
 name: kingdom-ordering-system
-description: Kingdom ordering system (KOS): which bot owns each job and where kingdom content lives. Use for routing a job, for a KOS term, or before reading or writing kingdom content.
+description: Route a job to its KOS bot, look up a KOS term, or read or write files under `/workspace/<kos-root>`
 ---
 
 # kingdom-ordering-system
 
-Kingdom content is org, md, and text files under `/workspace/<root>` on the Grok Bot computer, the single source of truth. Read and edit them in place. The root's name is in your memory; unknown -> ask the ruler and remember it. 
+Kingdom content is org, md, and text files under `/workspace/<kos-root>` on the Grok Bot computer, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it. 
 
 ## Bots and Jobs
 
 - **KOS Bootstrapper:** Setup: creates the other bots except Journeymen, stocks the shared skills, and lays out the ruler's kingdoms.
 - **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
-- **Scribe:** Capture, Clarify, and Organize: puts input from a worker into the inbox, and clarifies and organizes items that need no ruler decision.
+- **Scribe:** Capture: puts all input recieved into the inbox
 - **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated tasks to their workers, and keeps `courier.md` entries current.
-- **Vizier:** Clarify, Organize, Reflect, and New Endeavor: clarifies items that need a ruler decision with the ruler and organizes them, starts endeavors, and reflects with the ruler in the weekly review.
-- **Strategist:** Strategy: iterates with the ruler on vision, dreams, goals, and strategies.
+- **Vizier:** Clarify, Organize, Reflect, and New Endeavor: clarifies and organizes the inbox with the ruler, starts endeavors, and reflects with the ruler in the weekly review.
+- **Strategist:** Strategy: iterates with the ruler on vision, dreams, goals, and strategies. Prioritizes tasks and endeavors, accounting for dependencies. 
 - **Doctor:** Bot Health: reads the bots' transcripts, diagnoses friction, confusion, and inefficiency, and prescribes fixes.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
 
-## Content
+## Common Processes
+Run these from this skill's `scripts/`. A `<title>` is the heading text without stars, todo state, or tags.
 
-### Hierarchy
+- **Query:** print each matching heading's file, outline path, and subtree: `scripts/query.sh <file-or-dir> '<org-ql query>'`. Skip `inbox/`: captures are not kingdom content until refiled. Examples: [references/querying.md](references/querying.md).
+- **Refile:** move one heading's subtree to the target file, under the target heading or at top level: `scripts/refile-heading.sh <file> <title> <target-file> [<target-heading>]`.
+- **Archive:** move one heading's subtree into its file's archive file: `scripts/archive-heading.sh <file> <title>`.
+- **Set a date:** put a scheduled date, deadline, or plain timestamp on one heading: `scripts/set-date.sh <file> <title> <type> <date> [<time>] [<repeater>] [<warning>] [--to <date> [<time>]]`.
+
+## Hierarchy
 
 ```
-<root>/
-  inbox/captures.md
+<kos-root>/
+  inbox/captures.org
   <kingdom>/
     <kingdom>.org
     courier.md
@@ -32,29 +38,29 @@ Kingdom content is org, md, and text files under `/workspace/<root>` on the Grok
     vision.txt
     <region>/
       <region>.org
-      courier.md
       strategy.md
       vision.txt
       <region>/...             regions nest
 ```
 
-### KOS terms
+## Implementation of concepts
 
-Conceptual definitions: [references/GLOSSARY.md](references/GLOSSARY.md).
-
-Implementation:
-- **benefit:** a heading in `<domain name>.org` with nonempty `intent` property
-- **capture file:** `<root>/inbox/captures.md`
-- **domain:** a kingdom or region.
-- **dream:** benefit with property `intent` `maybe`.
-- **endeavor:** project with nonempty `endeavor` property, whose value is a directory or repo link
-- **goal:** benefit with property `intent` `yes`.
-- **kingdom:** a folder directly under the root, except for `inbox/`.
-- **inbox:** `<root>/inbox/`
-- **project:** a subtree containing > 1 task; heading is the benefit it aims at
-- **region:** a folder under a kingdom or another region.
+- **archive file:** `<file>_archive` beside the source, per `#+ARCHIVE: %s_archive::` at the top of the capture file and each benefit file. Appears on the first archive.
+- **benefit:** a heading in the benefit file with a nonempty `intent` property
+- **benefit file:** the domain's `<domain name>.org`
+- **capture file:** `<kos-root>/inbox/captures.org`
+- **domain:** a kingdom or region folder under the kos-root
+- **dream:** a benefit whose `intent` is `maybe`
+- **endeavor:** a project whose `endeavor` property is a directory or repo link
+- **goal:** a benefit whose `intent` is `yes`
+- **inbox:** `<kos-root>/inbox/`
+- **kingdom:** a folder directly under the kos-root, except `inbox/`
+- **kos-root:** `/workspace/<kos-root>` on the Grok Bot computer; the name is in your memory
+- **project:** a subtree with more than one task; its heading is the benefit it aims at
+- **reference:** a heading tagged `reference`
+- **region:** a folder under a kingdom or another region
 - **ruler:** the user
 - **strategy:** the plan in the domain's `strategy.md`
-- **task:** heading with no `intent` property or `endeavor` property, or a checkbox. 
-- **vision:** `vision.txt`.
-- **worker:** an entry in that domain's `courier.md` and a tag prefixed with `#` in `<domain name>.org`
+- **task:** a heading with no `intent` property, no `endeavor` property, and no `reference` tag; open tasks are `TODO`, finished ones are `DONE`
+- **vision:** the domain's `vision.txt`
+- **worker:** an entry in the kingdom's `courier.md` in the shape of `assets/courier.md` (name as heading, preferred method, kinds of tasks), tagged `#<worker>` in the benefit file

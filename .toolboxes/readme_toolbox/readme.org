@@ -1,18 +1,12 @@
-#+TITLE: Title
+#+TITLE: Kingdom Ordering System
 #+OPTIONS: toc:nil num:nil ^:{}
 #+EXPORT_FILE_NAME: ../../README.md
 
-#+html: <h1 align="center">Title</h1>
+#+html: <h1 align="center">Kingdom Ordering System</h1>
 
 * What
-Grok bot based and gtd-oriented system for managing a person's areas of responsibility
+A system for managing the domains of one's life, run by Grok Bot, infused with GTD, and understood through a hopefully-useful metaphor.
 ** Features :noexport:
-conceptual model
-
-implementation
-- grok bot + org + box
-- grok bot + griply
-
 * Why
 * For Whom :noexport:
 * How :noexport:
@@ -20,21 +14,22 @@ implementation
 ** Installation :noexport:
 ** Use :noexport:
 *** Details
-kos-org: org implementation, every bot sees
 **** Troubleshooting
 **** License
 ** Development :noexport:
 *** Instructions
 *** Important Decisions
-started in griply so i could get going faster and so that i could iterate on the system before building a platform-independent solution
-
-moved to box because beorg works with it
-
 project vs endeavor:
 - gtd uses its own def of project
 - endeavor is a better term for something that doesn't have a "product" like an effort to learn something
 
-grok bot because the mental model is good (creating bots with jobs) and they will probably be first with data centers in space
+grok bot because I was using grok, the mental model is good (creating bots with jobs), and they will probably be first with data centers in space
 *** To Do
 *** Contributing
 * By Whom :noexport:
+grok bot
+matt pocock writing for agents and content on aihero
+various gtd stuff on the internet
+- https://www.skills.sh/sunnypatneedi/claude-starter-kit/productivity-gtd
+- https://gettingthingsdone.com/
+- https://hamberg.no/gtd
