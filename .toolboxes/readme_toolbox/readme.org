@@ -7,6 +7,9 @@
 * What
 A system for managing the domains of one's life, run by Grok Bot, infused with GTD, and understood through a hopefully-useful metaphor.
 ** Features :noexport:
+bot name | what it does | files it looks for | files it produces
+
+
 * Why
 * For Whom :noexport:
 * How :noexport:
@@ -33,3 +36,4 @@ various gtd stuff on the internet
 - https://www.skills.sh/sunnypatneedi/claude-starter-kit/productivity-gtd
 - https://gettingthingsdone.com/
 - https://hamberg.no/gtd
+dallas willard

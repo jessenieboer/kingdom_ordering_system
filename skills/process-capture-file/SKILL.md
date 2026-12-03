@@ -40,23 +40,6 @@ Load kingdom-ordering-system for terms, file locations, and its Common Processes
      Otherwise -> Ask ruler to choose from verb-based phrases, add `TODO <response>` as a child heading.
 9. Should NEXT ACTION go on the calendar?
      No -> continue
-     Yes  -> set a date, having the ruler fill in any arguments that aren't already provided. Refile ITEM to TARGET.
+     Yes  -> set a date, having the ruler fill in any arguments that aren't already provided. Refile ITEM to TARGET. Done.
      Unsure -> ask ruler.
-10. Read the courier.md file in DESTINATION DOMAIN's kingdom if it exists. Is the ruler the best worker to do NEXT ACTION?
-      Yes, or no courier.md -> tag `#<ruler>`.
-      No -> tag `#<worker>`.
-     Unsure  -> ask ruler to choose from workers, tag with `#<ruler>`
-11. Is ITEM tagged with another worker?
-      Yes -> Done.
-12. Which physical context does the ruler need to do the NEXT ACTION? Tag it:
-      Can do anywhere, includes talking to Grok Bot -> no tag.
-      Lots of text editing, computer only -> `@computer`.
-      A call, text, or phone app -> `@phone`.
-      Out of the house -> `@out_and_about`.
-      Can't tell -> ask ruler.
-13. Which energy context does the ruler need to do the NEXT ACTION? Tag it:
-      Any energy level -> no tag.
-      Creative work, problem solving, writing, programming -> `@high-energy`
-      Routine work, chores, non-creative computer work  -> `@medium-energy`
-      Simple work, quick and easy tasks, listening and watching -> `@low-energy`
-      None fits -> no tag. Can't tell -> ask ruler.
+10. Refile ITEM at TARGET. Done.
