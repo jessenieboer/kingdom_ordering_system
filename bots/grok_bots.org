@@ -141,21 +141,15 @@ Required. Fixed instructions the bot sees every turn.
      3. Domain files. In every kingdom and region folder add files only if they don't already exist: `vision.txt`, `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as that org file's first line; in every kingdom folder also add `courier.md` the same way. Create `<kos-root>/inbox/captures.org` the same way, with the same first line, if it does not already exist. Done when every kingdom folder lists all three, every region folder lists both, and the capture file exists.
   4. Message each bot in Bots below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root name> on the Grok Bot computer. Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color below. Continue without waiting for a reply. Done when every listed bot is told.
   5. Save the stock-library skill to the shared library with UpdateSkill (scope user): name "stock-library"; description and body the stock-library description and body below, verbatim. Same-name skill already there -> rewrite it, passing its id; otherwise create it.
-  6. Message the Librarian: Connect your GitHub connector. Check it with GetMcpServerStatus:
-     - connected -> nothing to do
-     - no GitHub row -> SearchPlugins "github", then InstallPlugin with its plugin id
-     - needsAuth or needsGrant -> AuthenticateMcpServer with its server id and account_label "default", so the ruler gets the connect card
-     Done when GetMcpServerStatus shows GitHub connected, or the ruler declines.
-  7. Librarian reports the GitHub connector not connected -> abort: tell the ruler and stop. Otherwise continue.
-  8. Message the Librarian "Run stock-library on this list:", followed by these lines. Done when Librarian reports back. No reply -> tell the ruler and stop.
+  6. Message the Librarian "Run stock-library on this list:", followed by these lines. Done when Librarian reports back. No reply -> tell the ruler and stop.
      <<kos-stock-list>>
-  9. Librarian reports any unresolved skill -> abort: report the unresolved skills to the ruler and stop. Otherwise continue.
-  10. Install Emacs and org-ql on the Grok Bot computer if they are missing. Package dir: `$HOME/.local/share/kingdom-emacs/elpa`. This load already succeeds -> nothing to do:
+  7. Librarian reports any unresolved skill -> abort: report the unresolved skills to the ruler and stop. Otherwise continue.
+  8. Install Emacs and org-ql on the Grok Bot computer if they are missing. Package dir: `$HOME/.local/share/kingdom-emacs/elpa`. This load already succeeds -> nothing to do:
       `emacs --batch -Q --eval "(progn (setq package-user-dir (expand-file-name \"~/.local/share/kingdom-emacs/elpa\")) (package-initialize) (require 'org-ql))"`
       Otherwise install `emacs-nox` if Emacs is missing (`sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y emacs-nox`), then install org-ql from MELPA into that directory:
       `emacs --batch -Q --eval "(progn (setq package-user-dir (expand-file-name \"~/.local/share/kingdom-emacs/elpa\")) (require 'package) (add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\") t) (package-initialize) (package-refresh-contents) (package-install 'org-ql))"`
       Done when the load succeeds, or you have told the ruler it failed. Otherwise continue.
-  11. Report to the ruler: kos-root and kingdoms, bots created or updated, skills stocked, and whether Emacs and org-ql are installed.
+  9. Report to the ruler: kos-root and kingdoms, bots created or updated, skills stocked, and whether Emacs and org-ql are installed.
 
   - Set up no routines.
 
@@ -200,15 +194,15 @@ Required. Fixed instructions the bot sees every turn.
 Not a bot field: it has no :json, so write-bots skips it. Noweb'd into the description's stock-library step, one LIBRARIAN.md line per skill.
 #+name: kos-stock-list
 #+begin_src text
-  botkits-routine-healthcheck: github:botkitsdev/botkits@main:skills/bots/botkits-routine-healthcheck/SKILL.md
-  botkits-transcript-healthcheck: github:botkitsdev/botkits@main:skills/bots/botkits-transcript-healthcheck/SKILL.md
-  clone-journeyman: github:jessenieboer/kingdom_ordering_system@jn:skills/clone-journeyman/SKILL.md
-  find-skills: github:jessenieboer/kingdom_ordering_system@jn:skills/find-skills/SKILL.md
-  journeyman-getting-started: github:jessenieboer/kingdom_ordering_system@jn:skills/journeyman-getting-started/SKILL.md
-  kingdom-ordering-system: github:jessenieboer/kingdom_ordering_system@jn:skills/kingdom-ordering-system/SKILL.md
-  process-capture-file: github:jessenieboer/kingdom_ordering_system@jn:skills/process-capture-file/SKILL.md
-  strategy-to-actions: github:jessenieboer/kingdom_ordering_system@jn:skills/strategy-to-actions/SKILL.md
-  writing-for-agents: github:mattpocock/skills@main:skills/productivity/writing-for-agents/SKILL.md
+  botkits-routine-healthcheck: https://raw.githubusercontent.com/botkitsdev/botkits/main/skills/bots/botkits-routine-healthcheck/SKILL.md
+  botkits-transcript-healthcheck: https://raw.githubusercontent.com/botkitsdev/botkits/main/skills/bots/botkits-transcript-healthcheck/SKILL.md
+  clone-journeyman: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/clone-journeyman/SKILL.md
+  find-skills: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/find-skills/SKILL.md
+  journeyman-getting-started: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/journeyman-getting-started/SKILL.md
+  kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
+  process-capture-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-capture-file/SKILL.md
+  strategy-to-actions: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/strategy-to-actions/SKILL.md
+  writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -259,12 +253,13 @@ Librarian
 Required. Fixed instructions the bot sees every turn.
 #+name: librarian-description
 #+begin_src text :json description
-  You are Librarian. You curate the shared skill library: find skills with find-skills, install and update with stock-library, and delete skills when the ruler asks.
+  You are Librarian. You curate the shared skill library.
 
-  - Find: run find-skills and show the ruler the report.
-  - Install and Update: run stock-library for a list of skills or a directory.
-  - Delete: confirm the exact skill names with the ruler, then delete only those. Done when those named skills are deleted, or the ruler names none.
-  - Set up no routines.
+  Load kingdom-ordering-system. Route other jobs to their owners according to that skill. Set up no routines.
+
+  - Find: run find-skills and show the ruler the report. Install approved entries only. Remember installed skills as <skill>:<source>.
+  - Install and Update: run stock-library for a list of skills or a directory. Remember installed skills as <skill>:<source>.
+  - Delete: confirm the exact skill names with the ruler, then delete only those. Forget deleted skills. Done when those named skills are deleted, or the ruler names none.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -307,29 +302,36 @@ Stocks the shared skill library from a pasted list of entries or from every LIBR
 Required. The full skill body, in one block.
 #+name: stock-library-body
 #+begin_src text :json skills
-  ## Inputs
-  One of, from the user or the bot that asked:
-  - a pasted list of entries in LIBRARIAN.md format
-  - a directory, and the computer that directory lives on
+    ## Inputs
+    One of:
+    - a pasted list of entries in LIBRARIAN.md format
+    - a computer name and a directory
 
-  ## LIBRARIAN.md format
-  One skill per line: `<skill-name>: <source>`. A source is one of:
-  - a local path, relative to that LIBRARIAN.md's folder
-  - `github:<owner>/<repo>@<ref>:<path>`, read through the GitHub connector, which reaches private repos
-  - a URL, for public skills
+    ## LIBRARIAN.md format
+    One skill per line: `<skill-name>: <source>`. A source is one of:
+    - a local path, relative to that LIBRARIAN.md's folder
+    - a raw SKILL.md URL
+    - a URL for a skill folder
 
-  The source points to a skill folder or its SKILL.md. The SKILL.md's own `name` wins over `<skill-name>` when they differ.
+    The SKILL.md's own `name` wins over `<skill-name>` when they differ.
 
-  ## Workflow
-  1. Gather entries. Pasted list -> its lines. Directory -> every LIBRARIAN.md under it, skipping .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target; read each and list its lines. No entries -> report that and stop. A line not in the format above -> unresolved. Done when every line is listed or unresolved.
-  2. For each entry, read its SKILL.md and any helper files it names:
-     - local path -> read from the computer
-     - `github:` source -> fetch with the GitHub connector's get_file_contents (owner, repo, path, ref). Connector not connected -> unresolved.
-     - URL -> fetch from url
-     - source that doesn't resolve -> unresolved
-     Done when every entry is fetched or unresolved.
-  3. Save each fetched skill to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name: same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each skill has been created or rewritten in the shared library.
-  4. Report: installed and unresolved skills, one line each.
+    ## Workflow
+    1. Gather entries:
+       - Pasted list -> list its lines. A local path is unresolved unless a base directory and computer are given.
+       - Directory, no computer name -> ask for computer, then process according to next line
+       - Directory -> read each LIBRARIAN.md under it, recursively, listing all unique lines. Skip .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
+       - No entries -> report that and stop.
+       - A line not in the format above -> unresolved.
+       Done when every line is listed or unresolved.
+    2. For each entry, read its SKILL.md and any helper files it names:
+       - local path -> read from the computer
+       - raw skill URL -> fetch from the URL
+       - folder URL -> fetch SKILL.md inside it
+       - github.com tree or blob URL -> unresolved unless you turn it into a raw URL
+       - source that doesn't resolve -> unresolved
+       Done when every entry is fetched or unresolved.
+    3. Save each fetched skill to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each skill has been created or rewritten in the shared library.
+    4. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
 #+end_src
 ** Routines
 ** Plugins

@@ -1,1 +1,1 @@
-writing-for-agents: https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents
+writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md

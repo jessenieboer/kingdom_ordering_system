@@ -21,4 +21,4 @@ Search in this order:
 1. Turn the request into two or three keyword queries.
 2. Search the sources in order. Done when you hold three strong candidates or every source is searched. For repo sources, search the repo or its skills folder for names and descriptions that match the queries.
 3. Read each candidate's SKILL.md and keep the ones whose description fits the request. Note each one's raw URL: `https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>/SKILL.md`. Done when every candidate is read.
-4. Report up to three candidates, best first, each as a LIBRARIAN.md line `<name>: <raw SKILL.md URL>` followed by why it fits, its source, and its installs when skills.sh gives them. None fit -> say so and list the queries tried. Done when every candidate has been kept or rejected, and each kept one has a raw URL.
+4. Report up to three candidates, best first: `<name>: <raw SKILL.md URL>` followed by why it fits. None fit -> say so and stop. Done when every candidate has been kept or rejected, and each kept one has a raw URL.
