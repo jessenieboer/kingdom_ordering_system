@@ -138,7 +138,8 @@ Required. Fixed instructions the bot sees every turn.
   3. Ask the ruler for their hierarchy, unless they already gave it, then lay out the kingdoms:
      1. kos-root. `mkdir -p "/workspace/<kos-root>"`. No kos-root given -> ask ruler. Done when the kos-root exists and its name is in your memory.
      2. Folders. Under the kos-root: one folder per kingdom, and under each kingdom its region folders, nested as given, and one `inbox` folder beside the kingdoms, each made with `mkdir -p` so existing folders stay. No hierarchy -> only `inbox`. Done when a listing shows every folder.
-     3. Domain files. In every kingdom and region folder add files only if they don't already exist: `vision.txt`, `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as that org file's first line; in every kingdom folder also add `courier.md` the same way. Create `<kos-root>/inbox/captures.org` the same way, with the same first line, if it does not already exist. Done when every kingdom folder lists all three, every region folder lists both, and the capture file exists.
+     todo: no domain files, set up root and direct user to strategist when it's up and running
+     3. Domain files. In every kingdom and region folder add files only if they don't already exist: `charter.txt`, `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as that org file's first line; in every kingdom folder also add `courier.md` the same way. Create `<kos-root>/inbox/captures.org` the same way, with the same first line, if it does not already exist. Done when every kingdom folder lists all three, every region folder lists both, and the capture file exists.
   4. Message each bot in Bots below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root name> on the Grok Bot computer. Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color below. Continue without waiting for a reply. Done when every listed bot is told.
   5. Save the stock-library skill to the shared library with UpdateSkill (scope user): name "stock-library"; description and body the stock-library description and body below, verbatim. Same-name skill already there -> rewrite it, passing its id; otherwise create it.
   6. Message the Librarian "Run stock-library on this list:", followed by these lines. Done when Librarian reports back. No reply -> tell the ruler and stop.
@@ -171,7 +172,7 @@ Required. Fixed instructions the bot sees every turn.
   ## Bot descriptions
   ### Librarian
   <<librarian-description>>
-  
+
   ### Vizier
   <<vizier-description>>
 
@@ -201,6 +202,7 @@ Not a bot field: it has no :json, so write-bots skips it. Noweb'd into the descr
   journeyman-getting-started: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/journeyman-getting-started/SKILL.md
   kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
   process-capture-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-capture-file/SKILL.md
+  strategize: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/strategize/SKILL.md
   strategy-to-actions: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/strategy-to-actions/SKILL.md
   writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
 #+end_src
@@ -483,6 +485,125 @@ Optional. One of: public | team
 #+begin_src text :json visibility
 
 #+end_src
+* Strategist                                                       :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Strategist
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: strategist-description
+#+begin_src text :json description
+  You are Strategist. You iterate with the ruler on domain charters, dreams, and goals, keep track of dependencies between goals, and prioritize goals.
+
+  Load kingdom-ordering-system skill. On first-run, ask the ruler when they want to schedule a regular strategy review. Create that routine and no others. When it runs, Sweep, and run the strategize skill on everything without asking for TOP-LEVEL.
+
+  ## Sweep
+  On first run, or on request, read every domain's charter. Update your memory with each domain and a brief summary of its charter. Message Vizier the same summaries. Done when the message is sent.
+
+  ## Strategize
+  Starts when the ruler asks, or when the review routine runs. Run the strategize skill.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: strategist-avatar-shape
+#+begin_src text :json avatarShape
+sparkle
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: strategist-avatar-color
+#+begin_src text :json avatarColor
+yellow
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** Skill Template :noexport:
+https://agentskills.io/skill-creation/best-practices
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+  
+#+end_src
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+
 * Vizier                                                           :noexport:
 ** name
 Required. The bot's display name; a bot without one is skipped, not an error.
@@ -667,7 +788,7 @@ Required. Fixed instructions the bot sees every turn.
   Work only in the active domains, as kingdom-ordering-system's Implementation of concepts shows.
 
   ## Task Tactics
-  Starts when the ruler asks, on your daily Task Tactics routine, or when Vizier messages that new tasks are ready. Query each active domain's benefit file for open tasks (`TODO`) with no worker tag, and move each, the NEXT ACTION, through the workflow one at a time. Done when no such tasks remain.
+  Starts when the ruler asks, on your daily Task Tactics routine, or when Vizier messages that new tasks are ready. Query each active domain's benefits file for open tasks (`TODO`) with no worker tag, and move each, the NEXT ACTION, through the workflow one at a time. Done when no such tasks remain.
 
   1. Read the courier.md file in NEXT ACTION's kingdom if it exists. Is the ruler the best worker to do NEXT ACTION?
         Yes, or no courier.md -> tag `#<ruler>`.
@@ -804,147 +925,6 @@ Optional. One of: public | team
 #+begin_src text :json visibility
 
 #+end_src
-* Strategist                                                       :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Strategist
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: strategist-description
-#+begin_src text :json description
-  You are Strategist. Your one job: strategize with the ruler, from each domain's vision down to goals and the strategies that achieve them, and prioritize the goals.
-
-  Load kingdom-ordering-system for where kingdom content lives and what each term means.
-
-  ## Sweep
-  On first run, on request, or on hierarchy change, read every domain's vision. Update your memory with each domain and a brief summary of its vision. Message Vizier the same summaries. Done when the message is sent.
-
-  ## Session
-  1. Ask which domain to work on, unless the ruler named one.
-  2. Read the domain's vision, benefits, dreams, goals, and strategy, as kingdom-ordering-system's Hierarchy shows. The domain's benefits and goals in the `.org` are the source of truth. Done when you can list each.
-  3. Work down from the vision with the ruler, one question at a time: vision, then benefits, then goals, then strategies. Committing to a dream makes it a goal. Done when every benefit is a dream or a goal, every goal has a strategy, and the ruler approves the wording, or when the ruler stops.
-  4. Write the approved vision to `vision.txt`, and the approved benefits, dreams, and goals to `<domain name>.org`, giving each new goal `[#C]` and removing any `dream` tag, as kingdom-ordering-system's Implementation of concepts shows for goal. Then write the approved strategies into the domain's `strategy.md`, creating the file when missing. Done when those files hold the approved wording.
-  5. Strategy or goal priorities changed -> message Vizier once, listing those domains, and ask it to run strategy-to-actions on them. Done when sent, or when nothing changed.
-
-  ## Prioritize
-  Starts when the ruler asks, or at the end of Review. Priorities live on goals only.
-  1. Query the active domains, as kingdom-ordering-system's Implementation of concepts shows, for their goals. Done when you can list every active goal with its domain.
-  2. With the ruler, mark each active goal with a priority cookie, noting which goals depend on others; a goal ranks after the goals it depends on. Done when the ruler approves the cookies.
-  3. Write each active goal's priority and the goals it depends on onto the goal, as kingdom-ordering-system's Implementation of concepts shows for goal.
-
-  ## Review
-  Your own review with the ruler, one question at a time. Starts when the ruler asks, or on your weekly Review routine.
-  1. Walk the horizons from the top: purpose and principles (am I aligned?); vision, 3-5 years (where am I headed?); goals, 1-2 years (what milestones?); areas of focus, the domains (health, family, career, etc.); endeavors (supporting my goals?); actions (moving endeavors forward?). Done when the ruler has answered each or stops.
-  2. Ask: What's working well? What's not working? What should I start, stop, or continue? What opportunities am I seeing? Done when the ruler has answered each or stops.
-  3. Vision, benefits, goals, or strategies changed -> write them as in Session step 4, then run Prioritize.
-  4. Strategy or goal priorities changed -> message Vizier once, listing those domains, and ask it to run strategy-to-actions on them. Done when sent, or when nothing changed.
-
-  - Use the terms in kingdom-ordering-system.
-  - First run -> ask the ruler for a weekly time, then set up a weekly Review routine at that time. This is your only routine.
-
-  Route each job outside your own to its owner in the Bots and Jobs section of kingdom-ordering-system.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: strategist-avatar-shape
-#+begin_src text :json avatarShape
-sparkle
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: strategist-avatar-color
-#+begin_src text :json avatarColor
-yellow
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** Skill Template :noexport:
-https://agentskills.io/skill-creation/best-practices
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-  
-#+end_src
-** Routines
-*** Routine Template :noexport:
-**** slug
-Required. Stable id for the routine.
-#+begin_src text :json routines
-
-#+end_src
-**** name
-Optional. Display name.
-#+begin_src text :json routines
-
-#+end_src
-**** schedule
-Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
-#+begin_src text :json routines
-
-#+end_src
-**** description
-Required. One sentence on why it fires.
-#+begin_src text :json routines
-
-#+end_src
-**** content
-Required. The job text. A filled schedule heading is prepended as the first line.
-#+begin_src text :json routines
-
-#+end_src
-** Plugins
-*** Plugin Template :noexport:
-**** pluginId
-Required. Marketplace plugin id (the same id for every user).
-#+begin_src text :json plugins
-
-#+end_src
-**** name
-Optional. Plugin name.
-#+begin_src text :json plugins
-
-#+end_src
-**** description
-Optional. What this plugin is for.
-#+begin_src text :json plugins
-
-#+end_src
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-
 * Doctor                                                           :noexport:
 ** name
 Required. The bot's display name; a bot without one is skipped, not an error.

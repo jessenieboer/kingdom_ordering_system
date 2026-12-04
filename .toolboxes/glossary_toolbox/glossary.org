@@ -9,7 +9,7 @@
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-The file beside a [[id:1cda30ff-0e4f-4e24-b5d5-3e13ac824538][capture file]] or [[id:3ef70eca-bde4-440a-ae48-6635cfbeaab9][benefit file]] that holds what has been archived.
+The file beside a [[id:1cda30ff-0e4f-4e24-b5d5-3e13ac824538][capture file]] or [[id:3ef70eca-bde4-440a-ae48-6635cfbeaab9][benefits file]] that holds what has been archived.
 
 * authority
 :PROPERTIES:
@@ -29,7 +29,7 @@ The file beside a [[id:1cda30ff-0e4f-4e24-b5d5-3e13ac824538][capture file]] or [
 :END:
 Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
-* benefit file
+* benefits file
 :PROPERTIES:
 :ID:       3ef70eca-bde4-440a-ae48-6635cfbeaab9
 :ALIASES:
@@ -46,6 +46,15 @@ The file where a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]]'s [[id:e3fa
 :PRIME:    false
 :END:
 The one file in the [[id:81e99531-adb8-436c-9c4c-9c0462c7b75e][inbox]] where captured text goes.
+
+* charter
+:PROPERTIES:
+:ID:       f983d1dd-b5da-4900-ba42-ebedaa09a0c3
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+Freeform text describing high-level purpose, principles, and ideal future in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
 * domain
 :PROPERTIES:
@@ -226,15 +235,6 @@ A specific action aimed at [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realizing]
 :PRIME:    true
 :END:
 One cohesive thing.
-
-* vision
-:PROPERTIES:
-:ID:       f983d1dd-b5da-4900-ba42-ebedaa09a0c3
-:ALIASES:
-:CONTEXT:  kingdoms
-:PRIME:    false
-:END:
-Freeform text describing high-level purpose, principles, and ideal future in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
 * work
 :PROPERTIES:

@@ -5,14 +5,16 @@ description: Route a job to its KOS bot, look up a KOS term, read or write files
 
 # kingdom-ordering-system
 
-Kingdom content is directories and files under `/workspace/<kos-root>` on the Grok Bot computer, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it. 
+Kingdom content is directories and files under `/workspace/<kos-root>` on the Grok Bot computer, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it.
 
-## Bots and Jobs
+When you ask the ruler, Done when they answer. Route jobs that aren't yours to their owners. 
+
+## Bots and jobs they own
 
 - **KOS Bootstrapper:** Setup: creates the other bots except Journeymen, helps set up initial skills, lays out the ruler's kingdoms, and sets up emacs on Grok Bot computer.
 - **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
 - **Scribe:** Capture: puts input received into the capture file or inbox.
-- **Strategist:** Strategy: the high-level what. Sweeps every domain's vision, iterates with the ruler on vision, dreams, goals, and strategies, prioritizes goals with their dependencies, and reviews the higher horizons with the ruler. Priorities live on goals only.
+- **Strategist:** Strategy: Iterates with the ruler on charter, dreams, goals and sets goal priorities.
 - **Vizier:** Clarify, Organize, Reflect, and Endeavors: the low-level what. Clarifies and organizes the capture file and other inbox files with the ruler, turns strategy into next actions, runs the weekly review with the ruler, creates each endeavor's directory and Journeyman, and closes obsolete ones.
 - **Tactician:** Engage: the how. Delegates tasks, gives them contexts, and helps the ruler choose what to do next.
 - **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated tasks to their workers, and keeps `courier.md` entries current.
@@ -36,20 +38,21 @@ Run these from this skill's `scripts/`. A `<title>` is the heading text without 
     <kingdom>.org
     courier.md
     strategy.md
-    vision.txt
+    charter.txt
     <region>/
       <region>.org
       strategy.md
-      vision.txt
+      charter.txt
       <region>/...             regions nest
 ```
 
 ## Implementation of concepts
 
 - **archive file:** `<file>_archive` beside the source
-- **benefit:** a goal or dream heading in the benefit file
-- **benefit file:** the domain's `<domain name>.org`
+- **benefit:** a goal or dream heading in the benefits file
+- **benefits file:** the domain's `<domain name>.org`
 - **capture file:** `<kos-root>/inbox/captures.org`
+- **charter:** the domain's or kos-root's `charter.txt`
 - **domain:** a kingdom or region folder under the kos-root
 - **dream:** a heading tagged `dream`
 - **endeavor:** a project with a directory or repo link in the `endeavor` property
@@ -63,5 +66,4 @@ Run these from this skill's `scripts/`. A `<title>` is the heading text without 
 - **ruler:** the user
 - **strategy:** the plan in the domain's `strategy.md`
 - **task:** a heading with a todo state
-- **vision:** the domain's `vision.txt`
 - **worker:** an entry in the kingdom's `courier.md`

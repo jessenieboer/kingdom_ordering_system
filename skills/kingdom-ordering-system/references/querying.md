@@ -6,7 +6,7 @@ Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skil
 # goals
 scripts/query.sh <kingdom> '(priority)'                                        # goals ([#A], [#B], or [#C])
 scripts/query.sh <kingdom> '(priority "A")'                                    # goals with [#A]
-scripts/query.sh <kingdom> '(property "depends")'                              # goals that depend on other goals
+scripts/query.sh <kingdom> '(property "dependencies")'                              # goals that depend on other goals
 
 # tags
 scripts/query.sh <kingdom> '(tags "#dana_smith")'                              # work delegated to one worker, done or not
@@ -14,12 +14,12 @@ scripts/query.sh <kingdom> '(tags "dream")'                                     
 scripts/query.sh <kingdom> '(todo "TODO")'                                     # open tasks
 
 # structure
-scripts/query.sh <benefit file> '(level >= 1)'                                 # every heading and subheading
+scripts/query.sh <benefits file> '(level >= 1)'                                 # every heading and subheading
 scripts/query.sh <kingdom> '(property "endeavor")'                             # endeavors
 scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     # one heading's subtree
 ```
 
-Folders and visions are not org content, so list them with `find <kos-root> -mindepth 1 -type d -not -path '<kos-root>/inbox*'` and `find <kos-root> -name vision.txt`. Read a `vision.txt` whole; it is short free-form text.
+Folders and charters are not org content, so list them with `find <kos-root> -mindepth 1 -type d -not -path '<kos-root>/inbox*'` and `find <kos-root> -name charter.txt`. Read a `charter.txt` whole; it is short free-form text.
 
 ## Contexts
 

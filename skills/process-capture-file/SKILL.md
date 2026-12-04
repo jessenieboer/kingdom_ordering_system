@@ -10,22 +10,22 @@ Load kingdom-ordering-system.
 ## Workflow
 Read the capture file and move each top-level heading, the ITEM, through the workflow one at a time. Done when there are no more top-level headings and you report a summary of where ITEMs went.
 
-When you ask the ruler, Done when they answer. Refile ITEM means: refile it to the DESTINATION DOMAIN's benefit file, under the TARGET heading, or at top level when TARGET is the top-level.
+Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under the TARGET heading, or at top level when TARGET is the top-level.
 
 1. Is ITEM valuable to the ruler?
      No -> Archive ITEM. Done.
 2. Determine the domain where ITEM belongs, the DESTINATION DOMAIN, from your memory only. Can't determine -> list domain folders under the kos-root, skipping `inbox/`, and ask the ruler. Done when you have DESTINATION DOMAIN.
 3. Is ITEM an event that happens at a certain date regardless of actions taken?
-     Yes -> set a timestamp, having the ruler fill in missing arguments. Refile ITEM to the DESTINATION DOMAIN's benefit file at top level. Done.
+     Yes -> set a timestamp, having the ruler fill in missing arguments. Refile ITEM to the DESTINATION DOMAIN's benefits file at top level. Done.
      Unsure -> ask ruler.
      No -> continue.
-4. Query the DESTINATION DOMAIN's benefit file `'(level >= 1)'`, if you haven't already this processing run. Is ITEM a near-duplicate of one?
+4. Query the DESTINATION DOMAIN's benefits file `'(level >= 1)'`, if you haven't already this processing run. Is ITEM a near-duplicate of one?
      Yes -> Archive ITEM. Done.
 5. Use the Query from step 4. A: would a physical, visible action move ITEM forward? and B: does it contribute to a goal?
      Yes to both -> ACTIONABLE, continue.
      No to A -> REFERENCE, tag as `reference`, continue.
      Yes to A, no to B -> DREAM, tag as `dream`, continue.
-6. Use the Query from step 4. Should ITEM sit under a heading in the benefit file?
+6. Use the Query from step 4. Should ITEM sit under a heading in the benefits file?
      Yes -> that heading is the TARGET.
      No -> TARGET is the top-level.
      Unsure -> ask ruler to choose TARGET from likely candidates.

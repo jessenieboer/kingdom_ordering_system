@@ -11,8 +11,8 @@ A system for managing the domains of one's life, run by Grok Bot, infused with G
 |------------------+------------------------+--------------------+------------------+---------------|
 | KOS Bootstrapper |                        |                    |                  |               |
 | Librarian        | manages shared  skills | LIBRARIAN.md       |                  |               |
-|                  |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
+| Scribe           |                        |                    |                  |               |
+| Strategist       |                        |                    |                  |               |
 |                  |                        |                    |                  |               |
 |                  |                        |                    |                  |               |
 |                  |                        |                    |                  |               |
@@ -25,7 +25,7 @@ bot name | what it does | files it looks for | what it produces
 
 bot relationships:
 bootstrapper: tells all bots the kos-root
-strategist gives vizier the overview of domains and their visions
+strategist gives vizier the overview of domains and their charters
 * Why
 * For Whom :noexport:
 * How :noexport:
