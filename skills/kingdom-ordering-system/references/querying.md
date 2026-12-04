@@ -3,19 +3,18 @@
 Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skill's folder. It searches a file, or every `*.org` file under a directory, and prints each match's file, outline path, and subtree, so read only what it prints. The inbox is not kingdom content until refiled, so query a kingdom or region folder, not the kos-root. For work limited to active domains, read the `Active:` line in the kingdom's `strategy.md`, then query those domain folders.
 
 ```sh
-# benefits by intent
-scripts/query.sh <kingdom> '(property "intent" "yes")'                         # goals and subgoals
-scripts/query.sh <kingdom> '(property "intent" "maybe")'                       # dreams
-
 # goals
+scripts/query.sh <kingdom> '(priority)'                                        # goals ([#A], [#B], or [#C])
 scripts/query.sh <kingdom> '(priority "A")'                                    # goals with [#A]
 scripts/query.sh <kingdom> '(property "depends")'                              # goals that depend on other goals
 
 # tags
 scripts/query.sh <kingdom> '(tags "#dana_smith")'                              # work delegated to one worker, done or not
+scripts/query.sh <kingdom> '(tags "dream")'                                       # dreams
 scripts/query.sh <kingdom> '(todo "TODO")'                                     # open tasks
 
 # structure
+scripts/query.sh <benefit file> '(level >= 1)'                                 # every heading and subheading
 scripts/query.sh <kingdom> '(property "endeavor")'                             # endeavors
 scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     # one heading's subtree
 ```

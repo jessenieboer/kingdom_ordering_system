@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Query org files with org-ql: print each match's file, outline path, and subtree.
 # Usage: query.sh FILE-OR-DIR 'ORG-QL-QUERY'
-# A directory is searched recursively for *.org files. The query is an org-ql sexp, e.g. '(property "intent" "yes")'.
+# A directory is searched recursively for *.org files. The query is an org-ql sexp, e.g. '(priority)'.
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
   echo "Usage: query.sh FILE-OR-DIR 'ORG-QL-QUERY'" >&2
