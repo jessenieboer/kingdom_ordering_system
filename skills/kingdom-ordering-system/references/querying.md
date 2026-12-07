@@ -1,20 +1,25 @@
 # Querying a kingdom
 
-Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skill's folder. It searches a file, or every `*.org` file under a directory, and prints each match's file, outline path, and subtree, so read only what it prints. The inbox is not kingdom content until refiled, so query a kingdom or region folder, not the kos-root. For work limited to active domains, read the `Active:` line in the kingdom's `strategy.md`, then query those domain folders.
+Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skill's folder. It searches a file, or every `*.org` file under a directory, and prints each match's file, outline path, and subtree, so read only what it prints. The inbox is not kingdom content until refiled, so query a kingdom or region folder, not the kos-root.
 
 ```sh
-# goals
-scripts/query.sh <kingdom> '(priority)'                                        # goals ([#A], [#B], or [#C])
-scripts/query.sh <kingdom> '(priority "A")'                                    # goals with [#A]
-scripts/query.sh <kingdom> '(property "dependencies")'                              # goals that depend on other goals
+# benefits
+scripts/query.sh <kingdom> '(not (tags "event" "reference"))'                  # benefits
+scripts/query.sh <kingdom> '(priority "A" "B")'                                # benefits with [#A] or [#B]
+scripts/query.sh <kingdom> '(property "dependencies")'                         # benefits that depend on other benefits
+scripts/query.sh <kingdom> '(and (not (todo)) (descendants (todo)))'           # projects, and any benefit with at least one next action under it: count each one's next actions
+
+# next actions
+scripts/query.sh <kingdom> '(todo "TODO")'                                     # open next actions
+scripts/query.sh <kingdom> '(and (todo) (or (priority "A" "B") (and (not (priority)) (ancestors (priority "A" "B")))))'  # open next actions with [#A] or [#B], their own or an ancestor's
 
 # tags
 scripts/query.sh <kingdom> '(tags "#dana_smith")'                              # work delegated to one worker, done or not
-scripts/query.sh <kingdom> '(tags "dream")'                                       # dreams
-scripts/query.sh <kingdom> '(todo "TODO")'                                     # open tasks
+scripts/query.sh <kingdom> '(tags "event")'                                    # events
+scripts/query.sh <kingdom> '(tags "reference")'                                # references
 
 # structure
-scripts/query.sh <benefits file> '(level >= 1)'                                 # every heading and subheading
+scripts/query.sh <benefits file> '(level >= 1)'                                # every heading and subheading
 scripts/query.sh <kingdom> '(property "endeavor")'                             # endeavors
 scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     # one heading's subtree
 ```
@@ -45,9 +50,9 @@ scripts/query.sh <kingdom> '(tags "@computer" "@phone" "@out_and_about")'      #
 scripts/query.sh <kingdom> '(tags "@high-energy" "@medium-energy" "@low-energy")'  # every heading with an energy context
 ```
 
-## Delegated tasks
+## Delegated next actions
 
-Open delegated tasks are headings without `DONE` that carry a worker tag, a `#` tag rather than `@`, excluding the ruler's tag. Query each kingdom, not the kos-root. The worker's entry is in the kingdom's `courier.md`.
+Open delegated next actions are headings without `DONE` that carry a worker tag, a `#` tag rather than `@`, excluding the ruler's tag. Query each kingdom, not the kos-root. The worker's entry is in the kingdom's `courier.md`.
 
 ```sh
 scripts/query.sh <kingdom> '(and (not (done)) (tags-regexp "^#") (not (tags "#<ruler>")))'

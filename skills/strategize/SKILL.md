@@ -1,6 +1,6 @@
 ---
 name: strategize
-description: Iterates with the ruler on domain charters, dreams, and goals, and sets goal priorities. Use when strategizing.
+description: Iterates with the ruler on domain charters, dreams, and benefits, sets benefit priorities, and breaks `[#A]` and `[#B]` benefits down into next actions. Use when strategizing.
 ---
 
 # strategize
@@ -8,7 +8,7 @@ description: Iterates with the ruler on domain charters, dreams, and goals, and 
 Load kingdom-ordering-system.
 
 ## Workflow
-Iterate means to have a conversation with the ruler, perhaps creating or editing a charter, or creating, editing, or refiling a goal, until they say stop.
+Iterate means to have a conversation with the ruler, perhaps creating or editing a charter, or creating, editing, or refiling a benefit, until they say stop. Give each new benefit that isn't a next action its parent benefit's cookie, or `[#C]` if it has no parent benefit.
 
 1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
      Ruler names kos-root or everything -> run the rest of this workflow each kingdom one at a time.
@@ -33,23 +33,31 @@ Iterate means to have a conversation with the ruler, perhaps creating or editing
      3.1. Is there a benefits file here?
             No -> continue with the next domain.
             Yes -> continue.
-     3.2. Query the DOMAIN's benefits file for all goals. For each GOAL:
-            3.2.1. Does GOAL support either its parent goal, or, if no parent, the DOMAIN charter?
+     3.2. Query the DOMAIN's benefits file for all benefits. For each BENEFIT:
+            3.2.1. Does BENEFIT support either its parent benefit, or, if no parent, the DOMAIN charter?
                   Yes -> continue.
-                  No, but it fits under another goal or domain -> ask ruler if they want to refile.
+                  No, but it fits under another benefit or domain -> ask ruler if they want to refile.
                     Yes -> refile it there.
-                    No -> iterate on GOAL.
-                  No -> iterate on GOAL.
+                    No -> iterate on BENEFIT.
+                  No -> iterate on BENEFIT.
                   Unsure -> ask ruler.
-            3.2.2. Must any goal, other than GOAL's subgoals, be complete before GOAL?
+            3.2.2. Must any benefit, other than BENEFIT's sub-benefits, be complete before BENEFIT?
                   No -> continue.
-                  Yes -> add each such goal's org ID to GOAL's `dependencies` property, a list.
+                  Yes -> add each such benefit's org ID to BENEFIT's `dependencies` property, a list.
                   Unsure -> ask ruler.
-            3.2.3. Is GOAL specific and possible to complete in the next 1-2 years, assuming dependencies are complete?
+            3.2.3. Is BENEFIT specific and possible to complete in the next 1-2 years, assuming dependencies are complete?
                   Yes -> continue.
-                  No -> iterate to create smaller and/or more specific subgoals.
-     Done when every goal has been processed, supports its parent or the domain charter, and can be completed in 1-2 years or has subgoals.
-4. Query all domains for goals and dreams as kingdom-ordering-system shows.
-5. Ask ruler to describe, in free form, what they want to focus on until next strategy session. Propose a set of goals and dreams based on their answer, and have the ruler select from it.
+                  No -> iterate to create smaller and/or more specific sub-benefits.
+     Done when every benefit has been processed, supports its parent or the domain charter, and can be completed in 1-2 years or has sub-benefits.
+4. Query all domains for benefits and dreams as kingdom-ordering-system shows.
+5. Ask ruler to describe, in free form, what they want to focus on until next strategy session. Propose a set of benefits and dreams based on their answer, and have the ruler select from it.
 6. For each selection, have ruler choose priority: `[#A]` now, `[#B]` next. If a dream got a cookie, remove the `dream` tag.
-7. Set all other goals to `[#C]` future. Then give each goal listed in another goal's `dependencies` at least the cookie of the goal that depends on it. Done when the ruler approves the cookies, each selected goal is `[#A]` or `[#B]`, every dependency has at least the cookie of the goal that depends on it, and every other goal is `[#C]`.
+7. Set all other benefits that aren't next actions to `[#C]` future. Then give each benefit listed in another benefit's `dependencies` at least the priority of the benefit that depends on it. Done when the ruler approves the cookies, each selected benefit is `[#A]` or `[#B]`, every dependency has at least the priority of the benefit that depends on it, and every other benefit that isn't a next action is `[#C]`.
+8. Query all domains for benefits with `[#A]` or `[#B]`, as kingdom-ordering-system shows. Process each one, and every benefit under it, as BENEFIT:
+     8.1. Does BENEFIT have sub-benefits?
+            Yes -> continue with the next BENEFIT.
+            No -> continue.
+     8.2. Is BENEFIT a specific, physical, visible, one-step action?
+            Yes -> put `TODO` before its title if it has no todo state, and continue with the next BENEFIT.
+            No -> iterate to break BENEFIT into smaller sub-benefits. Run 3.2.1 and 3.2.2 on each new one, then process it as BENEFIT.
+     Done when every benefit without sub-benefits under an `[#A]` or `[#B]` benefit is a next action.

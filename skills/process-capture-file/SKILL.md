@@ -21,7 +21,7 @@ Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under th
      No -> continue.
 4. Query the DESTINATION DOMAIN's benefits file `'(level >= 1)'`, if you haven't already this processing run. Is ITEM a near-duplicate of one?
      Yes -> Archive ITEM. Done.
-5. Use the Query from step 4. A: would a physical, visible action move ITEM forward? and B: does it contribute to a goal?
+5. Use the Query from step 4. A: would a physical, visible action move ITEM forward? and B: does it contribute to a benefit?
      Yes to both -> ACTIONABLE, continue.
      No to A -> REFERENCE, tag as `reference`, continue.
      Yes to A, no to B -> DREAM, tag as `dream`, continue.

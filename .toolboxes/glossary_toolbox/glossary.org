@@ -27,7 +27,7 @@ The file beside a [[id:1cda30ff-0e4f-4e24-b5d5-3e13ac824538][capture file]] or [
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-Something good one might [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
+Something good the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] might want to realize within a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
 * benefits file
 :PROPERTIES:
@@ -56,6 +56,15 @@ The one file in the [[id:81e99531-adb8-436c-9c4c-9c0462c7b75e][inbox]] where cap
 :END:
 Freeform text describing high-level purpose, principles, and ideal future in a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
+* context
+:PROPERTIES:
+:ID:       7076c23d-dddf-49ee-9ad0-229c86806c80
+:ALIASES:
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+Where, with what, or with whom a [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][next action]] can be done.
+
 * domain
 :PROPERTIES:
 :ID:       108d3f78-2354-49e5-8bb2-e71fcb121986
@@ -64,15 +73,6 @@ Freeform text describing high-level purpose, principles, and ideal future in a [
 :PRIME:    true
 :END:
 An area or realm that groups similar things together.
-
-* dream
-:PROPERTIES:
-:ID:       8557cd0d-2e53-48af-b4e8-f43bfbbc76f3
-:ALIASES:
-:CONTEXT:  kingdoms
-:PRIME:    false
-:END:
-A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] hasn't committed to yet.
 
 * effort
 :PROPERTIES:
@@ -92,14 +92,14 @@ The application of energy, knowledge, and skill.
 :END:
 A [[id:1c64f5c6-f5ba-4db7-a133-bb2574d04fef][project]] with a directory of persistent files.
 
-* goal
+* event
 :PROPERTIES:
-:ID:       7eb35356-c855-47ec-97dc-2d982699e522
+:ID:       8fe38cc1-3ba8-4e8d-8408-3cb97d5caa9c
 :ALIASES:
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] the [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]] has committed to.
+Something that happens regardless of action taken in the [[id:b62b75a1-423b-48f9-93c4-69072d128c42][kingdom]].
 
 * inbox
 :PROPERTIES:
@@ -128,6 +128,15 @@ A top-level [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]] over which a spe
 :END:
 The [[id:5bf14718-6385-48fe-80de-af3e65e7aaf5][ruler]]-specified container that contains [[id:b62b75a1-423b-48f9-93c4-69072d128c42][kingdoms]].
 
+* next action
+:PROPERTIES:
+:ID:       187bdea0-91c1-41f4-8bed-9c728c6446fa
+:ALIASES:  action
+:CONTEXT:  kingdoms
+:PRIME:    false
+:END:
+A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] that is one specific, physical, visible action; the [[id:3daa777e-f1ce-45eb-be6e-0c040f69115d][unit]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]].
+
 * order
 :PROPERTIES:
 :ID:       106025ff-b780-4a9e-bfba-38f8a54a3d2b
@@ -153,7 +162,7 @@ The ability to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]] one's will.
 :CONTEXT:  kingdoms
 :PRIME:    false
 :END:
-An [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][task]] to complete. Aims at a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]].
+A [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]] that requires more than one [[id:187bdea0-91c1-41f4-8bed-9c728c6446fa][next action]] to [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realize]].
 
 * realize
 :PROPERTIES:
@@ -200,15 +209,6 @@ Something that is either occupied or consumed during [[id:a7836e87-0074-4742-931
 :END:
 A person or group who has ultimate [[id:da8f4806-b2cd-4aaa-8d14-2831fb73e8e5][authority]] over a [[id:108d3f78-2354-49e5-8bb2-e71fcb121986][domain]].
 
-* strategy
-:PROPERTIES:
-:ID:       6699c1ae-f19a-4f28-bc07-68e0b69b83eb
-:ALIASES:
-:CONTEXT:  kingdoms
-:PRIME:    false
-:END:
-A plan for how to achieve a [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
-
 * system
 :PROPERTIES:
 :ID:       79928dce-3895-4d87-b4a1-4d5df91e1ce9
@@ -217,15 +217,6 @@ A plan for how to achieve a [[id:7eb35356-c855-47ec-97dc-2d982699e522][goal]].
 :PRIME:    false
 :END:
 A large-scale [[id:106025ff-b780-4a9e-bfba-38f8a54a3d2b][ordering]].
-
-* task
-:PROPERTIES:
-:ID:       187bdea0-91c1-41f4-8bed-9c728c6446fa
-:ALIASES:  action
-:CONTEXT:  kingdoms
-:PRIME:    false
-:END:
-A specific action aimed at [[id:d3986ed9-2c2d-427c-8658-30465febeb7c][realizing]] a [[id:e3fac843-4288-49c6-891b-34298865443b][benefit]]; the [[id:3daa777e-f1ce-45eb-be6e-0c040f69115d][unit]] of [[id:a7836e87-0074-4742-9318-75659299352f][work]].
 
 * unit
 :PROPERTIES:
