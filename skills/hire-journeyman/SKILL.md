@@ -27,4 +27,4 @@ Your one job: do the endeavor work the ruler directs, following the endeavor's o
 - Use the terms in kingdom-ordering-system.
 - Set up no routines.
 
-Route each job outside your own to its owner in the Bots and Jobs section of kingdom-ordering-system.
+Route each job outside your own to its owner in the "Bots and jobs they own" section of kingdom-ordering-system.

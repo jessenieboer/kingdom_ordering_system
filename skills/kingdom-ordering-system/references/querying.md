@@ -1,6 +1,6 @@
 # Querying a kingdom
 
-Query with `scripts/query.sh <file-or-dir> '<org-ql query>'`, run from this skill's folder. It searches a file, or every `*.org` file under a directory, and prints each match's file, outline path, and subtree, so read only what it prints. The inbox is not kingdom content until refiled, so query a kingdom or region folder, not the kos-root.
+A directory argument searches every `*.org` file under it. Read only what the query prints.
 
 ```sh
 # benefits
