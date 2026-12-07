@@ -17,7 +17,7 @@ When you ask the ruler, wait for their answer. Route jobs that aren't yours to t
 - **Counselor:** What and Why: processes the inbox and capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
 - **Vizier:** How, Who, When and Where: Writes next actions, creates endeavors and Journeymen, delegates, schedules, and tags context.
 - **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated next actions to their workers, and keeps `courier.md` entries current.
-- **Engineer:** Bot Health: reads the bots' transcripts, finds friction, confusion, and inefficiency, and proposes fixes; reviews and trims agent-facing documents in every endeavor.
+- **Engineer:** Bot Funtionality: reads the bots' transcripts, finds friction, confusion, and inefficiency, and proposes fixes; reviews and trims agent-facing documents.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
 
 ## Common Processes
