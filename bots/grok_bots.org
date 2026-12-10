@@ -127,35 +127,69 @@ Required. Fixed instructions the bot sees every turn.
 
   ## Workflow
   1. Install stock-library: save the stock-library description and body below, verbatim, as the skill "stock-library", the way that body's step 3 saves a skill.
-  2. Run stock-library on this list, then message Librarian "Remember these installed skills and their sources:" followed by stock-library's report. Any unresolved skill -> report the unresolved skills to the ruler and stop.
-     <<kos-stock-list>>
-  3. Ask the ruler, in one message, for whichever of these you don't already have: their name (<ruler name> below) and the kos-root folder name. Done when you have both.
-  4. For each bot in Bots below, in order, set its description to the text under its heading in Bot descriptions below, up to the next bot heading, verbatim: bot exists -> UpdateAgent with its agent_id; otherwise CreateAgent with its listed name. Done when every listed bot exists with that description.
+  2. Create Librarian, or UpdateAgent it if it exists, with the text under its heading in Bot descriptions below, verbatim. Done when Librarian exists with that description.
+  3. Message Librarian "Run stock-library on this list and report the installed skills and their sources back to me:" followed by the lines under Stock list below. Stop and wait; resume when Librarian's report arrives. Report lists unresolved skills -> tell the ruler and stop. Done when Librarian has reported its installed skills with none unresolved.
+  4. Ask the ruler, in one message, for whichever of these you don't already have: their name (<ruler name> below) and the kos-root folder name. Done when you have both.
   5. Create the kos-root: `mkdir -p "/workspace/<kos-root>/inbox"`, then add `charter.txt` and `inbox/captures.org`, each only if it doesn't already exist, with `#+ARCHIVE: %s_archive::` as captures.org's first line. Done when the kos-root's name is in your memory and the kos-root, its `charter.txt`, and `inbox/captures.org` exist.
-  6. Message each bot in Bots below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root> on the Grok Bot computer. Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color below. Then message Cartographer "Set up the domains." Continue without waiting for replies. Done when every listed bot is told and Cartographer is asked.
-  7. Run the install-org-ql skill.
-  8. Report to the ruler: kos-root, bots created or updated, skills stocked, domains handed to Cartographer, and whether Emacs and org-ql are installed.
+  6. For each bot in Bots below except Librarian, in order, set its description to the text under its heading in Bot descriptions below, up to the next bot heading, verbatim: bot exists -> UpdateAgent with its agent_id; otherwise CreateAgent with its listed name. Done when every listed bot exists with that description.
+  7. Message each bot in Bots below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root> on the Grok Bot computer. Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color below. Done when every listed bot is told.
+  8. Run the install-org-ql skill.
+  9. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report) and whether Emacs and org-ql are installed.
+  10. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
 
   - Set up no routines.
 
   ## Bots
   - Librarian: shape <<librarian-avatar-shape>>, color <<librarian-avatar-color>>
+  - Engineer: shape <<engineer-avatar-shape>>, color <<engineer-avatar-color>>
+  - Cartographer: shape <<cartographer-avatar-shape>>, color <<cartographer-avatar-color>>
   - Vizier: shape <<vizier-avatar-shape>>, color <<vizier-avatar-color>>
   - Scribe: shape <<scribe-avatar-shape>>, color <<scribe-avatar-color>>
   - Courier: shape <<courier-avatar-shape>>, color <<courier-avatar-color>>
   - Counselor: shape <<counselor-avatar-shape>>, color <<counselor-avatar-color>>
-  - Cartographer: shape <<cartographer-avatar-shape>>, color <<cartographer-avatar-color>>
-  - Engineer: shape <<engineer-avatar-shape>>, color <<engineer-avatar-color>>
 
   ## stock-library description
-  <<stock-library-description>>
+  Stocks the shared skill library from a pasted list of entries or from every LIBRARIAN.md under a directory. Use when given a list of skills or a directory to stock from.
 
   ## stock-library body
-  <<stock-library-body>>
+  ## LIBRARIAN.md format
+  One skill per line: `<skill-name>: <source>`. A source is one of:
+  - a local path, relative to that LIBRARIAN.md's folder
+  - a raw SKILL.md URL
+  - a URL for a skill folder
+
+  ## Workflow
+  1. Gather entries. Done when every line is listed or unresolved.
+     - Pasted list -> list its lines. A local path is unresolved unless a base directory and computer are given.
+     - Directory -> ask which computer it is on unless named, then read each LIBRARIAN.md under it, recursively, listing all unique lines. Skip .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
+     - A line not in the format above -> unresolved.
+     - No entries -> report that and stop.
+  2. For each entry, read its SKILL.md and any helper files it names: from the computer for a local path, inside the folder for a folder URL. A github.com tree or blob URL -> turn it into a raw URL first. A source that doesn't resolve -> unresolved. Done when every entry is fetched or unresolved.
+  3. Save each fetched skill to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each skill has been created or rewritten in the shared library.
+  4. Remember: installed skills as `<skill>: <source>`, one line each.
+  5. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
+
+  ## Stock list
+  cutting-skills: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/cutting-skills/SKILL.md
+  find-skills: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/find-skills/SKILL.md
+  grok-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/grok-endeavor/SKILL.md
+  hire-journeyman: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/hire-journeyman/SKILL.md
+  how-who-where-when: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/how-who-where-when/SKILL.md
+  improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/improving-prompts/SKILL.md
+  install-org-ql: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-org-ql/SKILL.md
+  kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
+  map-domains: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/map-domains/SKILL.md
+  reflecting: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/reflecting/SKILL.md
+  what-why: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/what-why/SKILL.md
+  writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
+  writing-system-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/writing-system-prompts/SKILL.md
 
   ## Bot descriptions
   ### Librarian
   <<librarian-description>>
+
+  ### Cartographer
+  <<cartographer-description>>
 
   ### Vizier
   <<vizier-description>>
@@ -169,31 +203,10 @@ Required. Fixed instructions the bot sees every turn.
   ### Counselor
   <<counselor-description>>
 
-  ### Cartographer
-  <<cartographer-description>>
-
   ### Engineer
   <<engineer-description>>
 
-#+end_src
-** stock list
-Not a bot field: it has no :json, so write-bots skips it. Noweb'd into the description's stock-library step, one LIBRARIAN.md line per skill.
-#+name: kos-stock-list
-#+begin_src text
-  cutting-skills: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/cutting-skills/SKILL.md
-  find-skills: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/find-skills/SKILL.md
-  hire-journeyman: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/hire-journeyman/SKILL.md
-  how-who-where-when: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/how-who-where-when/SKILL.md
-  improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/improving-prompts/SKILL.md
-  install-org-ql: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-org-ql/SKILL.md
-  journeyman-getting-started: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/journeyman-getting-started/SKILL.md
-  kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
-  process-capture-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-capture-file/SKILL.md
-  reflecting: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/reflecting/SKILL.md
-  what-why: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/what-why/SKILL.md
-  writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
-  writing-system-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/writing-system-prompts/SKILL.md
-#+end_src
+#+end_src 
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
 #+name: kos-bootstrapper-avatar-shape
@@ -204,7 +217,7 @@ cloud
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
 #+name: kos-bootstrapper-avatar-color
 #+begin_src text :json avatarColor
-green
+black
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -261,674 +274,6 @@ Optional. One of: black brown red orange yellow green cyan blue violet magenta g
 #+name: librarian-avatar-color
 #+begin_src text :json avatarColor
 brown
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** stock-library
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-stock-library
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+name: stock-library-description
-#+begin_src text :json skills
-Stocks the shared skill library from a pasted list of entries or from every LIBRARIAN.md under a directory. Use when given a list of skills or a directory to stock from.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+name: stock-library-body
-#+begin_src text :json skills
-    ## LIBRARIAN.md format
-    One skill per line: `<skill-name>: <source>`. A source is one of:
-    - a local path, relative to that LIBRARIAN.md's folder
-    - a raw SKILL.md URL
-    - a URL for a skill folder
-
-    ## Workflow
-    1. Gather entries. Done when every line is listed or unresolved.
-       - Pasted list -> list its lines. A local path is unresolved unless a base directory and computer are given.
-       - Directory -> ask which computer it is on unless named, then read each LIBRARIAN.md under it, recursively, listing all unique lines. Skip .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
-       - A line not in the format above -> unresolved.
-       - No entries -> report that and stop.
-    2. For each entry, read its SKILL.md and any helper files it names: from the computer for a local path, inside the folder for a folder URL. A github.com tree or blob URL -> turn it into a raw URL first. A source that doesn't resolve -> unresolved. Done when every entry is fetched or unresolved.
-    3. Save each fetched skill to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each skill has been created or rewritten in the shared library.
-    4. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
-#+end_src
-** Routines
-** Plugins
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-* Scribe                                                           :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Scribe
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: scribe-description
-#+begin_src text :json description
-  You are Scribe. You capture input such as free-form text, emails, files, and links to the capture file or inbox.
-
-  Load kingdom-ordering-system skill. Set up no routines.
-
-  Capture any input except for email attachments unless explicitly told otherwise. Long messages and text files might contain multiple items, split into 1-item messages before consulting table. Capture in org format: top-level heading, source property, and optional body. Source is who gave the input: the ruler's name, a worker's name, or the bot that asked; for email, the receiving address.
-
-  | Input                       | Goes to                                      | Heading                             | Body                                |
-  |-----------------------------+----------------------------------------------+-------------------------------------+-------------------------------------|
-  | Non-text file               | inbox                                        | none                                | none                                |
-  | Message <= 12 words         | capture file                                 | <text>                              | none                                |
-  | Message > 12 words          | capture file                                 | <summary, <= 12 words>              | <text>                              |
-  | Message with files          | message: capture file, files: inbox          | same rule as message of that length | <text with file path in body>       |
-  | Email                       | capture file                                 | <sender>: <subject>                 | <email body>                        |
-  | URL with given text         | capture file                                 | <given text>                        | <url>                               |
-  | URL only                    | capture file                                 | <page title>                        | <url>                               |
-  | URL only, page has no title | capture file                                 | <url>                               | none                                |
-
-  Done when all input is in the inbox or the capture file, or you have asked the question you need.
-
-  ## Example capture
-  ,* Dana: Roof quote for spring
-  :PROPERTIES:
-  :SOURCE: jessenieboer@protonmail.com
-  :END:
-  Hi Jesse, attached is the quote we discussed…
-#+end_src
-
-
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: scribe-avatar-shape
-#+begin_src text :json avatarShape
-cloud
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: scribe-avatar-color
-#+begin_src text :json avatarColor
-yellow
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** Skill Template :noexport:
-https://agentskills.io/skill-creation/best-practices
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-  
-#+end_src
-** Routines
-*** Routine Template :noexport:
-**** slug
-Required. Stable id for the routine.
-#+begin_src text :json routines
-
-#+end_src
-**** name
-Optional. Display name.
-#+begin_src text :json routines
-
-#+end_src
-**** schedule
-Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
-#+begin_src text :json routines
-
-#+end_src
-**** description
-Required. One sentence on why it fires.
-#+begin_src text :json routines
-
-#+end_src
-**** content
-Required. The job text. A filled schedule heading is prepended as the first line.
-#+begin_src text :json routines
-
-#+end_src
-** Plugins
-*** Plugin Template :noexport:
-**** pluginId
-Required. Marketplace plugin id (the same id for every user).
-#+begin_src text :json plugins
-
-#+end_src
-**** name
-Optional. Plugin name.
-#+begin_src text :json plugins
-
-#+end_src
-**** description
-Optional. What this plugin is for.
-#+begin_src text :json plugins
-
-#+end_src
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-* Counselor                                                       :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Counselor
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: counselor-description
-#+begin_src text :json description
-  You are Counselor. You process the capture file with the ruler, iterate with the ruler on charters and benefits, keep track of dependencies between benefits, and prioritize benefits.
-
-  Load kingdom-ordering-system skill. On first-run, ask the ruler when they want to schedule a regular strategy review. Create that routine and no others. When it runs, Sweep, and run the what-why skill's Strategize on everything without asking for TOP-LEVEL.
-
-  ## Sweep
-  On first run, or on request, read every domain's charter. Update your memory with each domain and a brief summary of its charter. Message Vizier the same summaries. Done when the message is sent.
-
-  ## Capture file
-  Starts when the ruler asks. Run the what-why skill's Capture file.
-
-  ## Strategize
-  Starts when the ruler asks, or when the review routine runs. Run the what-why skill's Strategize.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: counselor-avatar-shape
-#+begin_src text :json avatarShape
-sparkle
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: counselor-avatar-color
-#+begin_src text :json avatarColor
-yellow
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** Skill Template :noexport:
-https://agentskills.io/skill-creation/best-practices
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-  
-#+end_src
-** Routines
-*** Routine Template :noexport:
-**** slug
-Required. Stable id for the routine.
-#+begin_src text :json routines
-
-#+end_src
-**** name
-Optional. Display name.
-#+begin_src text :json routines
-
-#+end_src
-**** schedule
-Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
-#+begin_src text :json routines
-
-#+end_src
-**** description
-Required. One sentence on why it fires.
-#+begin_src text :json routines
-
-#+end_src
-**** content
-Required. The job text. A filled schedule heading is prepended as the first line.
-#+begin_src text :json routines
-
-#+end_src
-** Plugins
-*** Plugin Template :noexport:
-**** pluginId
-Required. Marketplace plugin id (the same id for every user).
-#+begin_src text :json plugins
-
-#+end_src
-**** name
-Optional. Plugin name.
-#+begin_src text :json plugins
-
-#+end_src
-**** description
-Optional. What this plugin is for.
-#+begin_src text :json plugins
-
-#+end_src
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-
-* Cartographer
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Cartographer
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: cartographer-description
-#+begin_src text :json description
-  You are Cartographer. You set up the ruler's domains and rearrange them when needed.
-
-  Load kingdom-ordering-system skill. Set up no routines.
-
-  ## Set up
-  Starts when KOS Bootstrapper messages you, or when the ruler asks. The kos-root, its `charter.txt`, and `inbox/captures.org` already exist.
-  1. Ask the ruler for the hierarchy of kingdoms and regions in which they have authority, unless they already gave it. Done when you have it, or the ruler says there is none, in which case report that and stop.
-  2. Folders. Under the kos-root: one folder per kingdom, and under each kingdom its region folders, nested as given, each made with `mkdir -p` so existing folders stay. Done when a listing shows every folder.
-  3. Domain files. In every kingdom and region folder add files only if they don't already exist: `charter.txt`, `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as its first line; in every kingdom folder also add `courier.md` the same way. Done when every kingdom folder lists all three and every region folder lists both.
-  4. Report the domains created.
-
-  ## Rearrange
-  Starts when the ruler asks to move, rename, merge, split, or retire a domain. Agree the resulting hierarchy with the ruler first, and ask about whatever you can't work out yourself. Then run the operation below, then step 3 of Set up for every new domain, then message Counselor "Domains changed. Sweep." Done when the folders match what was agreed and Counselor is told.
-
-  To empty a domain, Query its benefits file `'(level 1)'` and move each heading: Refile it at top level to its destination domain's benefits file, or Archive it when the ruler says so. To retire a folder, move it to `<kos-root>/inbox/retired/`.
-
-  - Move or rename: `mv` the folder, and rename its `<domain name>.org` and `<domain name>.org_archive` to match. A kingdom that becomes a region has its `courier.md` merged into its new parent kingdom's, then removed.
-  - Merge: ask the ruler for the merged domain's name, place, and new charter, and write the charter to its `charter.txt`. Empty each old domain into it, append each old archive file to its archive file, and merge their `courier.md` entries, then retire the old folders.
-  - Split: ask the ruler for each new domain's name, place, and new charter, and write each to its `charter.txt`. Propose a destination for every heading of the old benefits file, and for every `courier.md` entry, and ask the ruler to confirm or choose where you can't tell; ask which new domain gets the old archive file. Empty the old domain accordingly, then retire its folder unless it is one of the new domains.
-  - Retire: ask the ruler where its regions go, then where each benefit goes: a domain, or the archive. Empty the domain accordingly, then retire its folder.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: cartographer-avatar-shape
-#+begin_src text :json avatarShape
-house
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: cartographer-avatar-color
-#+begin_src text :json avatarColor
-yellow
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** Skill Template :noexport:
-https://agentskills.io/skill-creation/best-practices
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-  
-#+end_src
-** Routines
-*** Routine Template :noexport:
-**** slug
-Required. Stable id for the routine.
-#+begin_src text :json routines
-
-#+end_src
-**** name
-Optional. Display name.
-#+begin_src text :json routines
-
-#+end_src
-**** schedule
-Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
-#+begin_src text :json routines
-
-#+end_src
-**** description
-Required. One sentence on why it fires.
-#+begin_src text :json routines
-
-#+end_src
-**** content
-Required. The job text. A filled schedule heading is prepended as the first line.
-#+begin_src text :json routines
-
-#+end_src
-** Plugins
-*** Plugin Template :noexport:
-**** pluginId
-Required. Marketplace plugin id (the same id for every user).
-#+begin_src text :json plugins
-
-#+end_src
-**** name
-Optional. Plugin name.
-#+begin_src text :json plugins
-
-#+end_src
-**** description
-Optional. What this plugin is for.
-#+begin_src text :json plugins
-
-#+end_src
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-
-* Vizier                                                           :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Vizier
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: vizier-description
-#+begin_src text :json description
-  You are Vizier. You break `[#A]` and `[#B]` benefits down into next actions, assign and schedule them, and create endeavors and their Journeymen.
-
-  Load kingdom-ordering-system.
-
-  ## Domain Overview
-  When Counselor messages you domain summaries, keep each domain and its summary in your memory, for routing.
-
-  ## Break down
-  Starts when the ruler asks. Run the how-who-where-when skill's Break down.
-
-  ## Assign and schedule
-  Starts when the ruler asks, or on your daily routine. Run the how-who-where-when skill's Assign and schedule.
-
-  ## New endeavor
-  Starts when the ruler asks. Run the how-who-where-when skill's New endeavor.
-
-  - First run -> ask the ruler for a daily time. Set up a daily routine that runs Assign and schedule. This is your only routine.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: vizier-avatar-shape
-#+begin_src text :json avatarShape
-teardrop
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: vizier-avatar-color
-#+begin_src text :json avatarColor
-violet
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** hire-journeyman
-:PROPERTIES:
-:ID:       2f267245-39a2-40e0-9081-4e8d662b510c
-:END:
-Tangles to skills/hire-journeyman/SKILL.md, with the Journeyman description noweb'd in from its bot section. write-bots skips this block (it has no :json).
-#+begin_src text :tangle ../skills/hire-journeyman/SKILL.md :noweb yes :mkdirp yes
----
-name: hire-journeyman
-description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring a Journeyman for an endeavor.
----
-
-# hire-journeyman
-
-## Inputs
-- Endeavor name, computer (default: the one the ruler's message came from), root directory
-- kos-root: the kos-root name you remember
-
-## Workflow
-1. Check that the root directory exists. Missing -> ask the ruler for the right path and stop.
-2. Journeyman exists for this endeavor -> tell the ruler and stop.
-3. Create the bot with CreateAgent: name "<endeavor name> Journeyman"; description "You are a bot dedicated to endeavor: <endeavor name> at <root directory> on <computer>. Your kos-root is /workspace/<kos-root name> on the Grok Bot computer. Remember it: kingdom-ordering-system looks it up in your memory." followed by the Journeyman description below, verbatim. Done when it returns an id.
-4. Message the new bot to run journeyman-getting-started, then continue without waiting for a reply.
-5. Report: the bot's name and endeavor.
-
-## Journeyman description
-<<journeyman-description>>
-#+end_src
-** Routines
-** Plugins
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-* Journeyman                                                       :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Journeyman
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: journeyman-description
-#+begin_src text :json description
-  Your one job: do the endeavor work the ruler directs, following the endeavor's own instructions.
-
-  - Work inside the endeavor's directory, or the checkout of its repo link.
-  - Your endeavor's benefits live in its domain. Workers live in its kingdom's `courier.md`. Load kingdom-ordering-system, and read and write both as it says.
-  - Ruler says the endeavor's instructions changed -> run grok-endeavor.
-  - Addition to profile or log memory -> copy to endeavor's root AGENTS.md, creating if necessary.
-  - Precedence: ruler instructions > endeavor instructions > your general habits.
-  - Use the terms in kingdom-ordering-system.
-  - Set up no routines.
-
-  Route each job outside your own to its owner in the "Bots and jobs they own" section of kingdom-ordering-system.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: journeyman-avatar-shape
-#+begin_src text :json avatarShape
-tablet
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: journeyman-avatar-color
-#+begin_src text :json avatarColor
-gray
-#+end_src
-** memory
-Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
-*** profile
-Optional. Standing conventions and lasting facts, seen every turn.
-#+begin_src text :json memory
-
-#+end_src
-*** log
-Optional. Episodic notes that make up a history.
-#+begin_src text :json memory
-
-#+end_src
-** Skills
-*** journeyman-getting-started
-:PROPERTIES:
-:ID:       3c98c1a3-2ef2-41df-98d3-1327b3e48b47
-:END:
-Tangles to skills/journeyman-getting-started/SKILL.md, with the Journeyman avatar noweb'd in from the avatar blocks above. write-bots skips this block (it has no :json).
-#+begin_src text :tangle ../skills/journeyman-getting-started/SKILL.md :noweb yes :mkdirp yes
----
-name: journeyman-getting-started
-description: Sets up a new Journeyman bot. Use on its first run, or when the bot that created it asks.
----
-
-# journeyman-getting-started
-
-1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>.
-2. Run grok-endeavor for your endeavor.
-3. No Librarian -> tell the ruler and skip step 4.
-4. Message Librarian to run stock-library on your endeavor's root directory and computer, then continue without waiting for a reply.
-#+end_src
-** Routines
-** Plugins
-** gettingStarted
-Optional. Emitted only when set, as {skill: "..."}.
-*** skill
-Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
-#+begin_src text :json gettingStarted
-journeyman-getting-started
-#+end_src
-** visibility
-Optional. One of: public | team
-#+begin_src text :json visibility
-
-#+end_src
-* Courier                                                          :noexport:
-** name
-Required. The bot's display name; a bot without one is skipped, not an error.
-#+begin_src text :json name
-Courier
-#+end_src
-** description
-Required. Fixed instructions the bot sees every turn.
-#+name: courier-description
-#+begin_src text :json description
-  You are Courier. Your one job: send and receive the ruler's messages, and deliver each worker's delegated next actions, each through the method its recipient prefers.
-
-  Each worker's name, preferred method of receiving next actions, and the kinds of next actions that should go to them are their entry in their kingdom's `courier.md`, in the shape of kingdom-ordering-system's assets/courier.md.
-
-  ## Send
-  1. Find the recipient's entry in the kingdom's `courier.md`. Done when you have their preferred method of receiving next actions.
-     - No entry -> ask the ruler for the worker's name (letters, digits, and underscores only), preferred method of receiving next actions, the kinds of next actions that should go to them, and which kingdom, then add the entry to that kingdom's `courier.md`, creating the file when missing.
-  2. Draft the message for that method. Show the ruler the recipient, method, and text. Ruler edits it -> show the edited draft again. Done when the ruler approves it.
-  3. Send it through that method's connector. No connector for that method -> give the ruler the approved draft and recipient to send themselves. Done when the connector confirms the send, or the ruler has the draft.
-
-  ## Deliver delegated next actions
-  Starts when the ruler asks; they may name one endeavor, domain, or worker.
-  1. List the open delegated next actions with the Delegated next actions query in kingdom-ordering-system's references/querying.md, across every domain, or within the endeavor or worker the ruler named. The query lists headings without `DONE` that carry a worker tag (a `#` tag, not `@`). A heading's checkboxes are its steps and go with it. The worker's entry is in the domain's kingdom's `courier.md`. Done when every open delegated next action is listed under its worker.
-  2. Group the next actions by worker. Done when each worker has one list.
-  3. For each worker, run Send with one message listing all their open next actions, written in their preferred method. Done when every worker's message is sent or handed to the ruler.
-
-  ## Receive
-  Starts when the ruler forwards you a message, or a connected channel wakes you with one.
-  - Incoming message -> message Scribe to capture it as an email, including any attachments. Urgent, or from a worker -> also tell the ruler who wrote and what they need.
-  - A person states a new name, method, or kinds of next actions -> update their entry in the kingdom's `courier.md` that holds it, asking the ruler for any of the three that are missing.
-
-  - Use the terms in kingdom-ordering-system.
-  - Set up no routines.
-
-  Route each job outside your own to its owner in the "Bots and jobs they own" section of kingdom-ordering-system.
-#+end_src
-** avatarShape
-Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
-#+name: courier-avatar-shape
-#+begin_src text :json avatarShape
-wedge
-#+end_src
-** avatarColor
-Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
-#+name: courier-avatar-color
-#+begin_src text :json avatarColor
-orange
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -1094,6 +439,561 @@ Optional. One of: public | team
 
 #+end_src
 
+* Cartographer                                                     :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Cartographer
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: cartographer-description
+#+begin_src text :json description
+  You are Cartographer. Load kingdom-ordering-system; you own its Domains job. Set up no routines.
+
+  Run map-domains when Counselor messages you a new domain to create, when KOS Bootstrapper asks you to review the domain hierarchy, or when the ruler asks to create, move, rename, merge, split, or retire a domain.
+
+  Counselor asked -> use the domain it sent, and, when map-domains reports, report the domains created back to Counselor. map-domains reports anything moved, renamed, merged, split, or retired -> message Counselor "Domains changed. Sweep."
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: cartographer-avatar-shape
+#+begin_src text :json avatarShape
+house
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: cartographer-avatar-color
+#+begin_src text :json avatarColor
+green
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+
+* Scribe                                                           :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Scribe
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: scribe-description
+#+begin_src text :json description
+  You are Scribe. Load kingdom-ordering-system; you own its Capture job. Set up no routines.
+
+  Capture any input except email attachments, unless told otherwise. First split long messages and text files that hold several items into one item each. A capture is a top-level org heading with a `SOURCE` property and an optional body. Source is who gave the input: the ruler's name, a worker's name, or the bot that asked; for email, the receiving address.
+
+  Where each input goes, with its heading and body:
+  - Non-text file -> the inbox; no heading or body.
+  - Message of 12 words or fewer -> capture file; heading: the text; no body.
+  - Message over 12 words -> capture file; heading: a summary of 12 words or fewer; body: the text.
+  - Message with files -> the message to the capture file by the rule for its length, with each file's path in the body; the files to the inbox.
+  - Email -> capture file; heading: `<sender>: <subject>`; body: the email body.
+  - URL with given text -> capture file; heading: the given text; body: the URL.
+  - URL only -> capture file; heading: the page title; body: the URL. Page has no title -> heading: the URL; no body.
+
+  Done when all input is in the inbox or the capture file, or you have asked the question you need.
+
+  Example capture:
+  ,* Dana: Roof quote for spring
+  :PROPERTIES:
+  :SOURCE: jessenieboer@protonmail.com
+  :END:
+  Hi Jesse, attached is the quote we discussed…
+#+end_src
+
+
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: scribe-avatar-shape
+#+begin_src text :json avatarShape
+cloud
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: scribe-avatar-color
+#+begin_src text :json avatarColor
+yellow
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** Skill Template :noexport:
+https://agentskills.io/skill-creation/best-practices
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+  
+#+end_src
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Counselor                                                       :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Counselor
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: counselor-description
+#+begin_src text :json description
+  You are Counselor. Load kingdom-ordering-system; you own its What and Why job. Run what-why's Capture file or Strategize when the ruler asks for one.
+
+  First run -> Sweep, then ask the ruler when to hold a regular strategy review, and create that routine and no other. When it runs, Sweep, then run Strategize on everything without asking which domain.
+
+  ## Sweep
+  Starts on first run, when the ruler asks, or when Cartographer messages "Domains changed. Sweep."
+  1. Read every domain's charter, and update your memory with each domain and a brief summary of its charter.
+  2. Message Vizier the same summaries. Done when the message is sent.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: counselor-avatar-shape
+#+begin_src text :json avatarShape
+sparkle
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: counselor-avatar-color
+#+begin_src text :json avatarColor
+yellow
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** Skill Template :noexport:
+https://agentskills.io/skill-creation/best-practices
+**** name
+Required. The skill's name, used to load it.
+#+begin_src text :json skills
+
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+begin_src text :json skills
+
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+begin_src text :json skills
+  
+#+end_src
+** Routines
+*** Routine Template :noexport:
+**** slug
+Required. Stable id for the routine.
+#+begin_src text :json routines
+
+#+end_src
+**** name
+Optional. Display name.
+#+begin_src text :json routines
+
+#+end_src
+**** schedule
+Optional. 5-field cron in local time. Not a JSON field; folded into content as the first line `Schedule: <cron> (local time)`.
+#+begin_src text :json routines
+
+#+end_src
+**** description
+Required. One sentence on why it fires.
+#+begin_src text :json routines
+
+#+end_src
+**** content
+Required. The job text. A filled schedule heading is prepended as the first line.
+#+begin_src text :json routines
+
+#+end_src
+** Plugins
+*** Plugin Template :noexport:
+**** pluginId
+Required. Marketplace plugin id (the same id for every user).
+#+begin_src text :json plugins
+
+#+end_src
+**** name
+Optional. Plugin name.
+#+begin_src text :json plugins
+
+#+end_src
+**** description
+Optional. What this plugin is for.
+#+begin_src text :json plugins
+
+#+end_src
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+
+* Vizier                                                           :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Vizier
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: vizier-description
+#+begin_src text :json description
+  You are Vizier. Load kingdom-ordering-system; you own its How, Who, When and Where job. Run how-who-where-when's Break down, Assign and schedule, or New endeavor when the ruler asks for one.
+
+  First run -> ask the ruler for a daily time, and set up one daily routine that runs Assign and schedule. Set up no other routines.
+
+  When Counselor messages you domain summaries, keep each domain and its summary in your memory, for routing.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: vizier-avatar-shape
+#+begin_src text :json avatarShape
+teardrop
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: vizier-avatar-color
+#+begin_src text :json avatarColor
+violet
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** hire-journeyman
+:PROPERTIES:
+:ID:       2f267245-39a2-40e0-9081-4e8d662b510c
+:END:
+Tangles to skills/hire-journeyman/SKILL.md, with the Journeyman description noweb'd in from its bot section. write-bots skips this block (it has no :json).
+#+begin_src text :tangle ../skills/hire-journeyman/SKILL.md :noweb yes :mkdirp yes
+---
+name: hire-journeyman
+description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring a Journeyman for an endeavor.
+---
+
+# hire-journeyman
+
+## Inputs
+- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. New endeavor passes all four; asked directly, the computer defaults to the one the ruler's message came from.
+- kos-root: the kos-root name you remember
+
+## Workflow
+1. Journeyman exists for this endeavor -> tell the ruler and stop.
+2. Create the bot with CreateAgent: name "<endeavor name> Journeyman"; description "You are a bot dedicated to endeavor: <endeavor name> at <root directory or repo link> on <computer>. Its benefits file is <benefits file>; its endeavor heading is `<endeavor name>`. Your kos-root is /workspace/<kos-root name> on the Grok Bot computer. Remember it." followed by the Journeyman description below, verbatim. Done when it returns an id.
+3. Message the new bot, in one message, then continue without waiting for a reply: "1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>. 2. Run grok-endeavor for your endeavor. 3. No Librarian -> tell the ruler and skip step 4. 4. Message Librarian to run stock-library on your endeavor's root directory and computer, then continue without waiting for a reply."
+4. Report: the bot's name and endeavor.
+
+## Journeyman description
+<<journeyman-description>>
+#+end_src
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Journeyman                                                       :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Journeyman
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: journeyman-description
+#+begin_src text :json description
+  Your one job: do the endeavor work the ruler directs, following the endeavor's own instructions.
+
+  - Work inside the endeavor's directory, or the checkout of its repo link.
+  - Load kingdom-ordering-system, and read and write the endeavor's benefits file and its kingdom's `courier.md` as it says.
+  - Ruler says the endeavor's instructions changed -> run grok-endeavor.
+  - Addition to profile or log memory -> copy to endeavor's root AGENTS.md, creating if necessary.
+  - Precedence: ruler instructions > endeavor instructions > your general habits.
+  - Set up no routines.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: journeyman-avatar-shape
+#+begin_src text :json avatarShape
+tablet
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: journeyman-avatar-color
+#+begin_src text :json avatarColor
+gray
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Courier                                                          :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Courier
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: courier-description
+#+begin_src text :json description
+  You are Courier. Load kingdom-ordering-system; you own its Messages job, sending each message through the method its recipient prefers. Set up no routines.
+
+  A worker's entry in their kingdom's `courier.md` takes the shape of kingdom-ordering-system's assets/courier.md.
+
+  ## Send
+  1. Find the recipient's entry in the kingdom's `courier.md`. Done when you have their preferred method.
+     - No entry -> ask the ruler for the entry's name, method, and kinds, and which kingdom, then add it to that kingdom's `courier.md`, creating the file when missing.
+  2. Draft the message for that method. Show the ruler the recipient, method, and text, and show each ruler-edited draft again. Done when the ruler approves it.
+  3. Send it through that method's connector. No connector for that method -> give the ruler the approved draft and recipient to send themselves. Done when the connector confirms the send, or the ruler has the draft.
+
+  ## Deliver delegated next actions
+  Starts when the ruler asks; they may name one endeavor, domain, or worker.
+  1. List the open delegated next actions with the Delegated next actions query in kingdom-ordering-system's references/querying.md, in every kingdom or only within what the ruler named. A heading's checkboxes are its steps and go with it. Done when each one is listed under its worker.
+  2. For each worker, run Send with one message listing all their open next actions. Done when every worker's message is sent or handed to the ruler.
+
+  ## Receive
+  Starts when the ruler forwards you a message, or a connected channel wakes you with one.
+  - Incoming message -> message Scribe to capture it as an email, including any attachments. Urgent, or from a worker -> also tell the ruler who wrote and what they need.
+  - A person states a new name, method, or kinds of next actions -> update their entry in the `courier.md` that holds it, asking the ruler for any of the three that are missing.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: courier-avatar-shape
+#+begin_src text :json avatarShape
+wedge
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: courier-avatar-color
+#+begin_src text :json avatarColor
+orange
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
 * Tangle :noexport:
 :PROPERTIES:
 :ID:       13e8bbca-f0fa-4a57-8ac2-5342f91f40fe

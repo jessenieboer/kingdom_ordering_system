@@ -7,17 +7,19 @@
 * What
 A system for managing the domains of one's life, run by Grok Bot, infused with GTD, and understood through a hopefully-useful metaphor.
 ** Features :noexport:
-| name             | what it does           | files it looks for | what it produces | relationships |
-|------------------+------------------------+--------------------+------------------+---------------|
-| KOS Bootstrapper |                        |                    |                  |               |
-| Librarian        | manages shared  skills | LIBRARIAN.md       |                  |               |
-| Scribe           |                        |                    |                  |               |
-| Counselor        |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
-|                  |                        |                    |                  |               |
+| name             | what it does                 | files it looks for | what it produces              | relationships                                   |
+|------------------+------------------------------+--------------------+-------------------------------+-------------------------------------------------|
+| KOS Bootstrapper | sets up system               |                    | bots, root dir, emacs install | messages bots with initial instructions         |
+| Librarian        | manages shared  skills       | LIBRARIAN.md       | installed skills              | Journeyman has it stock library for it endeavor |
+| Cartographer     | manages kingdoms and regions |                    | domain hierarchy + files      |                                                 |
+| Engineer         | writes/improves prompts      |                    | bot instructions and memory   | reviews other bot transcripts                   |
+|                  |                              |                    |                               |                                                 |
+| Scribe           |                              |                    |                               |                                                 |
+|                  |                              |                    |                               |                                                 |
+|                  |                              |                    |                               |                                                 |
+|                  |                              |                    |                               |                                                 |
+|                  |                              |                    |                               |                                                 |
+|                  |                              |                    |                               |                                                 |
 
 bot name | what it does | files it looks for | what it produces
 
