@@ -19,6 +19,7 @@ When you ask the ruler, wait for their answer. Route jobs that aren't yours to t
 - **Counselor:** What and Why: processes the capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
 - **Vizier:** Who, Where, When, and How: Writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
 - **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated next actions to their workers.
+- **Postmaster:** Mailboxes: organizes the ruler's email on demand using kingdoms and regions, keeps mailbox labels/folders in sync with domains, builds mailbox filters over time, archives noise, asks before unsubscribing or deleting, forwards actionable mail to Scribe, and hands replies to Courier.
 - **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
 

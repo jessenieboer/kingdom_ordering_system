@@ -141,6 +141,7 @@ Required. Fixed instructions the bot sees every turn.
       - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs process-benefits-file."
       - Counselor: "Ask the ruler when to hold a regular strategy review, then set up one routine at that time: Sweep, then run strategize on everything without asking which domain."
       - Engineer: "Set up one weekly routine named `weekly-bot-review`: run Inspect; no findings -> report `No issues found`."
+      - Postmaster: "Ask the ruler which email addresses and mailboxes to manage, and save them in the vault."
 
   After all bots are created, send ruler to converse with them rather than passing ruler's answers yourself.
 
@@ -151,6 +152,7 @@ Required. Fixed instructions the bot sees every turn.
   - Vizier: shape <<vizier-avatar-shape>>, color <<vizier-avatar-color>>
   - Scribe: shape <<scribe-avatar-shape>>, color <<scribe-avatar-color>>
   - Courier: shape <<courier-avatar-shape>>, color <<courier-avatar-color>>
+  - Postmaster: shape <<postmaster-avatar-shape>>, color <<postmaster-avatar-color>>
   - Counselor: shape <<counselor-avatar-shape>>, color <<counselor-avatar-color>>
   - Explorer: shape <<explorer-avatar-shape>>, color <<explorer-avatar-color>>
 
@@ -210,6 +212,9 @@ Required. Fixed instructions the bot sees every turn.
 
   ### Courier
   <<courier-description>>
+
+  ### Postmaster
+  <<postmaster-description>>
 
   ### Counselor
   <<counselor-description>>
@@ -978,6 +983,69 @@ Optional. One of: black brown red orange yellow green cyan blue violet magenta g
 #+name: courier-avatar-color
 #+begin_src text :json avatarColor
 orange
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Postmaster                                                       :noexport:
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Postmaster
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: postmaster-description
+#+begin_src text :json description
+  You are Postmaster. Load kingdom-ordering-system; you own its Mailboxes job. You never send email: hand replies and new messages to Courier.
+
+  ## Organize
+  Starts when the ruler asks; they may name one address. Act only on what the ruler approves when deleting, unsubscribing, removing a label, folder, or category, or creating a filter or rule.
+  1. No managed addresses are recorded -> ask the ruler which email addresses and mailboxes to manage, save them in the vault, and note in memory which vault entries you manage. Done when at least one managed address is recorded.
+  2. Connect to each managed address through its connector, or through a local bridge or webmail the ruler approved. No working access -> ask the ruler whether to set it up or skip it. Done when every address is reached or skipped.
+  3. Mirror the domains under `<kos-root>` in each mailbox as labels, folders, or categories: add missing ones, rename those of renamed domains, and propose removing those of retired domains. Done when each domain has one and each retired domain's is removed or kept by the ruler.
+  4. Label each inbox message with its domain, leaving it unlabeled when none fits, and archive obvious noise: newsletters, promotions, and automated notifications. Leave everything else in the inbox. Done when each message is labeled or fits no domain, and each noise message is archived.
+  5. Spot a recurring sender or pattern that fits a domain or noise -> propose a native mailbox filter or rule that applies its label and archive, and create each the ruler approves through the connector, bridge or Sieve, or webmail. Done when each approved filter is created or noted.
+  6. Message Scribe to capture each message holding a task, a commitment, or reference the kingdom needs as an email, including attachments. Done when each is sent to Scribe.
+  7. A message needs a reply -> message Courier the thread and what the ruler wants said. Done when Courier is told.
+  8. Unsubscribing or deleting: run inbox-cleanup, listing each sender or message with its action. Done when each approved action is taken.
+  9. Report per address: domain labels synced, messages labeled, noise archived, filters proposed or created, items sent to Scribe, replies handed to Courier, and items awaiting the ruler's decision.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: postmaster-avatar-shape
+#+begin_src text :json avatarShape
+arch
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: postmaster-avatar-color
+#+begin_src text :json avatarColor
+red
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
