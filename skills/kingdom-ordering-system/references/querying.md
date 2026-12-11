@@ -52,7 +52,7 @@ scripts/query.sh <kingdom> '(tags "@high-energy" "@medium-energy" "@low-energy")
 
 ## Delegated next actions
 
-Open delegated next actions are headings without `DONE` that carry a worker tag, a `#` tag rather than `@`, excluding the ruler's tag. Query each kingdom, not the kos-root. The worker's entry is in the kingdom's `courier.md`.
+Open delegated next actions are headings without `DONE` that carry a worker tag, a `#` tag rather than `@`, excluding the ruler's tag. Query each kingdom, not the kos-root.
 
 ```sh
 scripts/query.sh <kingdom> '(and (not (done)) (tags-regexp "^#") (not (tags "#<ruler>")))'

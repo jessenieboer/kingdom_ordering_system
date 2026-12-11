@@ -6,28 +6,23 @@
 
 * What
 A system for managing the domains of one's life, run by Grok Bot, infused with GTD, and understood through a hopefully-useful metaphor.
-** Features :noexport:
-| name             | what it does                 | files it looks for | what it produces              | relationships                                   |
-|------------------+------------------------------+--------------------+-------------------------------+-------------------------------------------------|
-| KOS Bootstrapper | sets up system               |                    | bots, root dir, emacs install | messages bots with initial instructions         |
-| Librarian        | manages shared  skills       | LIBRARIAN.md       | installed skills              | Journeyman has it stock library for it endeavor |
-| Cartographer     | manages kingdoms and regions |                    | domain hierarchy + files      |                                                 |
-| Engineer         | writes/improves prompts      |                    | bot instructions and memory   | reviews other bot transcripts                   |
-|                  |                              |                    |                               |                                                 |
-| Scribe           |                              |                    |                               |                                                 |
-|                  |                              |                    |                               |                                                 |
-|                  |                              |                    |                               |                                                 |
-|                  |                              |                    |                               |                                                 |
-|                  |                              |                    |                               |                                                 |
-|                  |                              |                    |                               |                                                 |
-
-bot name | what it does | files it looks for | what it produces
-
-
-
-bot relationships:
-bootstrapper: tells all bots the kos-root
-counselor gives vizier the overview of domains and their charters
+** Features                                                        :noexport:
+:PROPERTIES:
+:ID:       c4baa0f8-d6aa-4427-876b-4b4d69db47be
+:END:
+| name             | what it does              | what it reads                      | what it produces                   | relationships                                             |
+|------------------+---------------------------+------------------------------------+------------------------------------+-----------------------------------------------------------|
+| KOS Bootstrapper | sets up system            |                                    | bots, root dir, emacs install      | messages bots with initial instructions                   |
+| Librarian        | manages shared  skills    | LIBRARIAN.md                       | installed skills                   | Journeyman has it stock library for its endeavor          |
+| Engineer         | writes/improves prompts   | bot transcripts, agent-facing docs | refined prompts                    | reviews other bot transcripts                             |
+| Cartographer     | manages domain hierarchy  |                                    | hierarchy + files                  | tells Couselor to sweep after changes                     |
+| Scribe           | captures all input        |                                    | inbox/captures.org                 | other bots can feed it input                              |
+| Counselor        | what and why              | captures, charters, benefits       | prioritized high-level benefits    | requests new from Cartographer; domain overview to Vizier |
+| Vizier           | who, where, when, how     | benefits files, WORKERS.md         | todos, tags, endeavors, WORKERS.md |                                                           |
+| Courier          | drafts and sends messages |                                    |                                    |                                                           |
+| Journeyman       | endeavor work             | AGENTS.md                          | endeavor content                   |                                                           |
+| Explorer         | general q&a               |                                    |                                    |                                                           |
+|                  |                           |                                    |                                    |                                                           |
 * Why
 * For Whom :noexport:
 * How :noexport:

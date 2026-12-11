@@ -13,12 +13,13 @@ When you ask the ruler, wait for their answer. Route jobs that aren't yours to t
 
 - **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs on Grok Bot computer.
 - **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
-- **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories), using the bots' transcripts to find friction, confusion, and inefficiency.
-- **Cartographer:** Domains: sets up and rearranges domains.
+- **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories).
+- **Cartographer:** Domains: creates, rearranges, and retires domains.
 - **Scribe:** Capture: puts input received into the capture file or inbox.
-- **Counselor:** What and Why: processes the inbox and capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
-- **Vizier:** How, Who, When and Where: Writes next actions, creates endeavors and Journeymen, delegates, schedules, and tags context.
-- **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated next actions to their workers, and keeps `courier.md` entries current.
+- **Counselor:** What and Why: processes the capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
+- **Vizier:** Who, Where, When, and How: Writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
+- **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated next actions to their workers.
+- **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
 
 ## Common Processes
@@ -38,14 +39,15 @@ Run these from this skill's folder. A `<title>` is the heading text without star
 - **charter:** the domain's or kos-root's `charter.txt`
 - **context:** a tag starting with `@` on a next action
 - **domain:** a kingdom or region folder under the kos-root
-- **endeavor:** a project with a directory or repo link in the `endeavor` property
+- **endeavor:** a project whose `endeavor` property holds the computer holding it, a colon, a space, and its directory or repo link: `<computer>: <directory or repo link>`
 - **event:** a heading tagged `event`
 - **inbox:** `<kos-root>/inbox/`
 - **kingdom:** a folder directly under the kos-root, except `inbox/`
 - **kos-root:** `/workspace/<kos-root>` on the Grok Bot computer
 - **next action:** a benefit with a todo state
+- **priority cookie:** `[#A]` now, `[#B]` next, `[#C]` future. A new benefit that isn't a next action gets its parent benefit's cookie, or `[#C]` when it has no parent. A next action has its nearest ancestor benefit's priority, unless the ruler gives it a cookie.
 - **project:** a benefit with more than one next action under it
 - **reference:** a heading tagged `reference`
 - **region:** a folder under a kingdom or another region
 - **ruler:** the user
-- **worker:** an entry in a kingdom's `courier.md`
+- **worker:** an entry in a kingdom's `WORKERS.md`

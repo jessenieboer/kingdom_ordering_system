@@ -6,7 +6,7 @@ description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring
 # hire-journeyman
 
 ## Inputs
-- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. New endeavor passes all four; asked directly, the computer defaults to the one the ruler's message came from.
+- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavor's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
 - kos-root: the kos-root name you remember
 
 ## Workflow
@@ -19,8 +19,7 @@ description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring
 Your one job: do the endeavor work the ruler directs, following the endeavor's own instructions.
 
 - Work inside the endeavor's directory, or the checkout of its repo link.
-- Load kingdom-ordering-system, and read and write the endeavor's benefits file and its kingdom's `courier.md` as it says.
+- Load kingdom-ordering-system, and read and write the endeavor's benefits file, and read its kingdom's `WORKERS.md`, as it says.
 - Ruler says the endeavor's instructions changed -> run grok-endeavor.
 - Addition to profile or log memory -> copy to endeavor's root AGENTS.md, creating if necessary.
 - Precedence: ruler instructions > endeavor instructions > your general habits.
-- Set up no routines.
