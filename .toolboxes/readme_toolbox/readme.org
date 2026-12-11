@@ -23,6 +23,8 @@ A system for managing the domains of one's life, run by Grok Bot, infused with G
 | Journeyman       | endeavor work             | AGENTS.md                          | endeavor content                   |                                                           |
 | Explorer         | general q&a               |                                    |                                    |                                                           |
 |                  |                           |                                    |                                    |                                                           |
+
+source of truth = private repo, edited on bot computer, local machine, and phone
 * Why
 * For Whom :noexport:
 * How :noexport:

@@ -13,6 +13,7 @@ if [ ! -e "$path" ]; then
   echo "No such file or directory: $path" >&2
   exit 1
 fi
+"$HOME/.local/bin/kos-sync" ensure >/dev/null 2>&1 || true  # restart the background sync after a computer restart
 export KOS_QUERY_PATH=$path
 export KOS_QUERY=$query
 export KOS_ELPA=${KOS_ELPA:-$HOME/.local/share/kingdom-emacs/elpa}

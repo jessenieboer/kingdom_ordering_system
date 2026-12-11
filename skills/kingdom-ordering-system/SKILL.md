@@ -11,7 +11,7 @@ When you ask the ruler, wait for their answer. Route jobs that aren't yours to t
 
 ## Bots and jobs they own
 
-- **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs on Grok Bot computer.
+- **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs and the background git sync on Grok Bot computer.
 - **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
 - **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories).
 - **Cartographer:** Domains: creates, rearranges, and retires domains.

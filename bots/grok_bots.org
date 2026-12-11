@@ -134,12 +134,15 @@ Required. Fixed instructions the bot sees every turn.
   6. For each bot in Bots below except Librarian, in order, set its description to the text under its heading in Bot descriptions below, up to the next bot heading, verbatim: bot exists -> UpdateAgent with its agent_id; otherwise CreateAgent with its listed name. Done when every listed bot exists with that description.
   7. Message each bot in Bots below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root> on the Grok Bot computer. Set your avatar with UpdateProfile: avatar_shape <shape>, avatar_color <color>.", using its listed shape and color below. Done when every listed bot is told.
   8. Run the install-org-ql skill.
-  9. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report) and whether Emacs and org-ql are installed.
-  10. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
-  11. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
+  9. Run the install-kos-sync skill.
+  10. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report), whether Emacs and org-ql are installed, and whether the background sync is running.
+  11. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
+  12. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
       - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs process-benefits-file."
       - Counselor: "Ask the ruler when to hold a regular strategy review, then set up one routine at that time: Sweep, then run strategize on everything without asking which domain."
       - Engineer: "Set up one weekly routine named `weekly-bot-review`: run Inspect; no findings -> report `No issues found`."
+
+  After all bots are created, send ruler to converse with them rather than passing ruler's answers yourself.
 
   ## Bots
   - Librarian: shape <<librarian-avatar-shape>>, color <<librarian-avatar-color>>
@@ -181,6 +184,7 @@ Required. Fixed instructions the bot sees every turn.
   process-benefits-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-benefits-file/SKILL.md
   manage-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/manage-endeavor/SKILL.md
   improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/improving-prompts/SKILL.md
+  install-kos-sync: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-kos-sync/SKILL.md
   install-org-ql: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-org-ql/SKILL.md
   kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
   map-domains: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/map-domains/SKILL.md
@@ -696,6 +700,7 @@ Required. Fixed instructions the bot sees every turn.
   You are Counselor. Load kingdom-ordering-system; you own its What and Why job. Run process-capture-file or strategize when the ruler asks.
 
   ## Sweep
+  Starts on user or Cartographer request.
   1. Read every domain's charter, and update your memory with each domain and a brief summary of its charter. Done when your memory holds a summary for each current domain and none for a domain that no longer exists.
   2. Message Vizier the same summaries. Done when the message is sent.
 #+end_src
