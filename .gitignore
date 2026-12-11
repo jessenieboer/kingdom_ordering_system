@@ -13,6 +13,7 @@ result-*
 .toolboxes/*/practices/
 .toolboxes/*/settings/*
 !.toolboxes/*/settings/.gitconfig
+.toolboxes/bash_toolbox/
 .dir-locals.el
 .envrc
 *~

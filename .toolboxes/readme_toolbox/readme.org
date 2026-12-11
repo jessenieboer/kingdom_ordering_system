@@ -32,6 +32,30 @@ source of truth = private repo, edited on bot computer, local machine, and phone
 ** Installation :noexport:
 ** Use :noexport:
 *** Details
+**** Local Git Sync (Linux / NixOS)
+To keep a local checkout of the private KOS content repo (e.g. =~/kos_jessenieboer=) automatically synced with GitHub every minute without hardware-key prompts:
+
+1. Generate a passwordless, repo-only SSH deploy key:
+   #+begin_src sh
+   ssh-keygen -t ed25519 -N "" -C "kos-sync@$(hostname)" -f ~/.ssh/kos_sync_deploy
+   #+end_src
+   Add =~/.ssh/kos_sync_deploy.pub= as a *read/write deploy key* in the private KOS repo's GitHub settings.
+2. Configure the local clone to use that deploy key directly (bypassing =ssh-agent= / =gpg-agent= so =AddKeysToAgent= never triggers a passphrase prompt):
+   #+begin_src sh
+   git -C ~/kos_jessenieboer config core.sshCommand \
+     "ssh -i ~/.ssh/kos_sync_deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o AddKeysToAgent=no -o BatchMode=yes"
+   #+end_src
+3. Copy =skills/install-kos-sync/scripts/kos-sync.sh= to =~/.local/bin/kos-sync=, mark it executable, and change its commit message from =kos: sync= to =<host>: sync= (e.g. =nixos: sync=).
+4. Add a 1-minute =systemd --user= oneshot service and timer running =~/.local/bin/kos-sync once ~/kos_jessenieboer= with =GIT_TERMINAL_PROMPT=0= and a =PATH= containing =bash=, =git=, =ssh=, and =flock=, then enable the timer:
+   #+begin_src sh
+   systemctl --user daemon-reload && systemctl --user enable --now kos-sync.timer
+   #+end_src
+   (On NixOS, declare the script and units in Home Manager under =systemd.user.services.kos-sync= and =systemd.user.timers.kos-sync=.)
+5. In Emacs, enable auto-revert so open =.org= buffers reload automatically after a pull:
+   #+begin_src elisp
+   (global-auto-revert-mode 1)
+   (setq auto-revert-verbose nil)
+   #+end_src
 **** Troubleshooting
 **** License
 ** Development :noexport:
