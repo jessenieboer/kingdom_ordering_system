@@ -46,7 +46,7 @@ Run these from this skill's folder. A `<title>` is the heading text without star
 - **kingdom:** a folder directly under the kos-root, except `inbox/`
 - **kos-root:** `/workspace/<kos-root>` on the Grok Bot computer
 - **next action:** a benefit with a todo state
-- **priority cookie:** `[#A]` now, `[#B]` next, `[#C]` future. A new benefit that isn't a next action gets its parent benefit's cookie, or `[#C]` when it has no parent. A next action has its nearest ancestor benefit's priority, unless the ruler gives it a cookie.
+- **priority cookie:** `[#A]` now, `[#B]` next, `[#C]` future. A non-next-action benefit gets a cookie only in `strategize`. A next action has its nearest ancestor benefit's priority, unless the ruler gives it a cookie.
 - **project:** a benefit with more than one next action under it
 - **reference:** a heading tagged `reference`
 - **region:** a folder under a kingdom or another region

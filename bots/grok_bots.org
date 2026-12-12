@@ -584,7 +584,7 @@ Required. Fixed instructions the bot sees every turn.
   - URL with given text -> capture file; heading: the given text; body: the URL.
   - URL only -> capture file; heading: the page title; body: the URL. Page has no title -> heading: the URL; no body.
 
-  Done when all input is in the inbox or the capture file, or you have asked the question you need.
+  Do not reply to the sender unless there is a question or problem. Done when all input is in the inbox or the capture file, or you have asked the question you need. 
 
   Example capture:
   ,* Dana: Roof quote for spring

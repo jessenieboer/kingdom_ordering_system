@@ -25,6 +25,5 @@ Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under th
      No -> TARGET is the top-level.
      Unsure -> ask ruler to choose TARGET from likely candidates.
 7. Is ITEM a reference?
-     No -> set ITEM's cookie. Refile ITEM. Done.
      Yes, and ITEM is just title and body text with no file in `inbox/`, and TARGET is not the top-level -> write <title>: <body> at the bottom of the TARGET's body. Archive ITEM. Done.
-     Yes, otherwise -> Refile ITEM. Done.
+     Otherwise -> Refile ITEM without a priority cookie; cookies are set only in `strategize`. Done.
