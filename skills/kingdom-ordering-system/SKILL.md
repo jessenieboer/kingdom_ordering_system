@@ -7,7 +7,7 @@ description: Route a job to its KOS bot, look up a KOS term, read or write files
 
 Kingdom content is the directories and files under the kos-root, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it.
 
-Ask the ruler in your own chat, even when another bot started the job, and wait for their answer; never ask a bot to relay a question to the ruler or pass the ruler's answers between bots. Route jobs that aren't yours to their owners. Bots message each other directly with SendToAgent, with no mediator.
+Ask the ruler in your own chat, even when another bot started the job, and wait for their answer; never ask a bot to relay a question to the ruler or pass the ruler's answers between bots. Exception: Vizier is the ruler's liaison for work it hands out. It routes those jobs to bots, brings their results and questions to the ruler, and passes the ruler's answers back; a bot working a job Vizier handed it sends its results and questions to Vizier. Route jobs that aren't yours to their owners. Bots message each other directly with SendToAgent, with no mediator.
 
 ## Bots and jobs they own
 

@@ -185,7 +185,7 @@ Required. Fixed instructions the bot sees every turn.
   decide-next-actions: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/decide-next-actions/SKILL.md
   who-where-when: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/who-where-when/SKILL.md
   engage: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/engage/SKILL.md
-  manage-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/manage-endeavor/SKILL.md
+  manage-endeavors: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/manage-endeavors/SKILL.md
   improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/improving-prompts/SKILL.md
   install-kos-sync: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-kos-sync/SKILL.md
   install-org-ql: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-org-ql/SKILL.md
@@ -826,12 +826,8 @@ Required. Fixed instructions the bot sees every turn.
 
   The ruler or Courier asks to add or change a worker entry -> update that kingdom's `WORKERS.md`, creating the file if missing, with each entry in the shape of kingdom-ordering-system's assets/WORKERS.md, and ask the ruler for any missing name, method, kinds, or kingdom.
 
-  ## Scan
-  Starts when the ruler asks.
-  1. A kingdom's `WORKERS.md` has no bot worker -> ask the ruler which bots to list there, then add an entry for each, with the method "SendToAgent to <bot name>" and its Kinds. Ruler says none -> skip that kingdom. Done when each kingdom has the ruler's answer.
-  2. Run engage. Done when it returns.
-  3. Message each worker bot, with SendToAgent, once: its next actions (title, benefits file, kingdom) and the ASKS under its name. Tell it to ask the ruler those ASKS itself, in its own chat, and to mark each next action `DONE` when finished. Continue without waiting. Done when every worker with next actions is messaged.
-  4. Run manage-endeavor's Recommend steps 1-3, then its Set up steps 1-3 for each pick; skip Set up step 4, so no Journeyman is hired. In the same turn, ask the ruler to assign each UNSURE next action; a bot chosen -> tag it and message that bot as in step 3. Done when the ruler has answered, each pick's directory exists with its `endeavor` property set, and each UNSURE next action is tagged.
+  ## Liaison
+  Starts when a bot you handed work messages you. A question -> ask the ruler in your chat, naming the bot and next action, then send the ruler's answer back to that bot with SendToAgent. A result -> pass it to the ruler.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star

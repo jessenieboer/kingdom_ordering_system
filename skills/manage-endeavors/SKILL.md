@@ -1,5 +1,5 @@
 ---
-name: manage-endeavor
+name: manage-endeavors
 description: Recommends endeavors for `[#A]` and `[#B]` benefits, sets one up with its Journeyman, or retires one. Use when recommending, starting, or retiring an endeavor.
 ---
 
@@ -15,7 +15,7 @@ description: Recommends endeavors for `[#A]` and `[#B]` benefits, sets one up wi
 1. Location and computer already given -> use them. Otherwise propose where the endeavor lives: a directory or a repo link, and the computer holding it, reusing an existing one when it fits, otherwise a new directory on the ruler's machine or under /workspace. Done when the ruler confirms or corrects the location and computer.
 2. Create the directory, or use the existing directory or repo link.
 3. Set the `endeavor` property, in the format kingdom-ordering-system gives for an endeavor, to the computer and location confirmed in step 1, on the endeavor's heading: the benefit the ruler names, otherwise a new top-level heading in its domain's benefits file (ask the ruler for the domain and title). Done when the property is set.
-4. Run hire-journeyman with the endeavor's title, that benefits file, and the directory or link and computer confirmed in step 1. Done when it returns an id.
+4. Run hire-journeyman with the endeavor's directory name as title, that benefits file, and the directory or link and computer confirmed in step 1. Done when it returns an id.
 
 ## Retire
 1. Ask the ruler which endeavor, unless they named one: a heading with an `endeavor` property. Done when you have its heading and benefits file.

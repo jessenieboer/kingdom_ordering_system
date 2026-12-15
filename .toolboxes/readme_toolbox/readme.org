@@ -33,10 +33,15 @@ Clarify/Organize:
   - process captures with Counselor
   - decide next actions with Vizier
   - delegate, schedule, and add contexts with Vizier
-Reflect: review with Counselor
+Reflect:
+  - strategize with Counselor to iterate on what is now and what is someday/maybe
+  - decide next actions with Vizier to make sure everything is moving forward
+Engage:
+  - manage projects that require files (endeavors) with Vizier
+  - have vizier oversee any work possible with bots
 strategize with counselor to prioritize
 decide next actions with vizier (makes sure all benefits are a next action or have a next-action descendant)
-delegate and schedule with vizier
+who-where-when with vizier
 ** Requirements :noexport:
 ** Installation :noexport:
 ** Use :noexport:
