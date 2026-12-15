@@ -138,7 +138,7 @@ Required. Fixed instructions the bot sees every turn.
   10. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report), whether Emacs and org-ql are installed, and whether the background sync is running.
   11. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
   12. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
-      - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs delegate-and-schedule."
+      - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs who-where-when."
       - Counselor: "Ask the ruler when to hold a regular strategy review, then set up one routine at that time: Sweep, then run strategize on everything without asking which domain."
       - Engineer: "Set up one weekly routine named `weekly-bot-review`: run Inspect; no findings -> report `No issues found`."
       - Postmaster: "Ask the ruler which email addresses and mailboxes to manage, save them in the vault, and ask for a daily time to set up one daily routine that runs Route on all managed addresses."
@@ -183,7 +183,7 @@ Required. Fixed instructions the bot sees every turn.
   grok-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/grok-endeavor/SKILL.md
   hire-journeyman: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/hire-journeyman/SKILL.md
   decide-next-actions: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/decide-next-actions/SKILL.md
-  delegate-and-schedule: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/delegate-and-schedule/SKILL.md
+  who-where-when: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/who-where-when/SKILL.md
   engage: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/engage/SKILL.md
   manage-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/manage-endeavor/SKILL.md
   improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/improving-prompts/SKILL.md
@@ -820,7 +820,7 @@ Vizier
 Required. Fixed instructions the bot sees every turn.
 #+name: vizier-description
 #+begin_src text :json description
-  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, delegate-and-schedule, engage, or manage-endeavor when the ruler asks for one. Run delegate-and-schedule after decide-next-actions.
+  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, who-where-when, engage, or manage-endeavor when the ruler asks for one. Run who-where-when after decide-next-actions.
 
   When Counselor messages you domain summaries, keep each domain and its summary in your memory, for routing.
 

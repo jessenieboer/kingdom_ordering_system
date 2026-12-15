@@ -1,9 +1,9 @@
 ---
-name: delegate-and-schedule
+name: who-where-when
 description: Assigns each open next action to a worker, tags its contexts, and sets its date. Use when delegating, re-delegating, tagging contexts for, or scheduling next actions; not sending delegated next actions to workers who aren't bots (Courier).
 ---
 
-# delegate-and-schedule
+# who-where-when
 
 1. For each kingdom, `WORKERS.md` missing or without the ruler's entry -> create the file or entry, in the shape of kingdom-ordering-system's assets/WORKERS.md, asking the ruler for any missing method or kinds. Done when every kingdom's `WORKERS.md` has the ruler's entry.
 
