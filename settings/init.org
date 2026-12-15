@@ -1,120 +1,43 @@
-# https://www.beorg.app/manual/scripting/
 # https://www.beorgapp.com/manual/library-org/
-* Sync
 #+BEGIN_SRC scheme
-  (set! show-notes-tab #f)
   (set! sync-subfolders #t)
-  #+END_SRC
-* Priorities
-#+BEGIN_SRC scheme
-  (set! org-priorities '("A" "B" "C"))
-  (set! org-priority-default "C")
-#+END_SRC
-* Tags
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Item state
-#+BEGIN_SRC scheme
-  (set! org-log-done #f)
-  (set! org-log-done-transition #f)
-  (set! org-log-repeat #f)
-  (set! org-repeat-update-show-banner #f)
-#+END_SRC
-
-* Templates
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Dates
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Agenda tab
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Tasks tab
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* UI
-#+BEGIN_SRC scheme
-  ;(set! ui-start-tab "todo")
-#+END_SRC
-
-* Enrcyption
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Search
-#+BEGIN_SRC scheme
-(set! filter-default-to-advanced #t)
-#+END_SRC
-
-* App badge
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Text editor
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Files
-#+BEGIN_SRC scheme
   (set! file-disable-delete #t)
   (set! file-read-only-list '("init.org"))
-#+END_SRC
-
-* Outliner
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Calendar to .org file
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Reminders to .org file
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* .org file entries to calendar
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* REPL
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Export/Rendering
-#+BEGIN_SRC scheme
-
-#+END_SRC
-* Settings
-#+BEGIN_SRC scheme
-
-#+END_SRC
-
-* Custom
-#+BEGIN_SRC scheme
-  ;; (filter-add "Focus" (lambda (item) (string=? (item-state item) "now")))
-  ;; (filter-add "Now+Next" (lambda (item) (or (string=? (item-state item) "now") (string=? (item-state item) "next"))))
-  ;; (filter-add "Top Priority" (lambda (item) (string=? (item-priority item) "A")))
   (set! editor-toolbar-items '())
   (set! filter-include-default #f)
   (set! filter-min-chars 2)
   (set! todo-default-filter "")
+
+  (define (undated-todo? item)
+    (and (string=? (item-state item) "TODO")
+         (not (item-scheduled item))
+         (not (item-deadline item))
+         (not (item-active-date item))))
+
+  (define (next-action? item)
+    (and (undated-todo? item)
+         (member "#jesse_nieboer" (item-tags item))))
+
+  (filter-add "Next actions" next-action?)
+
+  (filter-add "Next actions: high energy"
+              (lambda (item) (and (next-action? item)
+                                  (member "@high_energy" (item-tags item)))))
+
+  (filter-add "Next actions: medium energy"
+              (lambda (item) (and (next-action? item)
+                                  (member "@medium_energy" (item-tags item)))))
+
+  (filter-add "Next actions: low energy"
+              (lambda (item) (and (next-action? item)
+                                  (member "@low_energy" (item-tags item)))))
+
+  (filter-add "Waiting for"
+              (lambda (item)
+                (and (undated-todo? item)
+                     (ormap (lambda (tag)
+                              (and (> (string-length tag) 1)
+                                   (string=? (substring tag 0 1) "#")
+                                   (not (string=? tag "#jesse_nieboer"))))
+                            (item-tags item)))))
 #+END_SRC

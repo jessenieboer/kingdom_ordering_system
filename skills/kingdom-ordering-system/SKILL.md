@@ -7,7 +7,7 @@ description: Route a job to its KOS bot, look up a KOS term, read or write files
 
 Kingdom content is the directories and files under the kos-root, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it.
 
-When you ask the ruler, wait for their answer. Route jobs that aren't yours to their owners.
+Ask the ruler in your own chat, even when another bot started the job, and wait for their answer; never ask a bot to relay a question to the ruler or pass the ruler's answers between bots. Route jobs that aren't yours to their owners. Bots message each other directly with SendToAgent, with no mediator.
 
 ## Bots and jobs they own
 
@@ -18,10 +18,11 @@ When you ask the ruler, wait for their answer. Route jobs that aren't yours to t
 - **Scribe:** Capture: puts input received into the capture file or inbox.
 - **Counselor:** What and Why: processes the capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
 - **Vizier:** Who, Where, When, and How: Writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
-- **Courier:** Messages: sends messages to, and receives messages from, destinations outside the KOS bots and files, including delegated next actions to their workers.
+- **Courier:** Messages: sends messages from ruler.
 - **Postmaster:** Mailboxes: sets up each managed email address with the domain hierarchy as folders, routes inbox messages into their domain's folder, trashes noise, offers platform rules for recurring senders, and hands replies to Courier.
 - **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
+- **Historian** History: tells the story of the ruler over time.
 
 ## Common Processes
 Run these from this skill's folder. A `<title>` is the heading text without stars, todo state, or tags.

@@ -31,6 +31,12 @@ Once Jesse has asked for or approved an edit:
 
 - Bot jobs, routing, and terms are in `skills/kingdom-ordering-system/SKILL.md`. Each bot's description, in `bots/grok_bots.org`, names the skills it runs.
 - Jesse imports only Bootstrapper as a bot template, so every bot's first-run setup belongs in Bootstrapper's workflow, and a Journeyman's in hire-journeyman, never in a separate getting-started skill.
-- A SKILL.md `name` wins over its LIBRARIAN.md entry name.
 - The glossary belongs to kingdom-ordering-system. Regenerate `GLOSSARY.md` from `.toolboxes/glossary_toolbox/glossary.org`.
 - `attic/` holds unused legacy skills, untracked, outside `skills/` and the stock list.
+
+## Memory
+[workstream /bot/workstream/kingdom-ordering-system] On 2026-12-11 the KOS content at /workspace/jessenieboer was initialized as Git and pushed to the private GitHub repo jessenieboer/kos_jessenieboer, which Jesse Nieboer named; the nixos clone is ~/kos_jessenieboer, kept outside /home/jessenieboer/kingdoms.
+[workstream /bot/workstream/kingdom-ordering-system] Jesse Nieboer wants commit messages in the kos_jessenieboer sync repo kept minimal because the repo is mostly for sync; commits from nixos use the short message "nixos: sync".
+[workstream /bot/workstream/kingdom-ordering-system] On 2026-12-11 Jesse Nieboer chose a background Git sync on the Grok Bot computer for /workspace/jessenieboer, instead of having KOS bots pull and push on every read and write, to avoid extra token cost, and asked that KOS Bootstrapper install that sync as part of its setup.
+[workstream /bot/workstream/kingdom-ordering-system] On 2026-12-11 Jesse Nieboer chose fully automatic kos-sync on nixos, using a 1-minute systemd user timer and a repo-only deploy key rather than one-keystroke manual sync, because his GitHub SSH key on nixos is a hardware key; he asked that personal_workplace Journeyman have Home Manager manage kos-sync, and that setup instructions be written in the toolbox readme.org under Details.
+

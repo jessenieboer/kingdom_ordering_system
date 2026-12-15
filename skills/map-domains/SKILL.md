@@ -15,7 +15,7 @@ description: Shows the domain hierarchy, then creates, moves, renames, merges, s
 4. Report what changed: each domain created, moved, renamed, merged, split, or retired, with its place in the hierarchy.
 
 ## Operations
-- **Create:** `mkdir -p` each folder under its parent: a kingdom under the kos-root, a region under its kingdom or region. In each new folder add these files only if they don't already exist: an empty `charter.txt`, and `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as its first line; in a kingdom folder also add `WORKERS.md` the same way.
+- **Create:** `mkdir -p` each folder under its parent: a kingdom under the kos-root, a region under its kingdom or region. In each new folder add these files only if they don't already exist: an empty `charter.txt`, and `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as its first line and `#+STARTUP: logdone` as its second; in a kingdom folder also add `WORKERS.md` the same way.
 - **Move:** `mv` the folder under its new parent. A kingdom that becomes a region has its `WORKERS.md` merged into its new parent kingdom's, then removed. A region that becomes a kingdom gets a `WORKERS.md`, added as in Create.
 - **Rename:** `mv` the folder to its new name, and rename its `<domain name>.org` and `<domain name>.org_archive` to match.
 - **Merge:** Create the merged domain unless it is one of the old ones. Empty each old domain that isn't the merged domain into it, append each old archive file to the merged domain's archive file, and merge their `WORKERS.md` entries, then retire the old folders other than the merged domain's.

@@ -11,7 +11,7 @@ Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under th
 
 1. Is ITEM valuable to the ruler?
      No -> Archive ITEM. Done.
-2. Determine the domain where ITEM belongs, the DESTINATION DOMAIN, from your memory only. Can't determine -> list domain folders under the kos-root, skipping `inbox/`, and ask the ruler. Done when you have DESTINATION DOMAIN.
+2. Determine the domain where ITEM belongs, the DESTINATION DOMAIN, from your memory only. Can't determine -> list the domain folders as kingdom-ordering-system's references/querying.md shows, and ask the ruler. Done when you have DESTINATION DOMAIN.
 3. Is ITEM an event that happens at a certain date regardless of actions taken?
      Yes -> tag ITEM `event`, and set a timestamp, having the ruler fill in missing arguments. Refile ITEM at top level. Done.
      Unsure -> ask ruler.
@@ -26,4 +26,4 @@ Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under th
      Unsure -> ask ruler to choose TARGET from likely candidates.
 7. Is ITEM a reference?
      Yes, and ITEM is just title and body text with no file in `inbox/`, and TARGET is not the top-level -> write <title>: <body> at the bottom of the TARGET's body. Archive ITEM. Done.
-     Otherwise -> Refile ITEM without a priority cookie; cookies are set only in `strategize`. Done.
+     Otherwise -> Refile ITEM without a priority cookie. Done.

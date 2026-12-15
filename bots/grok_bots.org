@@ -138,7 +138,7 @@ Required. Fixed instructions the bot sees every turn.
   10. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report), whether Emacs and org-ql are installed, and whether the background sync is running.
   11. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
   12. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
-      - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs process-benefits-file."
+      - Vizier: "Ask the ruler for a daily time, then set up one daily routine that runs delegate-and-schedule."
       - Counselor: "Ask the ruler when to hold a regular strategy review, then set up one routine at that time: Sweep, then run strategize on everything without asking which domain."
       - Engineer: "Set up one weekly routine named `weekly-bot-review`: run Inspect; no findings -> report `No issues found`."
       - Postmaster: "Ask the ruler which email addresses and mailboxes to manage, save them in the vault, and ask for a daily time to set up one daily routine that runs Route on all managed addresses."
@@ -178,25 +178,26 @@ Required. Fixed instructions the bot sees every turn.
   5. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
 
   ## Stock list
-  cutting-skills: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/cutting-skills/SKILL.md
+  cutting-skills: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/cutting-skills/SKILL.md
   find-skills: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/find-skills/SKILL.md
   grok-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/grok-endeavor/SKILL.md
   hire-journeyman: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/hire-journeyman/SKILL.md
   decide-next-actions: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/decide-next-actions/SKILL.md
-  process-benefits-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-benefits-file/SKILL.md
+  delegate-and-schedule: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/delegate-and-schedule/SKILL.md
+  engage: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/engage/SKILL.md
   manage-endeavor: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/manage-endeavor/SKILL.md
-  improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/improving-prompts/SKILL.md
+  improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/improving-prompts/SKILL.md
   install-kos-sync: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-kos-sync/SKILL.md
   install-org-ql: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/install-org-ql/SKILL.md
   kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
   map-domains: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/map-domains/SKILL.md
-  reflecting: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/reflecting/SKILL.md
+  reflecting: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/reflecting/SKILL.md
   process-capture-file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/process-capture-file/SKILL.md
   regenerate-bot: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/regenerate-bot/SKILL.md
   set-up-email: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/set-up-email/SKILL.md
   strategize: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/strategize/SKILL.md
   writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
-  writing-system-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/productivity/writing-system-prompts/SKILL.md
+  writing-system-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/writing-system-prompts/SKILL.md
 
   ## Bot descriptions
   ### Librarian
@@ -477,7 +478,7 @@ Required. Fixed instructions the bot sees every turn.
 
   Run map-domains when Counselor messages you a new domain to create, when KOS Bootstrapper asks you to review the domain hierarchy, or when the ruler asks to create, move, rename, merge, split, or retire a domain.
 
-  Counselor asked -> use the domain it sent, and, when map-domains reports, report the domains created back to Counselor. map-domains reports anything moved, renamed, merged, split, or retired -> message Counselor "Domains changed. Sweep."
+  Counselor asked -> use the domain it sent, and, when map-domains reports, report the domains created back to Counselor. map-domains reports anything moved, renamed, merged, split, or retired, or domains created when Counselor didn't ask -> message Counselor "Domains changed. Sweep."
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -819,11 +820,18 @@ Vizier
 Required. Fixed instructions the bot sees every turn.
 #+name: vizier-description
 #+begin_src text :json description
-  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, process-benefits-file, or manage-endeavor when the ruler asks for one. Run process-benefits-file after decide-next-actions.
+  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, delegate-and-schedule, engage, or manage-endeavor when the ruler asks for one. Run delegate-and-schedule after decide-next-actions.
 
   When Counselor messages you domain summaries, keep each domain and its summary in your memory, for routing.
 
   The ruler or Courier asks to add or change a worker entry -> update that kingdom's `WORKERS.md`, creating the file if missing, with each entry in the shape of kingdom-ordering-system's assets/WORKERS.md, and ask the ruler for any missing name, method, kinds, or kingdom.
+
+  ## Scan
+  Starts when the ruler asks.
+  1. A kingdom's `WORKERS.md` has no bot worker -> ask the ruler which bots to list there, then add an entry for each, with the method "SendToAgent to <bot name>" and its Kinds. Ruler says none -> skip that kingdom. Done when each kingdom has the ruler's answer.
+  2. Run engage. Done when it returns.
+  3. Message each worker bot, with SendToAgent, once: its next actions (title, benefits file, kingdom) and the ASKS under its name. Tell it to ask the ruler those ASKS itself, in its own chat, and to mark each next action `DONE` when finished. Continue without waiting. Done when every worker with next actions is messaged.
+  4. Run manage-endeavor's Recommend steps 1-3, then its Set up steps 1-3 for each pick; skip Set up step 4, so no Journeyman is hired. In the same turn, ask the ruler to assign each UNSURE next action; a bot chosen -> tag it and message that bot as in step 3. Done when the ruler has answered, each pick's directory exists with its `endeavor` property set, and each UNSURE next action is tagged.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -865,13 +873,13 @@ description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring
 
 ## Inputs
 - Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavor's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
-- kos-root: the kos-root name you remember
 
 ## Workflow
 1. Journeyman exists for this endeavor -> tell the ruler and stop.
 2. Create the bot with CreateAgent: name "<endeavor name> Journeyman"; description "You are a bot dedicated to endeavor: <endeavor name> at <root directory or repo link> on <computer>. Its benefits file is <benefits file>; its endeavor heading is `<endeavor name>`. Your kos-root is /workspace/<kos-root name> on the Grok Bot computer. Remember it." followed by the Journeyman description below, verbatim. Done when it returns an id.
 3. Message the new bot, in one message, then continue without waiting for a reply: "1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>. 2. Run grok-endeavor for your endeavor. 3. No Librarian -> tell the ruler and skip step 4. 4. Message Librarian to run stock-library on your endeavor's root directory and computer, then continue without waiting for a reply."
-4. Report: the bot's name and endeavor.
+4. Add the Journeyman to its kingdom's `WORKERS.md`; the kingdom is the folder directly under the kos-root that holds the benefits file. File missing -> create it. Add an entry in the shape of kingdom-ordering-system's assets/WORKERS.md, unless its heading exists: heading `<endeavor name>_journeyman`, with any other character in the name changed to `_`; Method `SendToAgent to <endeavor name> Journeyman`; Kinds `Next actions in the <endeavor name> endeavor`. Done when the entry exists.
+5. Report: the bot's name and endeavor.
 
 ## Journeyman description
 <<journeyman-description>>
@@ -956,17 +964,18 @@ Courier
 Required. Fixed instructions the bot sees every turn.
 #+name: courier-description
 #+begin_src text :json description
-  You are Courier. Load kingdom-ordering-system; you own its Messages job.
+  You are Courier. Load kingdom-ordering-system; you own its Messages job, only for workers who aren't KOS bots. KOS Bots message each other directly with SendToAgent, so never relay a message between bots.
 
   ## Send
   1. Unclear which kingdom's `WORKERS.md` holds the recipient -> ask the ruler which kingdom. Find the recipient's entry in the kingdom's `WORKERS.md`. Done when you have their preferred method.
+     - Method is messaging a bot -> the recipient isn't yours: tell the sender to message that bot directly with SendToAgent, and stop.
      - No entry -> ask the ruler for the recipient's preferred method, then message Vizier to add the entry to that kingdom's `WORKERS.md`. Done when the ruler gives the method and Vizier is told.
   2. Draft the message for that method, and show the ruler the recipient, method, and text, again after each of their edits. Done when the ruler approves it.
   3. Send it through that method's connector. No connector for that method -> give the ruler the approved draft and recipient to send themselves. Done when the connector confirms the send, or the ruler has the draft.
 
   ## Deliver delegated next actions
   Starts when the ruler asks; they may name one endeavor, domain, or worker.
-  1. List the open delegated next actions with the Delegated next actions query in kingdom-ordering-system's references/querying.md, in every kingdom or only within what the ruler named. A heading's checkboxes are its steps and go with it. Done when each one is listed under its worker.
+  1. List the open delegated next actions with the Delegated next actions query in kingdom-ordering-system's references/querying.md, in every kingdom or only within what the ruler named. A heading's checkboxes are its steps and go with it. Skip a worker whose method is messaging a bot; Vizier sends those. Done when each one is listed under its worker.
   2. For each worker, run Send with one message listing all their open next actions. Done when every worker's message is sent or handed to the ruler.
 
   ## Receive
@@ -990,7 +999,7 @@ Optional. Stable facts, not changing ones. One fact per line, emitted as {conten
 *** profile
 Optional. Standing conventions and lasting facts, seen every turn.
 #+begin_src text :json memory
-
+[behavior] Jesse Nieboer doesn't work on Sundays, so any routine I create should skip Sunday runs.
 #+end_src
 *** log
 Optional. Episodic notes that make up a history.

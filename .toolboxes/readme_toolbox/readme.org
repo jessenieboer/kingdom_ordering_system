@@ -28,6 +28,15 @@ source of truth = private repo, edited on bot computer, local machine, and phone
 * Why
 * For Whom :noexport:
 * How :noexport:
+Capture: give all input to Scribe
+Clarify/Organize:
+  - process captures with Counselor
+  - decide next actions with Vizier
+  - delegate, schedule, and add contexts with Vizier
+Reflect: review with Counselor
+strategize with counselor to prioritize
+decide next actions with vizier (makes sure all benefits are a next action or have a next-action descendant)
+delegate and schedule with vizier
 ** Requirements :noexport:
 ** Installation :noexport:
 ** Use :noexport:
