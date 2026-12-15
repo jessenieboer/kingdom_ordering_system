@@ -6,7 +6,7 @@ description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring
 # hire-journeyman
 
 ## Inputs
-- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavor's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
+- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavors's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
 
 ## Workflow
 1. Journeyman exists for this endeavor -> tell the ruler and stop.

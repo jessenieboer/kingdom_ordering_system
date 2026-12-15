@@ -3,7 +3,7 @@ name: manage-endeavors
 description: Recommends endeavors for `[#A]` and `[#B]` benefits, sets one up with its Journeyman, or retires one. Use when recommending, starting, or retiring an endeavor.
 ---
 
-# manage-endeavor
+# manage-endeavors
 
 ## Recommend
 1. Query each domain for open benefits that are not next actions, with `[#A]` or `[#B]` and no `endeavor` property on themselves or any ancestor, as kingdom-ordering-system's references/querying.md shows. Done when you hold the list.

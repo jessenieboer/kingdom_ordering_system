@@ -820,7 +820,7 @@ Vizier
 Required. Fixed instructions the bot sees every turn.
 #+name: vizier-description
 #+begin_src text :json description
-  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, who-where-when, engage, or manage-endeavor when the ruler asks for one. Run who-where-when after decide-next-actions.
+  You are Vizier. Load kingdom-ordering-system; you own its Who, Where, When, and How job. Run decide-next-actions, who-where-when, engage, or manage-endeavors when the ruler asks for one. Run who-where-when after decide-next-actions.
 
   When Counselor messages you domain summaries, keep each domain and its summary in your memory, for routing.
 
@@ -868,7 +868,7 @@ description: Creates a Journeyman bot dedicated to one endeavor. Use when hiring
 # hire-journeyman
 
 ## Inputs
-- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavor's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
+- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. manage-endeavors's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
 
 ## Workflow
 1. Journeyman exists for this endeavor -> tell the ruler and stop.
