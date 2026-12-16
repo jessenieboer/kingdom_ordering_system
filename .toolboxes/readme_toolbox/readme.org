@@ -28,20 +28,27 @@ source of truth = private repo, edited on bot computer, local machine, and phone
 * Why
 * For Whom :noexport:
 * How :noexport:
+Everything you capture is a potential benefit, that is, something good you may want or need to bring about.
+
 Capture: give all input to Scribe
 Clarify/Organize:
   - process captures with Counselor
+    - is this valuable?
+    - where in the hierarchy does it go?
+    - is it an event?
+    - is it a duplicate?
+    - is it actionable?
+    - is it part of another benefit?
   - decide next actions with Vizier
+    - is this a specific, physical, visible, one-step action?
+    - if not, does it have a descendent that is?
   - delegate, schedule, and add contexts with Vizier
 Reflect:
   - strategize with Counselor to iterate on what is now and what is someday/maybe
   - decide next actions with Vizier to make sure everything is moving forward
-Engage:
+Engage with Vizier
+  - map dependencies 
   - manage projects that require files (endeavors) with Vizier
-  - have vizier oversee any work possible with bots
-strategize with counselor to prioritize
-decide next actions with vizier (makes sure all benefits are a next action or have a next-action descendant)
-who-where-when with vizier
 ** Requirements :noexport:
 ** Installation :noexport:
 ** Use :noexport:

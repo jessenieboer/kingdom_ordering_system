@@ -13,12 +13,9 @@ Iterate means to have a conversation with the ruler until they say stop.
      A domain with no benefits file is skipped.
      2.1. Is BENEFIT a specific, physical, visible, one-step action, or would a verb-focused rewrite of its title make it one?
             No -> continue.
-            Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and put `TODO` before it if it has no todo state.
-            2.1.1. Must any benefit other than BENEFIT's own sub-benefits be complete before it?
-                   Yes -> add each such benefit's org ID to its `dependencies` property, a list.
-                   Unsure -> ask ruler.
-                   Then continue with the next BENEFIT.
+            Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and put `TODO` before it if it has no todo state. Then continue with the next BENEFIT.
      2.2. Does any benefit anywhere under BENEFIT have a todo state?
             Yes -> continue with the next BENEFIT.
             No -> iterate to break BENEFIT into smaller sub-benefits, then process each new sub-benefit as BENEFIT.
      Done when every `[#A]` or `[#B]` benefit in every processed domain is a next action or has one under it.
+3. Run map-dependencies on TOP-LEVEL.

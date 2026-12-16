@@ -11,18 +11,18 @@ Ask the ruler in your own chat, even when another bot started the job, and wait 
 
 ## Bots and jobs they own
 
-- **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs and the background git sync on Grok Bot computer.
+- **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs and the background git sync on the Grok Bot computer.
 - **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
 - **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories).
 - **Cartographer:** Domains: creates, rearranges, and retires domains.
 - **Scribe:** Capture: puts input received into the capture file or inbox.
-- **Counselor:** What and Why: processes the capture file with ruler, iterates with ruler on charters and benefits, prioritizes benefits.
-- **Vizier:** Who, Where, When, and How: Writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
-- **Courier:** Messages: sends messages from ruler to workers who aren't KOS bots.
+- **Counselor:** What and Why: processes the capture file with the ruler, iterates with the ruler on charters and benefits, prioritizes benefits.
+- **Vizier:** Who, Where, When, and How: writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
+- **Courier:** Messages: sends messages from the ruler to workers who aren't KOS bots.
 - **Postmaster:** Mailboxes: sets up each managed email address with domain folders, routes its inbox messages into them, trashes noise, and hands replies to Courier.
 - **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
 - **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
-- **Historian** History: tells the story of the ruler over time.
+- **Historian:** History: tells the story of the ruler over time.
 
 ## Common Processes
 Run these from this skill's folder. A `<title>` is the heading text without stars, todo state, or tags.
@@ -41,7 +41,7 @@ Run these from this skill's folder. A `<title>` is the heading text without star
 - **charter:** the domain's or kos-root's `charter.txt`
 - **context:** a tag starting with `@` on a next action
 - **domain:** a kingdom or region folder under the kos-root
-- **endeavor:** a project whose `endeavor` property holds the computer holding it, a colon, a space, and its directory or repo link: `<computer>: <directory or repo link>`
+- **endeavor:** a project whose `endeavor` property is `<computer>: <directory or repo link>`
 - **event:** a heading tagged `event`
 - **inbox:** `<kos-root>/inbox/`
 - **kingdom:** a folder directly under the kos-root, except `inbox/`

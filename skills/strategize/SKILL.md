@@ -40,7 +40,7 @@ Iterate means to have a conversation with the ruler, perhaps creating or editing
                   No -> continue.
                   Yes -> add each such benefit's org ID to BENEFIT's `dependencies` property, a list.
                   Unsure -> ask ruler.
-            3.2.3. Is BENEFIT specific and possible to complete in the next 1-2 years, assuming dependencies are complete?
+            3.2.3. Is BENEFIT specific and possible to complete in the next 3 months, assuming dependencies are complete?
                   Yes -> continue.
                   No -> iterate to create smaller and/or more specific sub-benefits.
      Done when every benefit has been processed.
