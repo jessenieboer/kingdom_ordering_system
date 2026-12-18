@@ -1,13 +1,34 @@
 ---
 name: kingdom-ordering-system
-description: Route a job to its KOS bot, look up a KOS term, read or write files under `/workspace/<kos-root>`, or run Query, Refile, Archive, or Set a date
+description: Look up a KOS term, read or write files under `/workspace/<kos-root>`
 ---
 
 # kingdom-ordering-system
+ 
+Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it.
 
-Kingdom content is the directories and files under the kos-root, the single source of truth. Read and edit them in place. The kos-root's name is in your memory; unknown -> ask the ruler and remember it.
+## Implementation of concepts
 
-Ask the ruler in your own chat, even when another bot started the job, and wait for their answer; never ask a bot to relay a question to the ruler or pass the ruler's answers between bots. Exception: a bot working a job Vizier handed it sends its results and questions to Vizier, the ruler's liaison for that work. Route jobs that aren't yours to their owners; bots message each other directly with SendToAgent.
+- **archive file:** `<file>_archive` beside its capture file or benefits file
+- **benefit:** a heading in the benefits file that's not an event or reference
+- **benefits file:** the domain's `<domain name>.org`
+- **capture file:** `<kos-root>/inbox/captures.org`
+- **charter:** the domain's or kos-root's `charter.txt`
+- **context:** a tag starting with `@` on a next action
+- **domain:** a kingdom or region
+- **endeavor:** a project whose `endeavor` property is `<computer>: <directory or repo link>`
+- **event:** a heading tagged `event`
+- **inbox:** `<kos-root>/inbox/`
+- **kingdom:** a folder directly under the kos-root, except `inbox/`
+- **kos-root:** `/workspace/<kos-root>` on the Grok Bot computer
+- **next action:** a benefit with a todo state
+- **priority cookie:** `[#A]` now, `[#B]` next, `[#C]` future. A non-next-action benefit gets a cookie only in weekly-review. A next action has its nearest ancestor benefit's priority, unless the ruler gives it a cookie.
+- **project:** a benefit with more than one next action under it
+- **reference:** a heading tagged `reference`
+- **region:** a folder under a kingdom or another region
+- **ruler:** the user
+- **worker:** an entry in a kingdom's `WORKERS.md`
+
 
 ## Bots and jobs they own
 
@@ -16,8 +37,10 @@ Ask the ruler in your own chat, even when another bot started the job, and wait 
 - **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories).
 - **Cartographer:** Domains: creates, rearranges, and retires domains.
 - **Scribe:** Capture: puts input received into the capture file or inbox.
-- **Counselor:** What and Why: processes the capture file with the ruler, iterates with the ruler on charters and benefits, prioritizes benefits.
-- **Vizier:** Who, Where, When, and How: writes next actions, sets up and retires endeavors and Journeymen, delegates, schedules, and tags context, and creates and maintains each kingdom's `WORKERS.md`.
+- **Counselor:** Process: processes the capture file with the ruler.
+- **Strategist:** Strategy: what and why: iterates with the ruler on charters and high-level benefits completable within 1–2 years.
+- **Tactician:** Tactics: breaks high-level benefits into projects completable within 3 months, sets up and retires endeavors and Journeymen, decides next actions, and runs the weekly tactical review, which sets priorities.
+- **Vizier:** Execution: who, where, when, and how: delegates, schedules, maps dependencies, tags contexts, archives done next actions, creates and maintains each kingdom's `WORKERS.md`, and is the ruler's liaison to bots working jobs it handed them.
 - **Courier:** Messages: sends messages from the ruler to workers who aren't KOS bots.
 - **Postmaster:** Mailboxes: sets up each managed email address with domain folders, routes its inbox messages into them, trashes noise, and hands replies to Courier.
 - **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
@@ -32,24 +55,6 @@ Run these from this skill's folder. A `<title>` is the heading text without star
 - **Archive:** move one heading's subtree into its file's archive file: `scripts/archive-heading.sh <file> <title>`.
 - **Set a date:** put a scheduled date, deadline, or plain timestamp on one heading: `scripts/set-date.sh <file> <title> <type> <date> [<time>] [<repeater>] [<warning>] [--to <date> [<time>]]`.
 
-## Implementation of concepts
+## grok-kos
 
-- **archive file:** `<file>_archive` beside its capture file or benefits file
-- **benefit:** a heading in the benefits file that's not an event or reference
-- **benefits file:** the domain's `<domain name>.org`
-- **capture file:** `<kos-root>/inbox/captures.org`
-- **charter:** the domain's or kos-root's `charter.txt`
-- **context:** a tag starting with `@` on a next action
-- **domain:** a kingdom or region folder under the kos-root
-- **endeavor:** a project whose `endeavor` property is `<computer>: <directory or repo link>`
-- **event:** a heading tagged `event`
-- **inbox:** `<kos-root>/inbox/`
-- **kingdom:** a folder directly under the kos-root, except `inbox/`
-- **kos-root:** `/workspace/<kos-root>` on the Grok Bot computer
-- **next action:** a benefit with a todo state
-- **priority cookie:** `[#A]` now, `[#B]` next, `[#C]` future. A non-next-action benefit gets a cookie only in `strategize`. A next action has its nearest ancestor benefit's priority, unless the ruler gives it a cookie.
-- **project:** a benefit with more than one next action under it
-- **reference:** a heading tagged `reference`
-- **region:** a folder under a kingdom or another region
-- **ruler:** the user
-- **worker:** an entry in a kingdom's `WORKERS.md`
+Read every domain's charter under `<kos-root>` (skipping `inbox/`), and update your memory with each domain and a brief summary of its charter. Done when your memory holds a summary for each current domain and none for a domain that no longer exists.

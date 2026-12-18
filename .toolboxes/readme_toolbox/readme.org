@@ -30,6 +30,7 @@ source of truth = private repo, edited on bot computer, local machine, and phone
 * How :noexport:
 Everything you capture is a potential benefit, that is, something good you may want or need to bring about.
 
+Horizons: align-charters and break-down-benefits with Strategist
 Capture: give all input to Scribe
 Clarify/Organize:
   - process captures with Counselor
@@ -39,13 +40,12 @@ Clarify/Organize:
     - is it a duplicate?
     - is it actionable?
     - is it part of another benefit?
-  - decide next actions with Vizier
+  - decide next actions with Tactician
     - is this a specific, physical, visible, one-step action?
     - if not, does it have a descendent that is?
   - delegate, schedule, and add contexts with Vizier
-Reflect:
-  - strategize with Counselor to iterate on what is now and what is someday/maybe
-  - decide next actions with Vizier to make sure everything is moving forward
+Reflect with Tactician:
+  - prioritize and decide-next-actions with Tactician
 Engage with Vizier
   - map dependencies 
   - manage projects that require files (endeavors) with Vizier
@@ -53,6 +53,22 @@ Engage with Vizier
 ** Installation :noexport:
 ** Use :noexport:
 *** Details
+## Bots and jobs they own
+
+- **KOS Bootstrapper:** Setup: installs initial bots and skills, creates the kos-root, and sets up emacs and the background git sync on the Grok Bot computer.
+- **Librarian:** Skills: finds, stocks, updates, and deletes skills in the shared library.
+- **Engineer:** Prompts: designs, refines, and inspects agent-facing documents (bot descriptions, skills, AGENTS.md files, and bot and shared memories).
+- **Cartographer:** Domains: creates, rearranges, and retires domains.
+- **Scribe:** Capture: puts input received into the capture file or inbox.
+- **Counselor:** Process: processes the capture file with the ruler.
+- **Strategist:** Strategy: what and why: iterates with the ruler on charters and high-level benefits completable within 1–2 years.
+- **Tactician:** Tactics: breaks high-level benefits into projects completable within 3 months, sets up and retires endeavors and Journeymen, decides next actions, and runs the weekly tactical review, which sets priorities.
+- **Vizier:** Execution: who, where, when, and how: delegates, schedules, maps dependencies, tags contexts, archives done next actions, creates and maintains each kingdom's `WORKERS.md`, and is the ruler's liaison to bots working jobs it handed them.
+- **Courier:** Messages: sends messages from the ruler to workers who aren't KOS bots.
+- **Postmaster:** Mailboxes: sets up each managed email address with domain folders, routes its inbox messages into them, trashes noise, and hands replies to Courier.
+- **Explorer:** Q&A: answers the ruler's questions about the world outside the kingdom.
+- **Journeyman:** Endeavor Work: its endeavor's work, including edits to files in it.
+- **Historian:** History: tells the story of the ruler over time.
 **** Local Git Sync (Linux / NixOS)
 To keep a local checkout of the private KOS content repo (e.g. =~/kos_jessenieboer=) automatically synced with GitHub every minute without hardware-key prompts:
 
