@@ -54,6 +54,14 @@ Run these from this skill's folder. A `<title>` is the heading text without star
 - **Refile:** move one heading's subtree to the target file, under the target heading or at top level: `scripts/refile-heading.sh <file> <title> <target-file> [<target-heading>]`.
 - **Archive:** move one heading's subtree into its file's archive file: `scripts/archive-heading.sh <file> <title>`.
 - **Set a date:** put a scheduled date, deadline, or plain timestamp on one heading: `scripts/set-date.sh <file> <title> <type> <date> [<time>] [<repeater>] [<warning>] [--to <date> [<time>]]`.
+- **Set a todo:** set one heading's todo state to a keyword the file defines, or `none` to clear it: `scripts/set-todo.sh <file> <title> <state>`.
+- **Set a priority:** set one heading's priority cookie to `A`, `B`, or `C`, or `none` to clear it: `scripts/set-priority.sh <file> <title> <priority>`.
+- **Tag:** add one tag to one heading, or remove it with `--remove`: `scripts/set-tag.sh <file> <title> [--remove] <tag>`.
+- **Create the kos-root:** create `<kos-root>`, `inbox/`, `charter.txt`, and `inbox/captures.org`, leaving existing files as they are: `scripts/create-kos-root.sh <kos-root>`.
+- **Install org-ql:** install Emacs and org-ql if org-ql doesn't already load: `scripts/install-org-ql.sh`.
+- **Install kos-sync:** install and start the background git sync on the kos-root: `scripts/install-kos-sync.sh <kos-root>`.
+- **Librarian lines:** print every unique line of every `LIBRARIAN.md` under a directory: `scripts/librarian-lines.sh <directory>`.
+- **Domains:** show the hierarchy; create, move, rename, or retire a domain; merge `WORKERS.md` entries or archive files: `scripts/show-domains.sh <kos-root>`, `scripts/create-domain.sh <kos-root> <domain>`, `scripts/move-domain.sh <kos-root> <domain> <new-parent>`, `scripts/rename-domain.sh <kos-root> <domain> <new-name>`, `scripts/retire-domain.sh <kos-root> <domain>`, `scripts/merge-workers.sh <src-WORKERS.md> <dst-WORKERS.md>`, `scripts/append-archive.sh <kos-root> <from-domain> <to-domain>`.
 
 ## grok-kos
 

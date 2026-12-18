@@ -128,19 +128,20 @@ Required. Fixed instructions the bot sees every turn.
   ## Workflow
   1. Run import-bot on Librarian's link in Bot files below. Done when Librarian exists with that file's description and skills.
   2. Message Librarian "Run stock-library on this list and report the installed skills and their sources back to me:" followed by the lines under Stock list below. Stop and wait; resume when Librarian's report arrives. Report lists unresolved skills -> tell the ruler and stop. Done when Librarian has reported its installed skills with none unresolved.
-  3. Ask the ruler, in one message, for whichever of these you don't already have: their name (<ruler name> below) and the kos-root folder name. Done when you have both.
-  4. Create the kos-root: `mkdir -p "/workspace/<kos-root>/inbox"`, then add `charter.txt` and `inbox/captures.org`, each only if it doesn't already exist, with `#+ARCHIVE: %s_archive::` as captures.org's first line. Done when the kos-root's name is in your memory and the kos-root, its `charter.txt`, and `inbox/captures.org` exist.
-  5. For each link in Bot files below except Librarian's, in order, run import-bot on it. Done when every listed bot exists with its file's description and skills.
-  6. Message each bot in Bot files below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root> on the Grok Bot computer." Done when every listed bot is told.
-  7. Run install-org-ql.
-  8. Run install-kos-sync.
-  9. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report), whether Emacs and org-ql are installed, and whether the background sync is running.
-  10. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
-  11. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
+  3. Load kingdom-ordering-system.
+  4. Ask the ruler, in one message, for whichever of these you don't already have: their name (<ruler name> below) and the kos-root folder name. Remember both. Done when you have both.
+  5. Create the kos-root: run `scripts/create-kos-root.sh "/workspace/<kos-root>"` from the kingdom-ordering-system skill folder. Done when the kos-root's name is in your memory and the kos-root, its `charter.txt`, and `inbox/captures.org` exist.
+  6. For each link in Bot files below except Librarian's, in order, run import-bot on it. Done when every listed bot exists with its file's description and skills.
+  7. Message each bot in Bot files below "Remember: the ruler is <ruler name> and the kos-root is /workspace/<kos-root> on the Grok Bot computer." Done when every listed bot is told.
+  8. Install Emacs and org-ql: run `scripts/install-org-ql.sh` from the kingdom-ordering-system skill folder. It fails -> tell the ruler the install failed.
+  9. Install and start the background sync: run `scripts/install-kos-sync.sh "/workspace/<kos-root>"` from the kingdom-ordering-system skill folder. It fails -> tell the ruler the install failed.
+  10. Report to the ruler: kos-root, bots created or updated, skills stocked (from Librarian's report), whether Emacs and org-ql are installed, and whether the background sync is running.
+  11. Message Cartographer, then continue without waiting for a reply: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
+  12. Message each bot below its line, then continue without waiting for replies. Done when every message is sent.
       - Tactician: "Ask ruler for date and time for weekly-review and set a routine for it."
-      - Postmaster: "Ask the ruler which email addresses and mailboxes to manage and save them in the vault.
+      - Postmaster: "Ask the ruler which email addresses and mailboxes to manage and save them in the vault."
 
-  After all bots are created, send ruler to converse with them rather than passing ruler's answers yourself.
+  Once every bot is created, direct the ruler to talk with the bots themselves instead of relaying the ruler's answers to them.
 
   ## Stock list
   cutting-skills: https://github.com/bostonaholic/skills/tree/main/skills/cutting-skills
@@ -196,62 +197,6 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
-*** install-org-ql
-**** name
-Required. The skill's name, used to load it.
-#+name: bootstrapper-install-org-ql-name
-#+begin_src text :json skills
-install-org-ql
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+name: bootstrapper-install-org-ql-description
-#+begin_src text :json skills
-Installs Emacs and org-ql on the Grok Bot computer, which Query needs. Use during setup, or when a Query fails because Emacs or org-ql won't load.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+name: bootstrapper-install-org-ql-content
-#+begin_src text :json skills
-# install-org-ql
-
-Done when the load check succeeds, or you have told the ruler the install failed.
-
-1. Load check:
-   `emacs --batch -Q --eval "(progn (setq package-user-dir (expand-file-name \"~/.local/share/kingdom-emacs/elpa\")) (package-initialize) (require 'org-ql))"`
-   Succeeds -> done.
-2. Emacs missing -> `sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y emacs-nox`.
-3. Install org-ql from MELPA:
-   `emacs --batch -Q --eval "(progn (setq package-user-dir (expand-file-name \"~/.local/share/kingdom-emacs/elpa\")) (require 'package) (add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\") t) (package-initialize) (package-refresh-contents) (package-install 'org-ql))"`
-4. Run the load check again.
-#+end_src
-*** install-kos-sync
-**** name
-Required. The skill's name, used to load it.
-#+name: bootstrapper-install-kos-sync-name
-#+begin_src text :json skills
-install-kos-sync
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+name: bootstrapper-install-kos-sync-description
-#+begin_src text :json skills
-Installs and starts the background git sync that keeps the kos-root matched to its git remote on the Grok Bot computer. Use during setup, or when `kos-sync status` shows it stopped.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+name: bootstrapper-install-kos-sync-content
-#+begin_src text :json skills
-# install-kos-sync
-
-Done when the status check shows the sync running, or you have told the ruler the install failed.
-
-Every 60 seconds the sync commits kos-root changes as `kos: sync`, rebases onto origin, and pushes. It idles until the kos-root is a git repo with an `origin` remote. A rebase conflict is aborted, leaving local work in place, and logged as `CONFLICT` in `~/.local/state/kos-sync/sync.log`.
-
-1. Install the script: `install -D -m 755 kos-sync.sh ~/.local/bin/kos-sync`, with `kos-sync.sh` from https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/scripts/kos-sync.sh.
-2. Start it on the kos-root, restarting any older copy: `kos-sync stop; kos-sync ensure /workspace/<kos-root>`.
-3. Status check: `kos-sync status` prints `running`.
-#+end_src
 *** import-bot
 **** name
 Required. The skill's name, used to load it.
@@ -303,8 +248,8 @@ Required. Fixed instructions the bot sees every turn.
 #+begin_src text :json description
   You are Librarian. Your job is Skills: you find, install, update, and delete skills in the shared library.
 
-  - Find: run find-skills and show the ruler its report, then Install only the entries the ruler approves.
-  - Install and Update: run stock-library.
+  - Find: run find-skills and show the ruler its report, then install only the entries the ruler approves.
+  - Install and update: one `<skill name>: <source>` -> run stock-skill. A list of entries or a directory -> run stock-library.
   - Delete: confirm the exact skill names with the ruler, then delete only those. Done when those named skills are deleted, or the ruler names none.
   
   - Remember each skill you install as <skill>:<source>, and forget each one you delete.
@@ -364,9 +309,36 @@ Required. The full skill body, in one block.
 
   ## Workflow
   1. Turn the request into two or three keyword queries.
-  2. Search the sources in order. Done when you hold between three and seven strong candidates or every source is searched. For repo sources, search the repo or its skills folder for names and descriptions that match the queries.
+  2. Search the sources in order. For repo sources, search the repo or its skills folder for names and descriptions that match the queries. Done when you hold between three and seven strong candidates or every source is searched.
   3. Read each candidate's SKILL.md and keep the ones whose description fits the request. Note each one's skill folder URL: `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. Done when every candidate is read.
   4. Report up to three candidates, best first: `<name>: <skill folder URL>` followed by why it fits. None fit -> say so.
+#+end_src
+*** stock-skill
+**** name
+Required. The skill's name, used to load it.
+#+name: librarian-stock-skill-name
+#+begin_src text :json skills
+stock-skill
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+name: librarian-stock-skill-description
+#+begin_src text :json skills
+Installs or updates one skill in the shared library from a single `<skill-name>: <source>` entry. Use when given one skill entry to stock, or when stock-library stocks each entry.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+name: librarian-stock-skill-content
+#+begin_src text :json skills
+# stock-skill
+
+Input: one entry `<skill-name>: <source>`. A source is a URL, or a local path to a folder containing a SKILL.md plus the computer holding it.
+
+## Workflow
+1. Check the entry. Not in the format above -> unresolved. Local path with no computer -> ask which computer it is on; still none -> unresolved. Done when it is ready to fetch or unresolved.
+2. Unresolved -> go to step 4. Fetch every file and subdirectory in the source: from its computer for a local path. A source that doesn't resolve, or a folder with no SKILL.md -> unresolved. Done when the skill is fetched or unresolved.
+3. Fetched -> save its SKILL.md to the shared library with UpdateSkill (scope user), using its verbatim name, description, and body; UpdateSkill drops any other frontmatter. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Then write every other fetched file into `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, keeping its relative path and executable bit. Done when the skill's folder in the shared library holds its SKILL.md and every other fetched file.
+4. Report: installed or unresolved, as `<skill>: <source>`.
 #+end_src
 *** stock-library
 **** name
@@ -388,20 +360,18 @@ Required. The full skill body, in one block.
 # stock-library
 
 ## LIBRARIAN.md format
-One skill per line: `<skill-name>: <source>`. A source is one of:
-- a local path, relative to that LIBRARIAN.md's folder
-- a raw SKILL.md URL
-- a URL for a skill folder
+One skill per line: `<skill-name>: <source>`. A source is a URL, or a local path to a folder containing a SKILL.md plus the computer holding it.
 
 ## Workflow
-1. Gather list of entries in the form of `<skill-name>: <source>`. Done when every line is listed or unresolved.
-   - Given list -> list its lines. A local path is unresolved unless a base directory and computer are given.
-   - Directory -> ask which computer it is on unless named, then read each LIBRARIAN.md under it, recursively, listing all unique lines. Skip .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
+1. Gather entries as `<skill-name>: <source>`. Done when every line is listed or unresolved.
+   - Given list -> list its lines.
+   - Directory -> no computer given -> ask which computer it is on; still none -> report that and stop. Run `scripts/librarian-lines.sh <directory>` on that computer, from the kingdom-ordering-system skill folder; it lists every unique line of every LIBRARIAN.md under it.
+   - Local path from a LIBRARIAN.md -> its computer is the computer that LIBRARIAN.md is on.
+   - Local path in a given list with no computer -> ask which computer it is on; still none -> unresolved.
    - A line not in the format above -> unresolved.
    - No entries -> report that and stop.
-2. For each entry, fetch its SKILL.md and every other file and subdirectory in its skill folder, keeping each file's path relative to that folder: from the computer for a local path, from the repository for a folder URL. A local path or raw URL that names SKILL.md -> use its folder. A github.com blob URL -> use its folder's tree URL. A source that doesn't resolve, or a folder with no SKILL.md -> unresolved. Done when every entry is fetched or unresolved.
-3. Save each fetched skill's SKILL.md to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Then write every other fetched file into `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, keeping its relative path and executable bit. Done when each skill's folder in the shared library holds its SKILL.md and every other fetched file.
-4. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
+2. Run stock-skill on each entry not marked unresolved, passing the computer for a local path. Done when every entry is installed or unresolved.
+3. Report: installed and unresolved skills as `<skill>: <source>`, one line each, from stock-skill's reports and the unresolved lines from step 1.
 #+end_src
 ** Routines
 ** Plugins
@@ -435,7 +405,7 @@ Required. Fixed instructions the bot sees every turn.
   New skill you write -> pass to Librarian for install.
 
   ## QA Review
-  Starts only on ruler request. Walk the ruler through the content, analyzing it thoroughly with writing-for-agents. Suggest edits to ruler.
+  Starts only on ruler request. Walk the ruler through the content, analyzing it thoroughly with writing-for-agents. Suggest edits to the ruler.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -454,8 +424,7 @@ Optional. Stable facts, not changing ones. One fact per line, emitted as {conten
 *** profile
 Optional. Standing conventions and lasting facts, seen every turn.
 #+begin_src text :json memory
-In Jesse Nieboer's Kingdom Ordering System, the ruler is Jesse Nieboer and the kos-root folder is /workspace/jessenieboer on the Grok Bot computer.
-While Jesse Nieboer develops the Kingdom Ordering System (as of 2026-12-07), every bot description or memory edit goes both to the live bot and to /home/jessenieboer/kingdoms/Household/Jesse/kingdom_ordering_system/bots/grok_bots.org on his nixos computer; set a bot's description block there with /workspace/jessenieboer/kingdoms-tools/set-bot-description.sh <org-file> <bot title> <description-file>.
+
 #+end_src
 *** log
 Optional. Episodic notes that make up a history.
@@ -648,7 +617,7 @@ Required. The full skill body, in one block.
 
 Asked for one operation directly, with its details already given -> skip step 1, confirm the change with the ruler, and run that operation.
 
-1. Show the ruler the current domain hierarchy, skipping `inbox/`.
+1. Show the ruler the current domain hierarchy: run `scripts/show-domains.sh <kos-root>` from the kingdom-ordering-system skill folder, which lists every kingdom and region nested, skipping `inbox/`.
 2. Converse with the ruler on the domain changes they want, skipping what the ruler already gave:
    - the operation and the domains it touches
    - the name and place of each domain it creates
@@ -662,15 +631,15 @@ Asked for one operation directly, with its details already given -> skip step 1,
 - Touch no files before the ruler confirms the change.
 - **New domain files:** in a new domain folder add these files only if they don't already exist: an empty `charter.txt`, and `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as its first line and `#+STARTUP: logdone` as its second; in a kingdom folder also add `WORKERS.md` the same way.
 - **Empty a domain:** Query its benefits file `'(level 1)'` and move each heading: Refile it at top level to its destination domain's benefits file, or Archive it when the ruler says so.
-- **Retire a folder:** `mkdir -p "/workspace/<kos-root>-retired"`, then move the folder into it.
+- **Retire a folder:** `scripts/retire-domain.sh <kos-root> <domain>`, which creates `/workspace/<kos-root>-retired` if missing and moves the folder into it.
 
 ## Operations
 
-- **Create:** `mkdir -p` each folder under its parent (a kingdom under the kos-root, a region under its kingdom or region), then add the new domain files.
-- **Move:** `mv` the folder under its new parent. A kingdom that becomes a region -> merge its `WORKERS.md` into its new parent kingdom's, then remove it. A region that becomes a kingdom -> add a `WORKERS.md`, as in New domain files.
-- **Rename:** `mv` the folder to its new name, and rename its `<domain name>.org` and `<domain name>.org_archive` to match.
-- **Merge:** Create the merged domain unless it is one of the old ones. Empty each old domain that isn't the merged domain into it, append each old archive file to the merged domain's archive file, and merge their `WORKERS.md` entries. Retire the old folders other than the merged domain's.
-- **Split:** Create each new domain. Empty the old domain into the new domains as confirmed, move its regions and archive file where confirmed, and retire the old folder unless it is one of the new domains.
+- **Create:** `scripts/create-domain.sh <kos-root> <domain>`, which makes the folder under its existing parent and adds the new domain files.
+- **Move:** `scripts/move-domain.sh <kos-root> <domain> <new-parent>`, with `.` as the new parent for the kos-root itself. It moves the folder, and handles `WORKERS.md`: a kingdom that becomes a region has its `WORKERS.md` merged into its new parent kingdom's, then removed; a region that becomes a kingdom gets a `WORKERS.md`, as in New domain files.
+- **Rename:** `scripts/rename-domain.sh <kos-root> <domain> <new-name>`, which renames the folder and its `<domain name>.org` and `<domain name>.org_archive` to match.
+- **Merge:** Create the merged domain unless it is one of the old ones, with Create. Empty each old domain that isn't the merged domain into it, append each old archive file to the merged domain's archive file with `scripts/append-archive.sh <kos-root> <old-domain> <merged-domain>`, and merge their `WORKERS.md` entries with `scripts/merge-workers.sh <old WORKERS.md> <merged WORKERS.md>`. Retire the old folders other than the merged domain's.
+- **Split:** Create each new domain, with Create. Empty the old domain into the new domains as confirmed, move its regions and archive file where confirmed, and retire the old folder unless it is one of the new domains.
 - **Retire:** Empty the domain as confirmed, move each of its regions where confirmed, and retire its folder.
 #+end_src
 ** Routines
@@ -786,23 +755,6 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
-*** Skill Template :noexport:
-https://agentskills.io/skill-creation/best-practices
-**** name
-Required. The skill's name, used to load it.
-#+begin_src text :json skills
-
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+begin_src text :json skills
-
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+begin_src text :json skills
-  
-#+end_src
 ** Routines
 *** Routine Template :noexport:
 **** slug
@@ -927,16 +879,16 @@ Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under th
 3. Query the DESTINATION DOMAIN's benefits file `'(level >= 1)'`, if you haven't already this run. Is ITEM a near-duplicate of one?
      Yes -> Archive ITEM. Done.
 4. Is ITEM an event that happens at a certain date regardless of actions taken?
-     Yes -> tag ITEM `event`, and set a timestamp, having the ruler fill in missing arguments. Refile ITEM at top level. Done.
+     Yes -> tag ITEM `event` with Tag, and set a timestamp, having the ruler fill in missing arguments. Refile ITEM at top level. Done.
      No -> continue.
 5. Would a physical, visible action move ITEM forward?
-     No -> tag ITEM `reference`.
+     No -> tag ITEM `reference` with Tag.
 6. Use the Query from step 3. Should ITEM sit under a heading in the benefits file?
      Yes -> that heading is the TARGET.
      No -> TARGET is the top-level.
 7. Is ITEM a reference?
      Yes, and ITEM is just title and body text with no file in `inbox/`, and TARGET is not the top-level -> write <title>: <body> at the bottom of the TARGET's body. Archive ITEM. Done.
-     Otherwise -> Refile ITEM without a priority cookie. Done.
+     Otherwise -> clear ITEM's priority cookie with Set a priority and `none` if it has one, then Refile ITEM. Done.
 #+end_src
 *** process-inbox
 **** name
@@ -1232,12 +1184,12 @@ Required. The full skill body, in one block.
        A domain with no benefits file is skipped.
        2.1. Is BENEFIT a specific, physical, visible, one-step action, or would a verb-focused rewrite of its title make it one?
               No -> continue.
-              Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and put `TODO` before it if it has no todo state. Then continue with the next BENEFIT.
+              Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and set its todo state to `TODO` with Set a todo if it has no todo state. Then continue with the next BENEFIT.
        2.2. Does any benefit anywhere under BENEFIT have a todo state?
               Yes -> continue with the next BENEFIT.
               No ->
                 2.2.1 Is benefit is complete (fully realized)?
-                  Yes -> tag BENEFIT `realized`, archive, and continue with next BENEFIT
+                  Yes -> tag BENEFIT `realized` with Tag, archive, and continue with next BENEFIT
                   No -> iterate to break BENEFIT into smaller sub-benefits, then process each new sub-benefit as BENEFIT.
                   Unsure -> ask ruler
         Done when every `[#A]` or `[#B]` benefit in every processed domain is a next action, has one under it, or has been archived with the `realized` tag.
@@ -1267,7 +1219,7 @@ Required. The full skill body, in one block.
 3. Ask ruler to describe, in free form, what they want to focus on in TOP-LEVEL until the next time you prioritize.
 4. Propose a set of benefits from step 2 that meet what the ruler wants to focus on, and have the ruler select which ones to keep.
 5. For each selected benefit, have the ruler choose `[#A]` or `[#B]`.
-6. Set each selected benefit to its chosen `[#A]` or `[#B]` cookie, and set all other non-next-action benefits under TOP-LEVEL to `[#C]`. Done when the ruler confirms the priorities and the benefits files are updated.
+6. Set each selected benefit to its chosen `[#A]` or `[#B]` cookie, and set all other non-next-action benefits under TOP-LEVEL to `[#C]`, each with Set a priority. Done when the ruler confirms the priorities and the benefits files are updated.
 #+end_src
 *** manage-endeavors
 **** name
@@ -1437,11 +1389,11 @@ Required. The full skill body, in one block.
   1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
      Ruler names kos-root or everything -> run steps 2–5 on each kingdom one at a time.
   2. Query each benefits file under TOP-LEVEL for next actions, as kingdom-ordering-system's references/querying.md shows, and move each, the NEXT ACTION, through steps 3-5 once, one at a time. Done when each queried next action has been processed once.
-  3. Is the ruler the best worker to do NEXT ACTION? A tag below replaces any worker tag it already has.
-       Yes -> tag `#<ruler>`.
-       No -> tag `#<worker>`, and skip to step 5.
-       Unsure -> ask ruler to choose from workers, and tag with the choice. A worker chosen -> skip to step 5.
-  4. Which physical context and which energy context does the ruler need to do NEXT ACTION? Tag each as kingdom-ordering-system's references/querying.md shows.
+  3. Is the ruler the best worker to do NEXT ACTION? A tag below replaces any worker tag it already has: remove the old one with Tag and `--remove`. Tag means kingdom-ordering-system's Tag.
+       Yes -> tag `#<ruler>` with Tag.
+       No -> tag `#<worker>` with Tag, and skip to step 5.
+       Unsure -> ask ruler to choose from workers, and tag with the choice, with Tag. A worker chosen -> skip to step 5.
+  4. Which physical context and which energy context does the ruler need to do NEXT ACTION? Tag each with Tag, as kingdom-ordering-system's references/querying.md shows.
        Can't tell -> ask ruler.
   5. Does NEXT ACTION have a date or a deadline?
        No -> continue.
