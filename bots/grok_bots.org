@@ -143,12 +143,12 @@ Required. Fixed instructions the bot sees every turn.
   After all bots are created, send ruler to converse with them rather than passing ruler's answers yourself.
 
   ## Stock list
-  cutting-skills: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/cutting-skills/SKILL.md
-  improving-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/improving-prompts/SKILL.md
-  kingdom-ordering-system: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/SKILL.md
-  regenerate-bot: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/regenerate-bot/SKILL.md
-  writing-for-agents: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md
-  writing-system-prompts: https://raw.githubusercontent.com/bostonaholic/skills/main/skills/writing-system-prompts/SKILL.md
+  cutting-skills: https://github.com/bostonaholic/skills/tree/main/skills/cutting-skills
+  improving-prompts: https://github.com/bostonaholic/skills/tree/main/skills/improving-prompts
+  kingdom-ordering-system: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/kingdom-ordering-system
+  regenerate-bot: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/regenerate-bot
+  writing-for-agents: https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents
+  writing-system-prompts: https://github.com/bostonaholic/skills/tree/main/skills/writing-system-prompts
   context-tax-audit: https://github.com/minimax-ai/mcode-stack/tree/main/stacks/ronny/skills/context-tax-audit
   handoff-doc: https://github.com/minimax-ai/mcode-stack/tree/main/stacks/ronny/skills/handoff-doc
   harness-experiment: https://github.com/minimax-ai/mcode-stack/tree/main/stacks/ronny/skills/harness-experiment
@@ -365,8 +365,8 @@ Required. The full skill body, in one block.
   ## Workflow
   1. Turn the request into two or three keyword queries.
   2. Search the sources in order. Done when you hold between three and seven strong candidates or every source is searched. For repo sources, search the repo or its skills folder for names and descriptions that match the queries.
-  3. Read each candidate's SKILL.md and keep the ones whose description fits the request. Note each one's raw URL: `https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>/SKILL.md`. Done when every candidate is read.
-  4. Report up to three candidates, best first: `<name>: <raw SKILL.md URL>` followed by why it fits. None fit -> say so.
+  3. Read each candidate's SKILL.md and keep the ones whose description fits the request. Note each one's skill folder URL: `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. Done when every candidate is read.
+  4. Report up to three candidates, best first: `<name>: <skill folder URL>` followed by why it fits. None fit -> say so.
 #+end_src
 *** stock-library
 **** name
@@ -394,13 +394,13 @@ One skill per line: `<skill-name>: <source>`. A source is one of:
 - a URL for a skill folder
 
 ## Workflow
-1. Gather entries. Done when every line is listed or unresolved.
+1. Gather list of entries in the form of `<skill-name>: <source>`. Done when every line is listed or unresolved.
    - Given list -> list its lines. A local path is unresolved unless a base directory and computer are given.
    - Directory -> ask which computer it is on unless named, then read each LIBRARIAN.md under it, recursively, listing all unique lines. Skip .git and dependency or build folders such as .devenv, .direnv, node_modules, vendor, .venv, dist, build and target.
    - A line not in the format above -> unresolved.
    - No entries -> report that and stop.
-2. For each entry, read its SKILL.md and any helper files it names: from the computer for a local path, inside the folder for a folder URL. A github.com tree or blob URL -> turn it into a raw URL first. A source that doesn't resolve -> unresolved. Done when every entry is fetched or unresolved.
-3. Save each fetched skill to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Done when each skill has been created or rewritten in the shared library.
+2. For each entry, fetch its SKILL.md and every other file and subdirectory in its skill folder, keeping each file's path relative to that folder: from the computer for a local path, from the repository for a folder URL. A local path or raw URL that names SKILL.md -> use its folder. A github.com blob URL -> use its folder's tree URL. A source that doesn't resolve, or a folder with no SKILL.md -> unresolved. Done when every entry is fetched or unresolved.
+3. Save each fetched skill's SKILL.md to the shared library with UpdateSkill (scope user), verbatim, under its SKILL.md name. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Then write every other fetched file into `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, keeping its relative path and executable bit. Done when each skill's folder in the shared library holds its SKILL.md and every other fetched file.
 4. Report: installed and unresolved skills as `<skill>: <source>`, one line each.
 #+end_src
 ** Routines
@@ -883,7 +883,7 @@ teardrop
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
 #+name: counselor-avatar-color
 #+begin_src text :json avatarColor
-yellow
+magenta
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -1190,7 +1190,7 @@ shield
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
 #+name: tactician-avatar-color
 #+begin_src text :json avatarColor
-red
+cyan
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
@@ -1881,6 +1881,7 @@ Optional. One of: public | team
   (save-excursion
     (save-restriction
       (widen)
+      (when (fboundp 'org-element-cache-reset) (org-element-cache-reset))
       (org-map-entries
        (lambda ()
          (save-restriction

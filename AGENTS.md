@@ -12,7 +12,7 @@ Skills and Grok Bot definitions that map kingdom concepts to implementations. Je
 ## Git
 
 - Commit only when Jesse asks, with the git-commit skill, and only what is already staged. Never stash, reset, or check out; leave uncommitted work in place.
-- The `jn` branch is public: the stock list sources skills from raw `SKILL.md` URLs.
+- The `jn` branch is public: the stock list sources skills from skill folder URLs.
 
 ## Environment
 
