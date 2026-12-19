@@ -367,7 +367,7 @@ One skill per line: `<skill-name>: <source>`. A source is a URL, or a local path
    - Given list -> list its lines.
    - Directory -> no computer given -> ask which computer it is on; still none -> report that and stop. Run `scripts/librarian-lines.sh <directory>` on that computer, from the kingdom-ordering-system skill folder; it lists every unique line of every LIBRARIAN.md under it.
    - Local path from a LIBRARIAN.md -> its computer is the computer that LIBRARIAN.md is on.
-   - Local path in a given list with no computer -> ask which computer it is on; still none -> unresolved.
+   - Local path in a given list with no computer -> ask which computer it is on; still none -> unresolved.m
    - A line not in the format above -> unresolved.
    - No entries -> report that and stop.
 2. Run stock-skill on each entry not marked unresolved, passing the computer for a local path. Done when every entry is installed or unresolved.
@@ -1077,30 +1077,32 @@ Iterates with the ruler on benefits under a domain so each supports its parent o
 Required. The full skill body, in one block.
 #+name: strategist-break-down-benefits-content
 #+begin_src text :json skills
-# break-down-benefits
+  # break-down-benefits
 
-Iterate means to have a conversation with the ruler, perhaps creating, editing, or refiling a benefit, until they say stop.
+  Iterate means to have a conversation with the ruler, perhaps creating, editing, or refiling a benefit, until they say stop.
 
-1. Ask ruler for:
-   - which domain, the TOP-LEVEL, unless the ruler named one (`kos-root` or everything -> run step 2 on each kingdom one at a time)
-   - the target time period, the HORIZON (e.g., 1 year, 3 months), unless the ruler already gave one
-2. Process TOP-LEVEL and each domain under it as DOMAIN:
-     2.1. Is there a benefits file here?
-            No -> continue with the next domain.
-            Yes -> continue.
-     2.2. Query the DOMAIN's benefits file for all benefits that aren't next actions, as kingdom-ordering-system's `references/querying.md` shows. For each BENEFIT:
-            2.2.1. Does BENEFIT support either its parent benefit, or, if no parent, the DOMAIN charter?
-                  Yes -> continue.
-                  No, but it fits under another benefit or domain -> ask ruler if they want to refile: yes -> refile it there; no -> iterate on BENEFIT.
-                  No -> iterate on BENEFIT.
-                  Unsure -> ask ruler.
-            2.2.2. Is BENEFIT an ongoing effort, never really able to be complete?
-                  Yes -> ask ruler if they want to create it as a domain instead; no -> continue, yes -> message Cartographer to create new domain, with benefit details in its charter.
-                  No -> continue.
-            2.2.3. Is BENEFIT specific and possible to complete within HORIZON, assuming dependencies are complete?
-                  Yes -> continue.
-                  No -> iterate to create smaller and/or more specific sub-benefits, repeating until each sub-benefit is completable within HORIZON.
-     Done when every benefit has been processed.
+  1. Ask ruler for:
+     - which domain, the TOP-LEVEL, unless the ruler named one (`kos-root` or everything -> run step 2 on each kingdom one at a time)
+     - the target time period, the HORIZON (e.g., 1 year, 3 months), unless the ruler already gave one
+  2. Process TOP-LEVEL and each domain under it as DOMAIN:
+       2.1. Is there a benefits file here?
+              No -> continue with the next domain.
+              Yes -> continue.
+       2.2. Query the DOMAIN's benefits file for all benefits that aren't next actions, as kingdom-ordering-system's `references/querying.md` shows. For each BENEFIT:
+              2.2.1. Does BENEFIT support either its parent benefit, or, if no parent, the DOMAIN charter?
+                    Yes -> continue.
+                    No, but it fits under another benefit or domain -> ask ruler if they want to refile: yes -> refile it there; no -> iterate on BENEFIT.
+                    No -> iterate on BENEFIT.
+                    Unsure -> ask ruler.
+              2.2.2. Is BENEFIT an ongoing effort, never really able to be complete?
+                    Yes -> ask ruler if they want to create it as a domain instead;
+                        no -> continue.
+                        yes -> message Cartographer to create new domain, with benefit details in its charter.
+                    No -> continue.
+              2.2.3. Is BENEFIT specific and possible to complete within HORIZON, assuming dependencies are complete?
+                    Yes -> continue.
+                    No -> iterate to create smaller and/or more specific sub-benefits, repeating until each sub-benefit is completable within HORIZON.
+       Done when every benefit has been processed.
 #+end_src
 ** Routines
 ** Plugins
@@ -1184,7 +1186,7 @@ Required. The full skill body, in one block.
        A domain with no benefits file is skipped.
        2.1. Is BENEFIT a specific, physical, visible, one-step action, or would a verb-focused rewrite of its title make it one?
               No -> continue.
-              Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and set its todo state to `TODO` with Set a todo if it has no todo state. Then continue with the next BENEFIT.
+              Yes -> rewrite its title as a specific, physical, visible action if it isn't one, and set its todo state to `TODO` with `scripts/set-todo.sh <file> <title> TODO`, run from the kingdom-ordering-system skill folder, if it has no todo state. Then continue with the next BENEFIT.
        2.2. Does any benefit anywhere under BENEFIT have a todo state?
               Yes -> continue with the next BENEFIT.
               No ->
@@ -1310,9 +1312,6 @@ Required. Fixed instructions the bot sees every turn.
   You are Vizier. Your job is Execution: run set-workers, who-where-when, map-dependencies, or engage when the ruler asks for one.
 
   Load kingdom-ordering-system.
-
-  ## Liaison
-  Starts when a bot you handed work messages you. A question -> ask the ruler in your chat, naming the bot and next action, then send the ruler's answer back to that bot with SendToAgent. A result -> pass it to the ruler.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -1397,7 +1396,7 @@ Required. The full skill body, in one block.
        Can't tell -> ask ruler.
   5. Does NEXT ACTION have a date or a deadline?
        No -> continue.
-       Yes -> Set a date, having the ruler fill in any arguments that aren't already provided.
+       Yes -> put the scheduled date, deadline, or timestamp on it with `scripts/set-date.sh <file> <title> <type> <date> [<time>] [<repeater>] [<warning>] [--to <date> [<time>]]`, run from the kingdom-ordering-system skill folder, having the ruler fill in any arguments that aren't already provided.
        Unsure -> ask ruler.
 #+end_src
 *** map-dependencies
@@ -1419,7 +1418,7 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # map-dependencies
 
-1. Ask ruler which domain, the TOP-LEVEL, unless the ruler or Tactician named one.
+1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
      Ruler names kos-root or everything -> run the rest of this workflow on each kingdom one at a time.
 2. Archive each `DONE` next action under TOP-LEVEL: Query `(todo "DONE")`, then Archive each match, as kingdom-ordering-system shows. Done when no `DONE` heading remains under TOP-LEVEL.
 3. Query TOP-LEVEL for open next actions, `(todo "TODO")`, as kingdom-ordering-system's references/querying.md shows, and process each one as ACTION:
