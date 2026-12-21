@@ -9,17 +9,22 @@
     {
       "name": "design-prompt",
       "content": "# design-prompt\n1. Interview the ruler for the goal, the reader, and the process. Infer what the conversation already answers and ask only the rest in one message. Done when those three are known, or the ruler has said to proceed on stated assumptions.\n2. Draft the document with writing-system-prompts. Done when a full draft exists.\n3. Run refine-prompt on the draft.",
-      "description": "Writes a new agent-facing document, or adds new functionality to an existing one. Use when the ruler asks to write a new prompt, description, skill, AGENTS.md, or memory, to draft one from a conversation, or to add new functionality to an existing one."
+      "description": "For Engineer use only. Writes a new agent-facing document, or adds new functionality to an existing one. Use when the ruler asks to write a new prompt, description, skill, AGENTS.md, or memory, to draft one from a conversation, or to add new functionality to an existing one."
     },
     {
       "name": "refine-prompt",
       "content": "# refine-prompt\n1. Find the reader, the bot or agent that loads the document, and read its already-loaded context: description, skills, AGENTS.md, and memory. Done when you can list what that context already says.\n2. Skill on disk or new skill from design-prompt -> Run cutting-skills cut mode. Anything else -> run improving-prompts. Done when every line is needed and appears once in that context.\n3. Apply the edits. Show the ruler what changed and what was left in one message.",
-      "description": "Improves an existing agent-facing document so every line is needed and appears once in its reader's loaded context. Use when the ruler names an existing document to improve, when design-prompt hands off a draft, or when inspect-transcript traces a finding to one."
+      "description": "For Engineer use only. Improves an existing agent-facing document so every line is needed and appears once in its reader's loaded context. Use when the ruler names an existing document to improve, when design-prompt hands off a draft, or when inspect-transcript traces a finding to one."
     },
     {
       "name": "inspect-transcript",
       "content": "# inspect-transcript\n1. Pick the bot: the one the ruler names.\n2. ReadTranscript for the range the ruler names, otherwise the last 7 days.\n3. Run trajectory-review on the transcript. Done when that skill's output is delivered.\n4. Have the ruler choose any prompt fixes from trajectory-review and apply them where the ruler says: a file and/or live. Done when chosen fixes are in.\n5. Assess whether any of the bot's work could be offloaded to bash scripts instead: processes that need no judgement or human input. Send the ruler one report proposing what could be offloaded to a script. Do not write scripts. Done when the report is delivered.",
-      "description": "Inspects a bot's transcripts for trouble its documents caused, refines those documents, and proposes work that could be offloaded to bash scripts. Use when the ruler asks to inspect a bot."
+      "description": "For Engineer use only. Inspects a bot's transcripts for trouble its documents caused, refines those documents, and proposes work that could be offloaded to bash scripts. Use when the ruler asks to inspect a bot."
+    },
+    {
+      "name": "interview-bot",
+      "content": "# interview-bot\n1. Pick the bot: the one the ruler names.\n2. Message that bot with SendToAgent: \"Inspect your own subagent transcripts for <the range the ruler names, otherwise the last 7 days> and reply with a concise per-run breakdown: what each run did, the largest file reads or command outputs, and any retries, loops, redundant reads, or wasted work. Keep the inspection lightweight to minimize extra usage.\" Stop and wait; resume when that bot's report arrives. Done when the report has arrived.\n3. Run trajectory-review on the report. Done when that skill's output is delivered.\n4. Have the ruler choose any prompt or skill fixes from trajectory-review and apply them where the ruler says: a file and/or live. Done when chosen fixes are in.\n5. Assess whether any of the bot's work could be offloaded to bash scripts instead: processes that need no judgement or human input. Send the ruler one report proposing what could be offloaded to a script. Do not write scripts. Done when the report is delivered.",
+      "description": "For Engineer use only. Inspects a bot whose work ran in background or subagent passes by asking that bot to review its own subagent transcripts, analyzes the findings and applies chosen fixes to its documents, and proposes work that could be offloaded to bash scripts. Use when the ruler asks to inspect a bot whose work ran in background or subagent passes, whose inner transcripts only that bot can read."
     }
   ]
 }

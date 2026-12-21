@@ -10,7 +10,7 @@
     {
       "name": "import-bot",
       "content": "# import-bot\n\n1. Fetch the bot JSON at the given link. Done when it is read.\n2. A teammate named profile.name exists -> UpdateAgent it with profile.name and profile.description. Otherwise CreateAgent with profile.name and profile.description, and note the returned id. Done when the bot has that name and description.\n3. For each entry in skills, save it with UpdateSkill, passing its name, description, and content, and scope \"user\". Same-name skill already there -> pass its id. Done when every entry is saved.\n4. SendToAgent the bot, priority true: \"Set your avatar with UpdateProfile: avatar_shape <profile.avatarShape>, avatar_color <profile.avatarColor>.\" Add \" title <profile.title>\" when the file has profile.title.\n5. Report whether the bot was created or updated, its id, and the skills saved.",
-      "description": "Installs or updates one bot from its JSON export link: creates or updates the bot, saves its skills, and asks it to set its avatar. Use during KOS setup, or when the ruler asks to install or update a bot from its file."
+      "description": "For KOS Bootstrapper use only. Installs or updates one bot from its JSON export link: creates or updates the bot, saves its skills, and asks it to set its avatar. Use during KOS setup, or when the ruler asks to install or update a bot from its file."
     }
   ],
   "routines": [],

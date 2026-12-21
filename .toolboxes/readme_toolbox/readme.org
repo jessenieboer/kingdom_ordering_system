@@ -10,19 +10,21 @@ A system for managing the domains of one's life, run by Grok Bot, infused with G
 :PROPERTIES:
 :ID:       c4baa0f8-d6aa-4427-876b-4b4d69db47be
 :END:
-| name             | what it does              | what it reads                      | what it produces                       | relationships                                    |
-|------------------+---------------------------+------------------------------------+----------------------------------------+--------------------------------------------------|
-| KOS Bootstrapper | sets up system            |                                    | bots, root dir, emacs install          | messages bots with initial instructions          |
-| Librarian        | manages shared skills     | LIBRARIAN.md                       | installed skills                       | Journeyman has it stock library for its endeavor |
-| Engineer         | writes/improves prompts   | bot transcripts, agent-facing docs | refined prompts                        | reviews other bot transcripts                    |
-| Cartographer     | manages domain hierarchy  |                                    | hierarchy + files                      |                                                  |
-| Scribe           | captures all input        |                                    | inbox files and inbox/captures.org     | other bots can feed it input                     |
-| Counselor        | processes input           | inbox, benefits files              | clarified benefits in the right places |                                                  |
-| Vizier           | who, where, when, how     | benefits files, WORKERS.md         | todos, tags, endeavors, WORKERS.md     |                                                  |
-| Courier          | drafts and sends messages |                                    |                                        |                                                  |
-| Journeyman       | endeavor work             | AGENTS.md                          | endeavor content                       |                                                  |
-| Explorer         | general q&a               |                                    |                                        |                                                  |
-|                  |                           |                                    |                                        |                                                  |
+| name             | what it does                        | what it reads                      | what it produces                       | relationships                                    |
+|------------------+-------------------------------------+------------------------------------+----------------------------------------+--------------------------------------------------|
+| KOS Bootstrapper | sets up system                      |                                    | bots, root dir, emacs install          | messages bots with initial instructions          |
+| Librarian        | manages shared skills               | LIBRARIAN.md                       | installed skills                       | Journeyman has it stock library for its endeavor |
+| Engineer         | writes/improves prompts             | bot transcripts, agent-facing docs | refined prompts                        | reviews other bot transcripts                    |
+| Cartographer     | manages domain hierarchy            |                                    | hierarchy + files                      |                                                  |
+| Scribe           | captures all input                  |                                    | inbox files and inbox/captures.org     | other bots can feed it input                     |
+| Counselor        | processes input                     | inbox, benefits files              | clarified benefits in the right places |                                                  |
+| Strategist       | high-level vision and benefits      | charters, benefits files           | <horizon>-scoped benefits              | messages Cartographer for new domains            |
+| Tactician        | prioritize, next actions, endeavors | benefits files                     | next actions and endeavors             |                                                  |
+| Vizier           | who, where, when, how               | benefits files, WORKERS.md         | todos, tags, endeavors, WORKERS.md     | hires Journeymen                                 |
+| Courier          | drafts and sends messages           |                                    |                                        |                                                  |
+| Journeyman       | endeavor work                       | AGENTS.md                          | endeavor content                       |                                                  |
+| Explorer         | general q&a                         |                                    |                                        |                                                  |
+|                  |                                     |                                    |                                        |                                                  |
 
 source of truth = private repo, edited on bot computer, local machine, and phone
 * Why
@@ -82,7 +84,7 @@ To keep a local checkout of the private KOS content repo (e.g. =~/kos_jesseniebo
    git -C ~/kos_jessenieboer config core.sshCommand \
      "ssh -i ~/.ssh/kos_sync_deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o AddKeysToAgent=no -o BatchMode=yes"
    #+end_src
-3. Copy =skills/install-kos-sync/scripts/kos-sync.sh= to =~/.local/bin/kos-sync=, mark it executable, and change its commit message from =kos: sync= to =<host>: sync= (e.g. =nixos: sync=).
+3. Copy =skills/kingdom-ordering-system/scripts/kos-sync.sh= to =~/.local/bin/kos-sync=, mark it executable, and change its commit message from =kos: sync= to =<host>: sync= (e.g. =nixos: sync=).
 4. Add a 1-minute =systemd --user= oneshot service and timer running =~/.local/bin/kos-sync once ~/kos_jessenieboer= with =GIT_TERMINAL_PROMPT=0= and a =PATH= containing =bash=, =git=, =ssh=, and =flock=, then enable the timer:
    #+begin_src sh
    systemctl --user daemon-reload && systemctl --user enable --now kos-sync.timer
@@ -94,6 +96,7 @@ To keep a local checkout of the private KOS content repo (e.g. =~/kos_jesseniebo
    (setq auto-revert-verbose nil)
    #+end_src
 **** Troubleshooting
+changes not showing up: ask bot about kos-sync on its computer
 **** License
 ** Development :noexport:
 *** Instructions

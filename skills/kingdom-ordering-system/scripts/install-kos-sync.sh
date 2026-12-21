@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install and start the background git sync that keeps the kos-root matched to its git remote.
 # Usage: install-kos-sync.sh KOS-ROOT
-# Installs kos-sync.sh as ~/.local/bin/kos-sync: from this repo's scripts/kos-sync.sh when this
+# Installs kos-sync.sh as ~/.local/bin/kos-sync: from this folder's kos-sync.sh when this
 # script runs inside a checkout, otherwise downloaded from
-# https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/scripts/kos-sync.sh
+# https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/scripts/kos-sync.sh
 # Then restarts the sync on KOS-ROOT (kos-sync stop; kos-sync ensure KOS-ROOT) and checks that
 # kos-sync status prints running.
 # Every 60 seconds the sync commits kos-root changes as "kos: sync", rebases onto origin, and
@@ -23,13 +23,13 @@ if [[ ! -d ${root} ]]; then
 fi
 root=$(cd "${root}" && pwd)
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-url=https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/scripts/kos-sync.sh
+url=https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/skills/kingdom-ordering-system/scripts/kos-sync.sh
 dest=${HOME}/.local/bin/kos-sync
 tmp=$(mktemp)
 trap 'rm -f "${tmp}"' EXIT
 
-if [[ -f ${here}/../../../scripts/kos-sync.sh ]]; then
-  cp "${here}/../../../scripts/kos-sync.sh" "${tmp}"
+if [[ -f ${here}/kos-sync.sh ]]; then
+  cp "${here}/kos-sync.sh" "${tmp}"
 else
   if ! curl -fsSL "${url}" -o "${tmp}"; then
     printf '%s\n' "install-kos-sync: cannot download ${url}" >&2

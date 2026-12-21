@@ -31,29 +31,6 @@ scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     #
 
 Folders and charters are not org content, so list them with `find <kos-root> -mindepth 1 -type d -not -path '<kos-root>/inbox*'` and `find <kos-root> -name charter.txt`. Read a `charter.txt` whole; it is short free-form text.
 
-## Contexts
-
-Physical context, and when to leave a tag off:
-
-- Can do anywhere, includes talking to Grok Bot -> no tag.
-- Lots of text editing, computer only -> `@computer`.
-- A call, text, or phone app -> `@phone`.
-- Out of the house -> `@out_and_about`.
-
-Energy context, and when to leave a tag off:
-
-- Creative work, problem solving, writing, programming -> `@high_energy`
-- Routine work, chores, non-creative computer work  -> `@medium_energy`
-- Simple work, quick and easy tasks, listening and watching -> `@low_energy`
-- Any energy level, or none fits -> no tag.
-
-```sh
-scripts/query.sh <kingdom> '(tags "@out_and_about")'                           # one physical context
-scripts/query.sh <kingdom> '(tags "@high_energy")'                             # one energy context
-scripts/query.sh <kingdom> '(tags "@computer" "@phone" "@out_and_about")'      # every heading with a physical context
-scripts/query.sh <kingdom> '(tags "@high_energy" "@medium_energy" "@low_energy")'  # every heading with an energy context
-```
-
 ## Delegated next actions
 
 Open delegated next actions are headings without `DONE` that carry a worker tag other than the ruler's. Query each kingdom, not the kos-root.

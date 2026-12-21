@@ -5,7 +5,7 @@ description: Look up a KOS term, read or write files under `/workspace/<kos-root
 
 # kingdom-ordering-system
  
-Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it.
+Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it. Do not load or run skills that say `For <bot> use only` if you are not the named bot. You can message other bots, but do not pass back another bot's reply, the ruler will talk to that bot directly.
 
 ## Implementation of concepts
 
@@ -17,6 +17,7 @@ Read and edit the files under the kos-root; its name is in your memory; unknown 
 - **context:** a tag starting with `@` on a next action
 - **domain:** a kingdom or region
 - **endeavor:** a project whose `endeavor` property is `<computer>: <directory or repo link>`
+- **endeavor content:** the files relevant to an endeavor, contained in the location the `endeavor` property points at
 - **event:** a heading tagged `event`
 - **inbox:** `<kos-root>/inbox/`
 - **kingdom:** a folder directly under the kos-root, except `inbox/`
@@ -37,4 +38,7 @@ Run every script in this skill's `scripts/` folder from this skill's folder, inc
 - **Archive:** move one heading's subtree into its file's archive file: `scripts/archive-heading.sh <file> <title>`.
 - **Set a priority:** set one heading's priority cookie to `A`, `B`, or `C`, or `none` to clear it: `scripts/set-priority.sh <file> <title> <priority>`.
 - **Tag:** add one tag to one heading, or remove it with `--remove`: `scripts/set-tag.sh <file> <title> [--remove] <tag>`.
+- **Set a todo:** set or clear one heading's todo state; STATE is a todo keyword the file defines (TODO or DONE by default), or `none`: `scripts/set-todo.sh <file> <title> <state>`.
+- **Set a date:** put a timestamp, scheduled date, or deadline on one heading; TYPE is `timestamp`, `scheduled`, or `deadline`, DATE is YYYY-MM-DD: `scripts/set-date.sh <file> <title> <type> <date> [time] [repeater] [warning] [--to <date> [time]]`.
+- **Other scripts:** usage of each other script in scripts/: [references/scripts.md](references/scripts.md).
 - **grok-kos:** read every domain's charter under `<kos-root>` (skipping `inbox/`), and update your memory with each domain and a brief summary of its charter. Done when your memory holds a summary for each current domain and none for a domain that no longer exists.
