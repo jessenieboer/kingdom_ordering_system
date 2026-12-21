@@ -5,7 +5,7 @@ description: Look up a KOS term, read or write files under `/workspace/<kos-root
 
 # kingdom-ordering-system
  
-Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it. Do not load or run skills that say `For <bot> use only` if you are not the named bot. You can message other bots, but do not pass back another bot's reply, the ruler will talk to that bot directly.
+Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it. Do not load or run skills that say `For <bot> use only` if you are not the named bot. You can message other bots, but do not pass back another bot's reply, the ruler will talk to that bot directly. When giving the ruler a choice, use cards with an option to write-in an answer.
 
 ## Implementation of concepts
 

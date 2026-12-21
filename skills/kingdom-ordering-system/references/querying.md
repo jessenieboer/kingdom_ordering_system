@@ -7,12 +7,15 @@ A worker tag is `#<worker>`: `#` plus the worker's `WORKERS.md` heading. The rul
 ```sh
 # benefits
 scripts/query.sh <kingdom> '(not (tags "event" "reference"))'                  # benefits
+scripts/query.sh <kingdom> '(and (not (todo)) (not (done)) (not (tags "event" "reference")))'   # benefits that aren't next actions
+scripts/query.sh <kingdom> '(and (not (todo)) (not (done)) (not (tags "event" "reference")) (deadline :to 14))'   # benefits that aren't next actions with a deadline within the next 2 weeks, overdue included
 scripts/query.sh <kingdom> '(priority "A" "B")'                                # benefits with [#A] or [#B]
 scripts/query.sh <kingdom> '(property "dependencies")'                         # benefits that depend on other benefits
 scripts/query.sh <kingdom> '(and (not (todo)) (descendants (todo)))'           # projects, and any benefit with at least one next action under it: count each one's next actions
 
 # next actions
 scripts/query.sh <kingdom> '(todo "TODO")'                                     # open next actions
+scripts/query.sh <kingdom> '(and (todo "TODO") (not (property "dependencies")))'      # open next actions with no dependencies
 scripts/query.sh <kingdom> '(and (todo) (or (priority "A" "B") (and (not (priority)) (ancestors (priority "A" "B")))))'  # open next actions with [#A] or [#B], their own or an ancestor's
 scripts/query.sh <kingdom> '(and (todo "TODO") (or (not (tags-regexp "^#")) (tags "#<ruler>")))'   # open next actions with no worker tag, or only the ruler's
 scripts/query.sh <kingdom> '(and (todo "TODO") (not (tags-regexp "^#")))'                  # open next actions with no worker tag at all, not even the ruler's
