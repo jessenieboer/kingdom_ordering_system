@@ -216,10 +216,10 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # import-bot
 
-1. Fetch the bot JSON at the given link. Done when it is read.
-2. A teammate named profile.name exists -> UpdateAgent it with profile.name and profile.description. Otherwise CreateAgent with profile.name and profile.description, and note the returned id. Done when the bot has that name and description.
-3. For each entry in skills, save it with UpdateSkill, passing its name, description, and content, and scope "user". Same-name skill already there -> pass its id. Done when every entry is saved.
-4. SendToAgent the bot, priority true: "Set your avatar with UpdateProfile: avatar_shape <profile.avatarShape>, avatar_color <profile.avatarColor>." Add " title <profile.title>" when the file has profile.title.
+1. Fetch the bot JSON at the given link to a temp file and extract `profile.description` and each `skills[i].content` to text files (e.g., with `jq`), keeping only metadata (`profile.name`, `profile.title`, avatar fields, and each skill's `name` and `description`) in context. Done when the files are extracted and metadata is read.
+2. Look up `CreateAgent` or `UpdateAgent` in `cursor.team` by `toolName`. A teammate named `profile.name` exists -> `UpdateAgent` it with `profile.name` and description `"$file:<description-path>"`. Otherwise `CreateAgent` with `profile.name` and description `"$file:<description-path>"`, and note the returned id. Done when the bot has that name and description.
+3. For each entry in `skills`, install it verbatim with `UpdateSkill` (skip loading `skill-authoring`), passing its `name`, `description`, `body` as `"$file:<content-path>"`, and `scope: "user"`. Same-name skill already there -> pass its `id`. Done when every entry is saved.
+4. `SendToAgent` the bot, `priority: true`: "Set your avatar with UpdateProfile: avatar_shape `<profile.avatarShape>`, avatar_color `<profile.avatarColor>`." Add " title `<profile.title>`" when the file has `profile.title`. When the bot also has an immediate task or memory note, combine it into this same message.
 5. Report whether the bot was created or updated, its id, and the skills saved.
 #+end_src
 ** Routines
