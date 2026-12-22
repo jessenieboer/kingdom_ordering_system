@@ -1,6 +1,6 @@
 # Querying a kingdom
 
-A directory argument searches every `*.org` file under it. Read only what the query prints.
+A directory argument searches every `*.org` file under it. Read only what the query prints. Put `--headings-only` before the file or directory to print only each match's heading line instead of its subtree, so a match nested under another match is not printed twice.
 
 A worker tag is `#<worker>`: `#` plus the worker's `WORKERS.md` heading. The ruler's tag `#<ruler>` is `#` plus the ruler's name with only letters, digits, and underscores, like `#jesse_nieboer`.
 

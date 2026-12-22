@@ -15,7 +15,7 @@ if [[ $# -ne 1 ]]; then
 fi
 dir=$1
 if [[ ! -d ${dir} ]]; then
-  printf '%s\n' "No such directory: ${dir}" >&2
+  printf '%s\n' "librarian-lines: No such directory: ${dir}" >&2
   exit 1
 fi
 mapfile -d '' files < <(

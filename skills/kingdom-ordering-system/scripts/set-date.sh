@@ -157,7 +157,7 @@ if [[ -n ${to_date} ]]; then
 fi
 
 if [[ ! -f ${file} ]]; then
-  printf '%s\n' "No such file: ${file}" >&2
+  printf '%s\n' "set-date: No such file: ${file}" >&2
   exit 1
 fi
 export KOS_DATE_FILE=${file}
@@ -170,7 +170,8 @@ export KOS_DATE_WARNING=${warning}
 export KOS_DATE_TO_DATE=${to_date}
 export KOS_DATE_TO_TIME=${to_time}
 export KOS_ELPA=${KOS_ELPA:-${HOME}/.local/share/kingdom-emacs/elpa}
-emacs -Q --batch --eval '(progn
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+emacs -Q --batch --load "${script_dir}/lib/org-heading.el" --eval '(progn
   (setq backtrace-on-error-noninteractive nil make-backup-files nil org-id-track-globally nil)
   (let ((elpa (getenv "KOS_ELPA")))
     (when (and elpa (file-directory-p elpa))
@@ -178,16 +179,6 @@ emacs -Q --batch --eval '(progn
       (setq package-user-dir elpa)
       (package-initialize)))
   (require (quote org))
-  (defun kos-find-heading (title)
-    (let (found)
-      (save-excursion
-        (goto-char (point-min))
-        (while (re-search-forward org-heading-regexp nil t)
-          (when (string-equal (org-get-heading t t t t) title)
-            (when found (error "Multiple headings titled %s in %s" title (buffer-name)))
-            (setq found (line-beginning-position)))))
-      (unless found (error "No heading titled %s in %s" title (buffer-name)))
-      found))
   (defun kos-one-stamp (date time repeater warning)
     (let* ((start-time (if (string-match "\\`\\([0-9][0-9]:[0-9][0-9]\\)-" time)
                            (match-string 1 time)
@@ -234,5 +225,5 @@ emacs -Q --batch --eval '(progn
            (unless (bolp) (insert "\n"))
            (insert stamp "\n"))
           (_ (error "type must be timestamp, scheduled, or deadline")))
-        (save-some-buffers t))
+        (save-buffer))
     (error (message "set-date: %s" (error-message-string err)) (kill-emacs 1))))'

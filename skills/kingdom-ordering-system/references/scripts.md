@@ -1,8 +1,9 @@
 # Other scripts
 
-Run every script from the kingdom-ordering-system skill folder.
+Run every script from the kingdom-ordering-system skill folder. `scripts/lib/` holds helpers the scripts load; keep it beside them whenever `scripts/` is copied or installed.
 
 - `append-archive.sh <kos-root> <from-domain> <to-domain>`: append one domain's archive file to another's.
+- `clean-dependencies.sh <kos-root> <top-level>`: archive `DONE` headings under `<top-level>`, drop `DONE`/archived dependency IDs, promote open `TODO` dependencies to `[#A]`, strip `#<worker>` tags from open headings that still have `:dependencies:` (one `untagged` line per tag removed), report unresolved or duplicate IDs, and list remaining open `TODO`s.
 - `create-domain.sh <kos-root> <domain>`: create a domain folder with its new-domain files.
 - `create-kos-root.sh <kos-root>`: create a kos-root with `inbox/`, `charter.txt`, and `inbox/captures.org`.
 - `install-kos-sync.sh <kos-root>`: install `kos-sync` and start the background sync.

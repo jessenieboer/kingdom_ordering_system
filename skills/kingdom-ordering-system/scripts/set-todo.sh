@@ -16,26 +16,17 @@ file=$1
 title=$2
 value=$3
 if [[ ! -f ${file} ]]; then
-  printf '%s\n' "No such file: ${file}" >&2
+  printf '%s\n' "set-todo: No such file: ${file}" >&2
   exit 1
 fi
 export KOS_SET_FILE=${file}
 export KOS_SET_TITLE=${title}
 export KOS_SET_VALUE=${value}
 
-emacs -Q --batch --eval '(progn
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+emacs -Q --batch --load "${script_dir}/lib/org-heading.el" --eval '(progn
   (require (quote org))
   (setq make-backup-files nil backtrace-on-error-noninteractive nil org-id-track-globally nil)
-  (defun kos-find-heading (title)
-    (let (found)
-      (save-excursion
-        (goto-char (point-min))
-        (while (re-search-forward org-heading-regexp nil t)
-          (when (string-equal (org-get-heading t t t t) title)
-            (when found (error "Multiple headings titled %s in %s" title (buffer-name)))
-            (setq found (line-beginning-position)))))
-      (unless found (error "No heading titled %s in %s" title (buffer-name)))
-      found))
   (condition-case err
       (let ((file (getenv "KOS_SET_FILE"))
             (title (getenv "KOS_SET_TITLE"))

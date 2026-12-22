@@ -18,7 +18,7 @@ if [[ -z ${root} ]]; then
   exit 2
 fi
 if [[ -e ${root} && ! -d ${root} ]]; then
-  printf '%s\n' "Not a directory: ${root}" >&2
+  printf '%s\n' "create-kos-root: Not a directory: ${root}" >&2
   exit 1
 fi
 mkdir -p "${root}/inbox"

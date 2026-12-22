@@ -16,26 +16,17 @@ title=$2
 target_file=$3
 target_heading=${4:-}
 if [[ ! -f ${file} ]]; then
-  printf '%s\n' "No such file: ${file}" >&2
+  printf '%s\n' "refile-heading: No such file: ${file}" >&2
   exit 1
 fi
 export KOS_REFILE_FILE=${file}
 export KOS_REFILE_TITLE=${title}
 export KOS_REFILE_TARGET_FILE=${target_file}
 export KOS_REFILE_TARGET_HEADING=${target_heading}
-emacs -Q --batch --eval '(progn
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+emacs -Q --batch --load "${script_dir}/lib/org-heading.el" --eval '(progn
   (require (quote org))
   (setq make-backup-files nil backtrace-on-error-noninteractive nil org-id-track-globally nil)
-  (defun kos-find-heading (title)
-    (let (found)
-      (save-excursion
-        (goto-char (point-min))
-        (while (re-search-forward org-heading-regexp nil t)
-          (when (string-equal (org-get-heading t t t t) title)
-            (when found (error "Multiple headings titled %s in %s" title (buffer-name)))
-            (setq found (line-beginning-position)))))
-      (unless found (error "No heading titled %s in %s" title (buffer-name)))
-      found))
   (condition-case err (let* ((src (find-file-noselect (getenv "KOS_REFILE_FILE")))
          (dst (find-file-noselect (expand-file-name (getenv "KOS_REFILE_TARGET_FILE"))))
          (title (getenv "KOS_REFILE_TITLE"))

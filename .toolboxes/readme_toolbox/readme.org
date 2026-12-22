@@ -20,20 +20,28 @@ A system for managing the domains of one's life, run by Grok Bot, infused with G
 | Counselor        | processes input                     | inbox, benefits files              | clarified benefits in the right places | messages Tactician                      |
 | Strategist       | high-level vision and benefits      | charters, benefits files           | <horizon>-scoped benefits              | messages Cartographer and Vizier        |
 | Tactician        | prioritize, next actions, endeavors | benefits files                     | next actions and endeavors             |                                         |
-| Vizier           | who, where, when, how               | benefits files, WORKERS.md         | todos, tags, endeavors, WORKERS.md     | hires Journeymen                        |
+| Vizier           | who, where, when                    | benefits files, WORKERS.md         | todos, tags, endeavors, WORKERS.md     | hires Journeymen                        |
 | Courier          | drafts and sends messages           | WORKERS.md                         |                                        |                                         |
 | Journeyman       | endeavor work                       | AGENTS.md                          | endeavor content                       |                                         |
 | Explorer         | general q&a                         |                                    |                                        |                                         |
 |                  |                                     |                                    |                                        |                                         |
 
 source of truth = private repo, edited on bot computer, local machine, and phone
+
+
+Periodically iterate on purposes, principles, and high-level goals with Strategist, breaking things down into benefits completable within a given horizon.
+Weekly prioritization / manage endeavors / next actions with Tactician -> 
+
+Scribe captures given input -> Counselor processes -> Tactician set next actions -> Vizier maps dependencies -> Vizier assigns who/where/when
+
+Next action finished -> Tactician checks for next actions -> Vizier maps dependencies -> Vizier assigns who/where/when
 * Why
 * For Whom :noexport:
 * How :noexport:
 Everything you capture is a potential benefit, that is, something good you may want or need to bring about.
 
-Horizons: align-charters and break-down-benefits with Strategist
-Capture: give all input to Scribe
+Horizons: align-charters and break-down-benefits with Strategist. 
+Capture: give all input to Scribe. Scribe messages Counselor to process.
 Clarify/Organize:
   - process captures with Counselor
     - is this valuable?
@@ -41,16 +49,18 @@ Clarify/Organize:
     - is it an event?
     - is it a duplicate?
     - is it actionable?
-    - is it part of another benefit?
+    - is it part of another benefit?      
   - decide next actions with Tactician
     - is this a specific, physical, visible, one-step action?
     - if not, does it have a descendent that is?
-  - delegate, schedule, and add contexts with Vizier
+  - delegate, schedule, map dependencies, and add contexts with Vizier
 Reflect with Tactician:
   - prioritize and decide-next-actions with Tactician
 Engage with Vizier
-  - map dependencies 
   - manage projects that require files (endeavors) with Vizier
+
+
+
 ** Requirements :noexport:
 ** Installation :noexport:
 ** Use :noexport:

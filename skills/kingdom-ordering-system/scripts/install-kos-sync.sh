@@ -18,7 +18,7 @@ if [[ $# -ne 1 ]]; then
 fi
 root=$1
 if [[ ! -d ${root} ]]; then
-  printf '%s\n' "No such kos-root directory: ${root}" >&2
+  printf '%s\n' "install-kos-sync: No such kos-root directory: ${root}" >&2
   exit 2
 fi
 root=$(cd "${root}" && pwd)

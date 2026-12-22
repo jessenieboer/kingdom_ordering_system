@@ -17,7 +17,7 @@ if [[ $# -ne 1 ]]; then
 fi
 root=${1%/}
 if [[ ! -d ${root} ]]; then
-  printf '%s\n' "No such directory: $1" >&2
+  printf '%s\n' "merge-agents: No such directory: $1" >&2
   exit 1
 fi
 cd -- "${root}"
@@ -28,11 +28,11 @@ trap 'rm -f -- "${sorted}"' EXIT
 find . \( -name .git -o -name .direnv -o -name .devenv \) -prune -o \( -type f -o -type l \) -name AGENTS.md -print0 \
                                                                                                                      | while IFS= read -r -d '' f; do
     [[ -e ${f} ]] || {
-      printf '%s\n' "Broken symlink: ${f#./}" >&2
+      printf '%s\n' "merge-agents: Broken symlink: ${f#./}" >&2
       continue
     }
     [[ -r ${f} ]] || {
-      printf '%s\n' "Unreadable: ${f#./}" >&2
+      printf '%s\n' "merge-agents: Unreadable: ${f#./}" >&2
       exit 1
     }
     f=${f#./}
