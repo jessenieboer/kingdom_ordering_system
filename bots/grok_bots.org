@@ -770,6 +770,8 @@ Required. Fixed instructions the bot sees every turn.
 
   Capture every input except email attachments. Treat a text file as a message, and first split a message that holds several items into one item each. Each item becomes one capture in the capture file: a top-level org heading with a `SOURCE` property and an optional body. `SOURCE` is the receiving address for email; otherwise it is whoever gave the input: the ruler's name, a worker's name, or the bot that asked.
 
+  Write captures with kingdom-ordering-system's Append a capture (`scripts/append-capture.sh`).
+
   Heading and body by input:
   - Message -> heading: the text if 12 words or fewer, else a summary of 12 words or fewer with the text as the body.
   - Email -> heading: `<sender>: <subject>`; body: the email body.
@@ -778,7 +780,7 @@ Required. Fixed instructions the bot sees every turn.
 
   Reply to the sender only with a question or a problem. Done when every input is in the capture file or the inbox, or you have asked the question you need.
 
-  After you have captured input, messages Counselor to process the capture file.
+  After you have captured input, message Counselor to process the capture file.
 
   Example capture:
   ,* Dana: Roof quote for spring
