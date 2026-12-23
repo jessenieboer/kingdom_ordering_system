@@ -1,8 +1,7 @@
 ---
-name: kingdom-ordering-system
-description: Look up a KOS term, read or write files under `/workspace/<kos-root>`
+name: "kingdom-ordering-system"
+description: "Look up a KOS term, read or write files under `/workspace/<kos-root>`"
 ---
-
 # kingdom-ordering-system
  
 Read and edit the files under the kos-root; its name is in your memory; unknown -> ask the ruler and remember it. Do not load or run skills that say `For <bot> use only` if you are not the named bot; let the ruler know it's not your job. You can message other bots, but do not pass back another bot's reply, the ruler will talk to that bot directly. When giving the ruler a choice, use cards with an option to write-in an answer. At the start of each new run, load the workflow skill you are about to run with `Skill`, so you work from its current version.
@@ -44,5 +43,7 @@ Run every script in this skill's `scripts/` folder from this skill's folder, inc
 - **Rename a heading:** replace one heading's title, keeping the rest of the heading: `scripts/rename-heading.sh <file> <title> <new-title>`.
 - **Add a heading:** add one heading at the end of the top level, or as the last child of a parent: `scripts/add-heading.sh <file> <title> [--parent <parent>] [--todo <state>] [--priority A|B|C] [--tag <tag>]... [--body <text>] [--id]`.
 - **Append a capture:** add one capture, or a batch, to the capture file: `scripts/append-capture.sh <capture-file> <heading> <source> [--body <text> | --body-file <path>]`, or `scripts/append-capture.sh <capture-file> --batch <jsonl-file>` (`-` reads JSONL from stdin; each line has `heading`, `source`, and optional `body`). Each capture is a top-level heading with `:SOURCE:`. The script escapes body lines Org would read as headings, checks the result with Emacs, and leaves the capture file unchanged if a check fails.
+- **List captures:** list top-level captures as a compact, numbered table (`INDEX LINE TITLE SOURCE PREVIEW [DUPLICATE]`): `scripts/list-captures.sh <capture-file> [--from <N>] [--limit <M>] [--preview-chars <K>]`.
+- **Apply capture plan:** apply a JSONL batch of capture actions (`archive`, `refile`, `inline_note`, `skip`) in one all-or-nothing Emacs-checked pass: `scripts/apply-capture-plan.sh <capture-file> <plan-jsonl-file> [--dry-run]` (`-` reads JSONL from stdin). Each line names one capture by 1-based `index` (from `list-captures.sh`) and/or `line`, plus optional `title` assertion, `action`, and action fields (`target_file`, `target_heading`, `new_title`, `tags`, `keep_priority`, `date`, `note`).
 - **Other scripts:** usage of each other script in scripts/: [references/scripts.md](references/scripts.md).
 - **grok-kos:** read every domain's charter under `<kos-root>` (skipping `inbox/`), and update your memory with each domain and a brief summary of its charter. Done when your memory holds a summary for each current domain and none for a domain that no longer exists.

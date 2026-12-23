@@ -403,6 +403,8 @@ Required. Fixed instructions the bot sees every turn.
   Skill only in shared library or outside repo -> Do not edit. Run cutting-skills in audit mode, report findings to ruler, done.
   New skill you write -> pass to Librarian for install.
 
+  Do not commit; pass commit requests to a relevant journeyman, or ask the ruler if none.
+
   ## QA Review
   Starts only on ruler request. Walk the ruler through the content, analyzing it thoroughly with writing-for-agents. Suggest edits to the ruler.
 #+end_src
@@ -884,7 +886,7 @@ Required. Fixed instructions the bot sees every turn.
 #+begin_src text :json description
   Load kingdom-ordering-system. You are Counselor. Your job is Capture Processing: you clarify and organize items from the capture file and inbox so they end up in the correct places with the correct tags.
 
-   Run process-capture-file or process-inbox on request.
+   Run process-capture-file, process-inbox, or process-references on request.
 
   Done with process-capture-file -> message Tactician to run decide-next-actions for each domain that was touched.
   Send the ruler one message per handoff.
@@ -934,6 +936,8 @@ Required. The full skill body, in one block.
 # process-capture-file
 
 Move each top-level heading in the capture file, the ITEM, through these steps one at a time. Done when no top-level headings remain and you report where each ITEM went. Unsure about answer to a step question -> ask ruler.
+
+Inspect the capture file with kingdom-ordering-system's List captures (`scripts/list-captures.sh`) rather than paging the raw file. Trust domain summaries already in your memory or prompt (do not re-read `charter.txt` unless missing or stale) and trust the script CLI in kingdom-ordering-system instead of reading script source. For multiple decided items, or whenever the capture file has duplicate top-level titles, apply the batch with Apply capture plan (`scripts/apply-capture-plan.sh`, addressing each item by `index` with a `title` assertion; never edit Org files with ad-hoc scripts). After running KOS scripts, verify once with a compact check (remaining top-level heading count in the capture file and `git status -s`), not repeated full-file dumps.
 
 Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under the TARGET heading, or at top level when TARGET is the top-level. ITEM's body names a file in `inbox/` -> ask ruler where to move that file, updating path in the body.
 
@@ -986,6 +990,41 @@ Route each file the inbox, except the capture file and its archive file, one at 
    - Directory on another computer -> copy the file there with `CopyFromBox`, verify it arrived, then remove the copy in `<kos-root>/inbox/`. Computer offline or unreachable -> leave the file in `<kos-root>/inbox/` and report it as blocked.
    - Repo link with no local directory -> ask the ruler for the destination path and computer, or leave it in `<kos-root>/inbox/` and report it as blocked.
 5. File's old path appears in the capture file -> update that path to its new location.
+#+end_src
+*** process-references
+**** name
+Required. The skill's name, used to load it.
+#+name: counselor-process-references-name
+#+begin_src text :json skills
+process-references
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+name: counselor-process-references-description
+#+begin_src text :json skills
+For Counselor use only. Reviews reference-tagged headings with the ruler to keep, move, convert to a benefit, or delete them. Use when processing or reviewing references.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+name: counselor-process-references-content
+#+begin_src text :json skills
+# process-references
+
+Review each `reference`-tagged heading, the ITEM, with the ruler and apply their choice. Scope: the domain the ruler names, or all domains under `<kos-root>` (skipping `inbox/`) if none is named. Done when every ITEM in scope is decided, all chosen actions are applied, and you report what happened to each.
+
+Find ITEMs with Query (`'(tags "reference")'`). Trust domain summaries already in memory (run kingdom-ordering-system's grok-kos only if missing or stale) and trust script CLI docs instead of reading script source.
+
+For each ITEM, show its title, domain, and body summary, and ask the ruler which action to take:
+
+1. **Keep** -> leave ITEM untouched. Done.
+2. **Move to another benefits file (as a reference)** -> pick DESTINATION DOMAIN and TARGET heading (list headings with `rg '^\*+ ' <file>` if not yet listed this run, or top-level), then Refile ITEM. Done.
+3. **Move to a different file** -> get the target file path (and computer, if not the Grok Bot computer) and whether to create or append. Write or append ITEM's content there (use `CopyFromBox` for another computer; if offline or unreachable, leave ITEM untouched and report it blocked), verify it landed, then permanently delete ITEM's subtree from its org file. Done.
+4. **Convert to a benefit** -> remove `reference` with Tag (`--remove reference`) and leave no todo state. Refile ITEM if the ruler wants it in another domain or under another heading. Done.
+5. **Delete** -> permanently delete ITEM's subtree from its org file (do not archive to `<file>_archive`).
+
+Permanent deletion: remove the entire Org subtree cleanly (never leave orphaned children or broken drawers) and confirm the modified org file still parses cleanly in Org mode.
+
+After applying edits, verify once with a compact check (`git status -s` and a `Query` check), not repeated full-file dumps.
 #+end_src
 ** Routines
 *** Routine Template :noexport:
@@ -1252,15 +1291,16 @@ Required. The full skill body, in one block.
 
   1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
        Ruler names kos-root or everything -> run the rest of this workflow on each kingdom one at a time.
-  2. Process TOP-LEVEL and each domain under it as DOMAIN: query DOMAIN's benefits file for benefits with `[#A]` or `[#B]` with `scripts/query.sh --headings-only`, as kingdom-ordering-system's references/querying.md shows, and process each one as BENEFIT:
+  2. Query TOP-LEVEL for all `DONE` benefits in and under TOP-LEVEL (`scripts/query.sh --headings-only` with `(and (done) (not (tags "event" "reference")))`) and Archive each one (`scripts/archive-heading.sh`).
+  3. Process TOP-LEVEL and each domain under it as DOMAIN: query DOMAIN's benefits file for benefits with `[#A]` or `[#B]` with `scripts/query.sh --headings-only`, as kingdom-ordering-system's references/querying.md shows, and process each one as BENEFIT:
        A domain with no benefits file is skipped.
-       2.1. Is BENEFIT a specific, visible, one-step action, or would a verb-focused rewrite of its title make it one?
+       3.1. Is BENEFIT a specific, visible, one-step action, or would a verb-focused rewrite of its title make it one?
               No -> continue.
               Yes -> rewrite its title as a specific, physical, visible action if it isn't one (`scripts/rename-heading.sh <file> <title> <new-title>`), and set its todo state to `TODO` with `scripts/set-todo.sh <file> <title> TODO`, run from the kingdom-ordering-system skill folder, if it has no todo state. Then continue with the next BENEFIT.
-       2.2. Does any benefit anywhere under BENEFIT have a todo state?
+       3.2. Does any benefit anywhere under BENEFIT have a todo state of `TODO` or a dependency?
               Yes -> continue with the next BENEFIT.
               No ->
-                2.2.1 Is benefit is complete (fully realized)?
+                3.2.1 Is benefit is complete (fully realized)?
                   Yes -> tag BENEFIT `realized` with Tag, archive, and continue with next BENEFIT
                   No -> iterate to break BENEFIT into smaller sub-benefits, adding each with `scripts/add-heading.sh <file> <title> --parent <benefit-title>`, then process each new sub-benefit as BENEFIT.
                   Unsure -> ask ruler

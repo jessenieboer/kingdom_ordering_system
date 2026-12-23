@@ -29,6 +29,9 @@ note() {
   fi
   printf '%s' "$*" > "${state}/last-note"
   log "$*"
+  if [[ $1 == CONFLICT:* ]] && command -v notify-send > /dev/null 2>&1; then
+    notify-send -u critical "kos-sync conflict" "$*" > /dev/null 2>&1 || true
+  fi
 }
 
 saved_root() { cat "${state}/root" 2> /dev/null; }
