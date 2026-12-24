@@ -5,11 +5,5 @@
     "avatarShape": "tablet",
     "avatarColor": "gray"
   },
-  "skills": [
-    {
-      "name": "grok-endeavor",
-      "content": "# grok-endeavor\n\n1. Find the endeavor's directory on the computer your description names.\n   - A directory -> use it.\n   - A repo link with a checkout on that computer -> use the checkout.\n   - A repo link with no checkout, or a missing directory -> ask the ruler for the checkout's path and computer, and stop until they answer.\n2. On that computer, run `scripts/merge-agents.sh <directory>` from the kingdom-ordering-system skill folder.\n3. Read the whole output into the conversation as the endeavor's instructions. Done when you have read all of it. \"No AGENTS.md with content\" -> tell the ruler the endeavor has no instructions yet.",
-      "description": "For Journeyman use only. Merges every AGENTS.md under a Journeyman's endeavor and reads the result into the conversation. Use on a Journeyman's first run, or when the ruler says the endeavor's instructions changed."
-    }
-  ]
+  "skills": []
 }

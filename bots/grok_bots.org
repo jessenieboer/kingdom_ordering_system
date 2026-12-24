@@ -148,6 +148,7 @@ Required. Fixed instructions the bot sees every turn.
   cutting-skills: https://github.com/bostonaholic/skills/tree/main/skills/cutting-skills
   improving-prompts: https://github.com/bostonaholic/skills/tree/main/skills/improving-prompts
   kingdom-ordering-system: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/kingdom-ordering-system
+  grok-endeavor: https://github.com/jessenieboer/kingdom_ordering_system/tree/jn/skills/grok-endeavor
   writing-for-agents: https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents
   writing-system-prompts: https://github.com/bostonaholic/skills/tree/main/skills/writing-system-prompts
   context-tax-audit: https://github.com/minimax-ai/mcode-stack/tree/main/stacks/ronny/skills/context-tax-audit
@@ -207,7 +208,7 @@ import-bot
 Required. What it does and when to use it. Write in third person.
 #+name: bootstrapper-import-bot-description
 #+begin_src text :json skills
-For KOS Bootstrapper use only. Installs or updates one bot from its JSON export link: creates or updates the bot, saves its skills, and asks it to set its avatar. Use during KOS setup, or when the ruler asks to install or update a bot from its file.
+For KOS Bootstrapper use only. Installs or updates one bot from its JSON export URL. Use during KOS setup or when asked to install or update a bot from its file.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -215,11 +216,11 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # import-bot
 
-1. Fetch the bot JSON at the given link. Done when it is read.
-2. A teammate named profile.name exists -> UpdateAgent it with profile.name and profile.description. Otherwise CreateAgent with profile.name and profile.description, and note the returned id. Done when the bot has that name and description.
-3. For each entry in skills, save it with UpdateSkill, passing its name, description, and content, and scope "user". Same-name skill already there -> pass its id. Done when every entry is saved.
-4. SendToAgent the bot, priority true: "Set your avatar with UpdateProfile: avatar_shape <profile.avatarShape>, avatar_color <profile.avatarColor>." Add " title <profile.title>" when the file has profile.title.
-5. Report whether the bot was created or updated, its id, and the skills saved.
+1. Fetch the bot JSON at the given link.
+2. Teammate named `profile.name` exists -> `UpdateAgent` with `profile.name` and `profile.description`; else `CreateAgent` and note the returned id.
+3. For each entry in `skills`, call `UpdateSkill` with `name`, `description`, `content`, and scope `"user"` (pass existing `id` if same-name skill exists).
+4. `SendToAgent` the bot (`priority: true`): `"Set your avatar with UpdateProfile: avatar_shape <profile.avatarShape>, avatar_color <profile.avatarColor>."` Add `" title <profile.title>"` if `profile.title` is present.
+5. Report created vs updated, the bot id, and skills saved.
 #+end_src
 ** Routines
 ** Plugins
@@ -288,7 +289,7 @@ find-skills
 Required. What it does and when to use it. Write in third person.
 #+name: librarian-find-skills-description
 #+begin_src text :json skills
-For Librarian use only. Finds published agent skills that fit a request by searching skills.sh and popular skill repos. Use when asked for a skill, or whether one exists.
+For Librarian use only. Searches skills.sh and major skill repos for published skills matching a request. Use when asked to find a skill or whether one exists.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -297,18 +298,18 @@ Required. The full skill body, in one block.
   # find-skills
 
   ## Sources
-  1. skills.sh, the largest index. `https://skills.sh/api/search?q=<keywords>` returns JSON `skills`, each with `source` (GitHub owner/repo), `skillId`, and `installs`. One skill's page is `https://skills.sh/<source>/<skillId>`.
+  1. skills.sh: `https://skills.sh/api/search?q=<keywords>` returns JSON `skills` (`source`, `skillId`, `installs`). Page: `https://skills.sh/<source>/<skillId>`.
   2. anthropics/skills: `https://github.com/anthropics/skills/tree/main/skills`
-  3. openai/skills: `https://github.com/openai/skills/tree/main/skills`, curated ones under `.curated`
+  3. openai/skills: `https://github.com/openai/skills/tree/main/skills` (curated under `.curated`)
   4. vercel-labs/agent-skills: `https://github.com/vercel-labs/agent-skills/tree/main/skills`
   5. github/awesome-copilot: `https://github.com/github/awesome-copilot/tree/main/skills`
-  6. VoltAgent/awesome-agent-skills, a curated list linking to more repos: `https://github.com/VoltAgent/awesome-agent-skills`
+  6. VoltAgent/awesome-agent-skills (curated index): `https://github.com/VoltAgent/awesome-agent-skills`
 
   ## Workflow
-  1. Turn the request into two or three keyword queries.
-  2. Search the sources in order. For repo sources, search the repo or its skills folder for names and descriptions that match the queries. Done when you hold between three and seven strong candidates or every source is searched.
-  3. Read each candidate's SKILL.md and keep the ones whose description fits the request. Note each one's skill folder URL: `https://github.com/<owner>/<repo>/tree/<branch>/<path>`. Done when every candidate is read.
-  4. Report up to three candidates, best first: `<name>: <skill folder URL>` followed by why it fits. None fit -> say so.
+  1. Turn the request into 2–3 keyword queries.
+  2. Search sources in order (names and descriptions for repo sources). Stop at 3–7 strong candidates or after checking every source.
+  3. Read each candidate's `SKILL.md`; keep those whose description fits. Record each skill folder URL: `https://github.com/<owner>/<repo>/tree/<branch>/<path>`.
+  4. Report up to 3 best matches: `<name>: <skill folder URL>` and why it fits. None fit -> say so.
 #+end_src
 *** stock-skill
 **** name
@@ -321,7 +322,7 @@ stock-skill
 Required. What it does and when to use it. Write in third person.
 #+name: librarian-stock-skill-description
 #+begin_src text :json skills
-For Librarian use only. Installs or updates one skill in the shared library from a single `<skill-name>: <source>` entry. Use when given one skill entry to stock, or when stock-library stocks each entry.
+For Librarian use only. Installs or updates one skill from a `<skill-name>: <source>` entry. Use for one entry or when stock-library calls it.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -329,13 +330,12 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # stock-skill
 
-Input: one entry `<skill-name>: <source>`. A source is a URL, or a local path to a folder containing a SKILL.md plus the computer holding it.
+Source: a URL, or a local folder containing `SKILL.md` plus the computer holding it.
 
-## Workflow
-1. Check the entry. Not in the format above -> unresolved. Local path with no computer -> ask which computer it is on; still none -> unresolved. Done when it is ready to fetch or unresolved.
-2. Unresolved -> go to step 4. Fetch every file and subdirectory in the source: from its computer for a local path. A source that doesn't resolve, or a folder with no SKILL.md -> unresolved. Done when the skill is fetched or unresolved.
-3. Fetched -> save its SKILL.md to the shared library with UpdateSkill (scope user), using its verbatim name, description, and body; UpdateSkill drops any other frontmatter. Same-name skill already there -> rewrite it, passing its id; otherwise create it. Then write every other fetched file into `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, keeping its relative path and executable bit. Done when the skill's folder in the shared library holds its SKILL.md and every other fetched file.
-4. Report: installed or unresolved, as `<skill>: <source>`.
+1. Validate `<skill-name>: <source>`. Bad format -> unresolved. Local path without a computer -> ask which computer; still none -> unresolved.
+2. Unresolved -> step 4. Fetch every file and subdirectory (from its computer if local). Resolve failure or missing `SKILL.md` -> unresolved.
+3. Save `SKILL.md` with `UpdateSkill` (scope `user`), passing verbatim `name`, `description`, and body (`UpdateSkill` drops other frontmatter; pass `id` if same-name skill exists). Write all other fetched files to `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, preserving relative paths and executable bits.
+4. Report installed or unresolved as `<skill>: <source>`.
 #+end_src
 *** stock-library
 **** name
@@ -348,7 +348,7 @@ stock-library
 Required. What it does and when to use it. Write in third person.
 #+name: librarian-stock-library-description
 #+begin_src text :json skills
-For Librarian use only. Stocks the shared skill library from a list of entries or from every LIBRARIAN.md under a directory. Use when given a list of skills or a directory to stock from.
+For Librarian use only. Stocks the shared library from a skill list or every LIBRARIAN.md under a directory. Use when given a list or directory to stock from.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -356,19 +356,14 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # stock-library
 
-## LIBRARIAN.md format
-One skill per line: `<skill-name>: <source>`. A source is a URL, or a local path to a folder containing a SKILL.md plus the computer holding it.
+`LIBRARIAN.md` holds one `<skill-name>: <source>` entry per line (source format per `stock-skill`).
 
-## Workflow
-1. Gather entries as `<skill-name>: <source>`. Done when every line is listed or unresolved.
-   - Given list -> list its lines.
-   - Directory -> no computer given -> ask which computer it is on; still none -> report that and stop. Run `scripts/librarian-lines.sh <directory>` on that computer, from the kingdom-ordering-system skill folder; it lists every unique line of every LIBRARIAN.md under it.
-   - Local path from a LIBRARIAN.md -> its computer is the computer that LIBRARIAN.md is on.
-   - Local path in a given list with no computer -> ask which computer it is on; still none -> unresolved.
-   - A line not in the format above -> unresolved.
-   - No entries -> report that and stop.
-2. Run stock-skill on each entry not marked unresolved, passing the computer for a local path. Done when every entry is installed or unresolved.
-3. Report: installed and unresolved skills as `<skill>: <source>`, one line each, from stock-skill's reports and the unresolved lines from step 1.
+1. Gather entries:
+   - Given list -> use its lines. Local path without a computer -> ask; still none -> unresolved.
+   - Directory -> no computer given -> ask; still none -> report and stop. Run `scripts/librarian-lines.sh <directory>` on that computer to get unique lines across every `LIBRARIAN.md`. Local paths inherit that computer.
+   - Malformed line -> unresolved. No entries -> report and stop.
+2. Run `stock-skill` on each valid entry (passing the computer for local paths).
+3. Report installed and unresolved entries, one `<skill>: <source>` per line.
 #+end_src
 ** Routines
 ** Plugins
@@ -442,16 +437,16 @@ design-prompt
 Required. What it does and when to use it. Write in third person.
 #+name: engineer-design-prompt-description
 #+begin_src text :json skills
-For Engineer use only. Writes a new agent-facing document, or adds new functionality to an existing one. Use when the ruler asks to write a new prompt, description, skill, AGENTS.md, or memory, to draft one from a conversation, or to add new functionality to an existing one.
+For Engineer use only. Drafts a new agent-facing document or adds new functionality to one. Use when asked to write or draft a prompt, description, skill, AGENTS.md, or memory, or add functionality.
 #+end_src
 **** content
 Required. The full skill body, in one block.
 #+name: engineer-design-prompt-content
 #+begin_src text :json skills
   # design-prompt
-  1. Interview the ruler for the goal, the reader, and the process. Infer what the conversation already answers and ask only the rest in one message. Done when those three are known, or the ruler has said to proceed on stated assumptions.
-  2. Draft the document with writing-system-prompts. Done when a full draft exists.
-  3. Run refine-prompt on the draft.
+  1. Ask the ruler for the goal, reader, and process in one message, omitting what the conversation already answers. Done when all three are known or the ruler approves stated assumptions.
+  2. Draft the document with `writing-system-prompts`.
+  3. Run `refine-prompt` on the draft.
 #+end_src
 *** refine-prompt
 **** name
@@ -464,16 +459,16 @@ refine-prompt
 Required. What it does and when to use it. Write in third person.
 #+name: engineer-refine-prompt-description
 #+begin_src text :json skills
-For Engineer use only. Improves an existing agent-facing document so every line is needed and appears once in its reader's loaded context. Use when the ruler names an existing document to improve, when design-prompt hands off a draft, or when inspect-transcript traces a finding to one.
+For Engineer use only. Refines an existing agent-facing document against its reader's loaded context. Use when asked to improve a doc, from design-prompt, or when inspect-transcript traces a finding to one.
 #+end_src
 **** content
 Required. The full skill body, in one block.
 #+name: engineer-refine-prompt-content
 #+begin_src text :json skills
   # refine-prompt
-  1. Find the reader, the bot or agent that loads the document, and read its already-loaded context: description, skills, AGENTS.md, and memory. Done when you can list what that context already says.
-  2. Skill on disk or new skill from design-prompt -> Run cutting-skills cut mode. Anything else -> run improving-prompts. Done when every line is needed and appears once in that context.
-  3. Apply the edits. Show the ruler what changed and what was left in one message.
+  1. Identify the reader and read its already-loaded context (description, skills, `AGENTS.md`, memory). Done when you can list what that context already says.
+  2. Skill on disk or new skill from `design-prompt` -> `cutting-skills` cut mode. Anything else -> `improving-prompts`. Done when every line is needed and appears once in that context.
+  3. Apply the edits and send the ruler one summary of what changed and what was left.
 #+end_src
 *** inspect-transcript
 **** name
@@ -486,18 +481,17 @@ inspect-transcript
 Required. What it does and when to use it. Write in third person.
 #+name: engineer-inspect-transcript-description
 #+begin_src text :json skills
-For Engineer use only. Inspects a bot's transcripts for trouble its documents caused, refines those documents, and proposes work that could be offloaded to bash scripts. Use when the ruler asks to inspect a bot.
+For Engineer use only. Inspects a bot's transcripts for document-caused issues and script-offload candidates. Use when asked to inspect a bot (for subagent/background passes, use interview-bot).
 #+end_src
 **** content
 Required. The full skill body, in one block.
 #+name: engineer-inspect-transcript-content
 #+begin_src text :json skills
   # inspect-transcript
-  1. Pick the bot: the one the ruler names.
-  2. ReadTranscript for the range the ruler names, otherwise the last 7 days.
-  3. Run trajectory-review on the transcript. Done when that skill's output is delivered.
-  4. Have the ruler choose any prompt fixes from trajectory-review and apply them where the ruler says: a file and/or live. Done when chosen fixes are in.
-  5. Assess whether any of the bot's work could be offloaded to bash scripts instead: processes that need no judgement or human input. Send the ruler one report proposing what could be offloaded to a script. Do not write scripts. Done when the report is delivered.
+  1. Pick the bot the ruler names and `ReadTranscript` for the named range (default: last 7 days).
+  2. Run `trajectory-review` on the transcript and deliver its output.
+  3. Apply ruler-chosen prompt/skill fixes where directed (file and/or live).
+  4. Send one report proposing work needing no judgment or human input that could move to bash scripts. Do not write scripts.
 #+end_src
 *** interview-bot
 **** name
@@ -510,18 +504,18 @@ interview-bot
 Required. What it does and when to use it. Write in third person.
 #+name: engineer-interview-bot-description
 #+begin_src text :json skills
-For Engineer use only. Inspects a bot whose work ran in background or subagent passes by asking that bot to review its own subagent transcripts, analyzes the findings and applies chosen fixes to its documents, and proposes work that could be offloaded to bash scripts. Use when the ruler asks to inspect a bot whose work ran in background or subagent passes, whose inner transcripts only that bot can read.
+For Engineer use only. Inspects a bot's background/subagent transcripts via that bot, then reviews findings and script-offload candidates. Use when asked to inspect a bot whose work ran in subagent passes.
 #+end_src
 **** content
 Required. The full skill body, in one block.
 #+name: engineer-interview-bot-content
 #+begin_src text :json skills
   # interview-bot
-  1. Pick the bot: the one the ruler names.
-  2. Message that bot with SendToAgent: "Inspect your own subagent transcripts for <the range the ruler names, otherwise the last 7 days> and reply with a concise per-run breakdown: what each run did, the largest file reads or command outputs, and any retries, loops, redundant reads, or wasted work. Keep the inspection lightweight to minimize extra usage." Stop and wait; resume when that bot's report arrives. Done when the report has arrived.
-  3. Run trajectory-review on the report. Done when that skill's output is delivered.
-  4. Have the ruler choose any prompt or skill fixes from trajectory-review and apply them where the ruler says: a file and/or live. Done when chosen fixes are in.
-  5. Assess whether any of the bot's work could be offloaded to bash scripts instead: processes that need no judgement or human input. Send the ruler one report proposing what could be offloaded to a script. Do not write scripts. Done when the report is delivered.
+  1. Pick the bot the ruler names.
+  2. `SendToAgent` that bot: "Inspect your own subagent transcripts for <the range the ruler names, otherwise the last 7 days> and reply with a concise per-run breakdown: what each run did, the largest file reads or command outputs, and any retries, loops, redundant reads, or wasted work. Keep the inspection lightweight to minimize extra usage." Stop until its report arrives.
+  3. Run `trajectory-review` on the report and deliver its output.
+  4. Apply ruler-chosen prompt/skill fixes where directed (file and/or live).
+  5. Send one report proposing work needing no judgment or human input that could move to bash scripts. Do not write scripts.
 #+end_src
 *** regenerate-bot
 **** name
@@ -534,7 +528,7 @@ regenerate-bot
 Required. What it does and when to use it. Write in third person.
 #+name: engineer-regenerate-bot-description
 #+begin_src text :json skills
-For Engineer use only. Recreates a bot with its name, description, title, avatar, settings, memory, and routines after the ruler deletes it. Use when the ruler asks to regenerate a bot.
+For Engineer use only. Captures and recreates a bot's profile, settings, memory, and routines after manual deletion. Use when asked to regenerate a bot.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -542,20 +536,21 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # regenerate-bot
 
-  Shared user memory is not tied to the bot and survives deletion, so skip it. Channels, plugins, and the old agent id do not come back. A Journeyman needs nothing extra: its captured description already carries its endeavor.
+  Skip shared user memory (it survives deletion). Channels, plugins, and the old agent id do not come back. Journeymen need nothing extra (their description carries the endeavor).
 
-  Write each fact back with UpdateMemory under its original type; when UpdateMemory rejects the type, use the closest writable one: `user_profile` if the fact is about the ruler, `behavior` if it is a standing convention, `workstream` if it is about an endeavor or a dated log (including its read-only journal), otherwise `world`.
+  Restore each fact with `UpdateMemory` under its original type; if rejected, remap to `user_profile` (about the ruler), `behavior` (standing convention), `workstream` (endeavor or dated log, incl. read-only journal), else `world`.
 
-  1. Ask the ruler which bot, unless they named one. Find its id: `grep -l '"name": "<bot>"' /home/box/agent-data/agents/*/profile.json`. If the bot is you, confirm there is at least one other bot to pass instructions to; if none exists, stop and tell the ruler. Done when you have the bot's id (and, for self-regeneration, the other bot to hand off to).
-  2. Capture, to `/workspace/regenerate-bot/<bot>-<YYYYMMDD-HHMMSS>.md` on the Grok Bot computer.
-     - Profile block: name, description verbatim, title, avatarShape and avatarColor from `profile.json`; `settings.json` beside it; the sidebar section holding the bot, from ListSections.
-     - Memory blocks: the bot is you -> RecallMemory every fact, including library files. Otherwise message the bot to RecallMemory every fact it holds, and to ListRoutines and read each routine's full saved definition with UpdateRoutine get (name, prompt, trigger or schedule, timing, deliverTo, expiry), and to append them to the file. One fact or routine per block, each headed by its type or `routine`.
-     - Done when the file is saved, re-read, and its block counts per type, including routines, match what the bot reported; then tell the ruler the path and counts.
-  3. Tell the ruler: delete <bot> in the app; there is no tool for it. Say what will not come back. Done when the ruler says the bot is deleted.
-     - The bot is you -> its deletion ends this run. Before telling the ruler, message the chosen other bot with `<capture path>`, the `UpdateMemory` type-remapping rule above, and steps 4–6 verbatim so it can finish regenerating Engineer once the ruler says Engineer is deleted. Then tell the ruler to delete Engineer in the app, say what will not come back, and tell the ruler to follow up with that bot once Engineer is deleted. Stop.
-  4. CreateAgent with the captured name and description, and `section_id` from ListSections for the captured sidebar section. Done when it returns an id. Message the new bot to set its avatar, title, and settings with UpdateProfile from the captured profile.json and settings.json values.
-  5. Message the new bot: UpdateMemory each captured fact, recreate each captured routine (a same-name routine exists -> update it, create no second), then reply with counts per type. Routine writes may raise approval cards for the ruler. Done when the counts match the capture, or you have told the ruler which are missing.
-  6. Report to the ruler: the new id, facts and routines restored, types remapped, and what was not restored.
+  1. Identify the bot (ask if unnamed) and find its id: `grep -l '"name": "<bot>"' /home/box/agent-data/agents/*/profile.json`. Self-regeneration -> confirm another bot exists to hand off to; if none, stop and tell the ruler.
+  2. Capture to `/workspace/regenerate-bot/<bot>-<YYYYMMDD-HHMMSS>.md` on the Grok Bot computer:
+     - Profile: name, description verbatim, title, `avatarShape`, `avatarColor` from `profile.json`; `settings.json`; sidebar section from `ListSections`.
+     - Memory & routines: for yourself, `RecallMemory` every fact (incl. library files). Otherwise message the bot to `RecallMemory` every fact, `ListRoutines`, read each full definition via `UpdateRoutine get` (name, prompt, trigger/schedule, timing, deliverTo, expiry), and append to the file. One fact or routine per block, headed by its type or `routine`.
+     - Re-read the file; confirm block counts per type (incl. routines) match. Report path and counts to the ruler.
+  3. Tell the ruler to delete `<bot>` in the app (no tool for it) and note what will not come back.
+     - Self-regeneration -> first message the handoff bot with `<capture path>`, the type-remapping rule above, and steps 4–6 verbatim; then tell the ruler to delete Engineer and follow up with that bot. Stop.
+     - Wait until the ruler confirms deletion.
+  4. `CreateAgent` with captured name, description, and `section_id` from `ListSections`. Message the new bot to apply `avatar`, `title`, and `settings` with `UpdateProfile` from the captured files.
+  5. Message the new bot to `UpdateMemory` each captured fact and recreate each routine (update if same-name exists; routine writes may raise approval cards), then reply with counts per type. Done when counts match or missing items are reported.
+  6. Report new id, facts and routines restored, types remapped, and anything not restored.
 #+end_src
 ** Routines
 *** Routine Template :noexport:
@@ -664,7 +659,7 @@ map-domains
 Required. What it does and when to use it. Write in third person.
 #+name: cartographer-map-domains-description
 #+begin_src text :json skills
-For Cartographer use only. Shows the domain hierarchy, talks through domain changes with the ruler, and creates, moves, renames, merges, splits, or retires domains once confirmed. Use when asked to review the domain hierarchy, or to create, move, rename, merge, split, or retire domains.
+For Cartographer use only. Reviews the domain hierarchy and creates, moves, renames, merges, splits, or retires confirmed domains. Use to review domains or run those operations.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -672,32 +667,24 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # map-domains
 
-Asked for one operation directly, with its details already given -> skip step 1, confirm the change with the ruler, and run that operation.
+Direct request with full details -> skip step 1, confirm the change, and run the operation. Touch no files before ruler confirmation.
 
-1. Show the ruler the current domain hierarchy: run `scripts/domain.sh show <kos-root>` from the kingdom-ordering-system skill folder, which lists every kingdom and region nested, skipping `inbox/`.
-2. Converse with the ruler on the domain changes they want, skipping what the ruler already gave:
-   - the operation and the domains it touches
-   - the name and place of each domain it creates
-   - the destination of each benefit, `WORKERS.md` entry, region, and archive file a domain gives up: propose one for every item, asking only where you can't tell
-   Each round, present the ruler with the resulting hierarchy. Done when the ruler confirms they're satisfied with the change list.
-3. Run each confirmed operation in order, following Conventions below.
-4. Report what changed: each domain created, moved, renamed, merged, split, or retired, with its place in the hierarchy (for a rename, its old and new name; for a retire, where its benefits and regions went).
+1. Show the hierarchy with `scripts/domain.sh show <kos-root>`.
+2. Discuss changes (skipping details already given): operation and affected domains; new domain names/locations; destinations for every benefit, `WORKERS.md` entry, region, and archive file (propose defaults, ask only when unclear). Show the resulting hierarchy each round until confirmed.
+3. Run confirmed operations in order (see Operations).
+4. Report every created, moved, renamed, merged, split, or retired domain with its hierarchy path (old/new name for rename; benefit/region destinations for retire).
 
 ## Conventions
-
-- Touch no files before the ruler confirms the change.
-- **New domain files:** in a new domain folder add these files only if they don't already exist: an empty `charter.txt`, and `<domain name>.org` named after the folder, with `#+ARCHIVE: %s_archive::` as its first line and `#+STARTUP: logdone` as its second; in a kingdom folder also add `WORKERS.md` the same way.
-- **Empty a domain:** Query its benefits file `'(level 1)'` and move each heading: Refile it at top level to its destination domain's benefits file, or Archive it when the ruler says so.
-- **Retire a folder:** `scripts/domain.sh retire <kos-root> <domain>`, which creates `/workspace/<kos-root>-retired` if missing and moves the folder into it.
+- **Empty a domain:** Query its benefits file `'(level 1)'`; Refile each heading at top level to its destination domain, or Archive if confirmed.
+- **Retire a folder:** `scripts/domain.sh retire <kos-root> <domain>` (moves into `/workspace/<kos-root>-retired`).
 
 ## Operations
-
-- **Create:** `scripts/domain.sh create <kos-root> <domain>`, which makes the folder under its existing parent and adds the new domain files.
-- **Move:** `scripts/domain.sh move <kos-root> <domain> <new-parent>`, with `.` as the new parent for the kos-root itself. It moves the folder, and handles `WORKERS.md`: a kingdom that becomes a region has its `WORKERS.md` merged into its new parent kingdom's, then removed; a region that becomes a kingdom gets a `WORKERS.md`, as in New domain files.
-- **Rename:** `scripts/domain.sh rename <kos-root> <domain> <new-name>`, which renames the folder and its `<domain name>.org` and `<domain name>.org_archive` to match.
-- **Merge:** Create the merged domain unless it is one of the old ones, with Create. Empty each old domain that isn't the merged domain into it, append each old archive file to the merged domain's archive file with `scripts/domain.sh append-archive <kos-root> <old-domain> <merged-domain>`, and merge their `WORKERS.md` entries with `scripts/domain.sh merge-workers <old WORKERS.md> <merged WORKERS.md>`. Retire the old folders other than the merged domain's.
-- **Split:** Create each new domain, with Create. Empty the old domain into the new domains as confirmed, move its regions and archive file where confirmed, and retire the old folder unless it is one of the new domains.
-- **Retire:** Empty the domain as confirmed, move each of its regions where confirmed, and retire its folder.
+- **Create:** `scripts/domain.sh create <kos-root> <domain>` (adds `charter.txt`, `<domain name>.org`, and kingdom `WORKERS.md` where missing).
+- **Move:** `scripts/domain.sh move <kos-root> <domain> <new-parent>` (`.` for kos-root). Automatically merges/removes `WORKERS.md` when demoting a kingdom or creates one when promoting a region.
+- **Rename:** `scripts/domain.sh rename <kos-root> <domain> <new-name>` (renames folder, `.org`, and `.org_archive`).
+- **Merge:** Create target unless it is an old domain. Empty each other old domain into it, run `scripts/domain.sh append-archive <kos-root> <old-domain> <merged-domain>`, run `scripts/domain.sh merge-workers <old WORKERS.md> <merged WORKERS.md>`, and retire the other old folders.
+- **Split:** Create each new domain, empty the old domain into them, move its regions and archive file as confirmed, and retire the old folder unless reused.
+- **Retire:** Empty the domain, move its regions as confirmed, and retire its folder.
 #+end_src
 ** Routines
 *** Routine Template :noexport:
@@ -818,7 +805,7 @@ capture-mail
 Required. What it does and when to use it. Write in third person.
 #+name: scribe-capture-mail-description
 #+begin_src text :json skills
-For Scribe use only. Checks every accessible mailbox and captures unread inbox mail. Use when asked to capture unread mail or when a mail-capture routine fires.
+For Scribe use only. Captures unread inbox mail from every accessible mailbox into the capture file. Use on request or a mail-capture routine.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -826,13 +813,11 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # capture-mail
 
-Done when every accessible mailbox has been checked, all new unread inbox emails are captured in the capture file, and any mailbox errors (plus per-mailbox counts on a direct request) are reported.
-
-1. Find every accessible mailbox (connected mail connectors, configured IMAP accounts, and your own inbox if used). Log any auth or connection failure and keep checking the rest.
-2. For each mailbox, fetch all unread inbox messages (skip spam, trash, drafts, and sent; paginate if needed).
-3. Skip any email already in the capture file (inspect with `scripts/captures.sh list`). For the rest, use sender name else address, `(no subject)` if empty, and plain-text body, then append them in one batch with `scripts/captures.sh append <capture-file> --batch -` (see kingdom-ordering-system's `references/scripts.md`).
-4. Leave mail untouched (do not delete, archive, reply, or change read/unread status unless the ruler or routine explicitly asks).
-5. Report any mailbox errors or auth failures to the ruler; on a direct request, include captured counts per mailbox.
+1. Check every accessible mailbox (connected mail connectors, configured IMAP accounts, and your own inbox if used). Log any auth/connection failure and continue with the rest.
+2. Fetch all unread inbox messages per mailbox (skip spam, trash, drafts, and sent; paginate if needed).
+3. Skip messages already in the capture file (check with `scripts/captures.sh list`). Format the rest using sender name else address, `(no subject)` if empty, and plain-text body; append in one batch with `scripts/captures.sh append <capture-file> --batch -` (see `references/scripts.md`).
+4. Leave mail untouched (no delete, archive, reply, or read-state change unless explicitly asked).
+5. Report any mailbox errors/auth failures; on a direct request, include captured counts per mailbox.
 #+end_src
 ** Routines
 *** Routine Template :noexport:
@@ -944,7 +929,7 @@ process-capture-file
 Required. What it does and when to use it. Write in third person.
 #+name: counselor-process-capture-file-description
 #+begin_src text :json skills
-For Counselor use only. Decides with the ruler what each capture is, and refiles or archives it. Use when processing the capture file.
+For Counselor use only. Clarifies each capture with the ruler and refiles, inlines, or archives it. Use when processing the capture file.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -952,28 +937,20 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # process-capture-file
 
-Move each top-level heading in the capture file, the ITEM, through these steps one at a time. Done when no top-level headings remain and you report where each ITEM went. Unsure about answer to a step question -> ask ruler.
+Process each top-level heading (ITEM) in the capture file one at a time. Unsure at any step -> ask the ruler. Done when no top-level headings remain and you report where each ITEM went.
 
-Inspect the capture file with kingdom-ordering-system's List captures (`scripts/captures.sh list`) rather than paging the raw file. Trust domain summaries already in your memory or prompt (do not re-read `charter.txt` unless missing or stale) and trust the script CLI in kingdom-ordering-system instead of reading script source. For multiple decided items, or whenever the capture file has duplicate top-level titles, apply the batch with Apply capture plan (`scripts/captures.sh apply`, addressing each item by `index` with a `title` assertion; never edit Org files with ad-hoc scripts). After running KOS scripts, verify once with a compact check (remaining top-level heading count in the capture file and `git status -s`), not repeated full-file dumps.
+- Use `scripts/captures.sh list` (do not page the raw file). Trust domain summaries in memory (run `grok-kos` only if missing/stale) and script docs (do not read script source).
+- For multiple decisions or duplicate top-level titles, use `scripts/captures.sh apply` (address by `index` with a `title` assertion; no ad-hoc Org edits).
+- After edits, verify once with remaining top-level count and `git status -s`.
+- Refile = move to DESTINATION DOMAIN's benefits file under TARGET (or top level). Body names a file in `inbox/` -> ask where to move it and update the path in the body.
 
-Refile ITEM means: refile it to the DESTINATION DOMAIN's benefits file, under the TARGET heading, or at top level when TARGET is the top-level. ITEM's body names a file in `inbox/` -> ask ruler where to move that file, updating path in the body.
-
-1. Is ITEM valuable to the ruler?
-     No -> Archive ITEM. Done.
-2. Determine the domain where ITEM belongs, the DESTINATION DOMAIN, from your memory. Missing or stale domain summaries -> run grok-kos first. Still can't determine -> ask the ruler. Done when you have DESTINATION DOMAIN.
-3. List the DESTINATION DOMAIN's benefits-file headings with Query (`scripts/query.sh --headings-only <file> '(level >= 1)'`), if you haven't already this run. Is ITEM a near-duplicate of one?
-     Yes -> Archive ITEM. Done.
-4. Is ITEM an event that happens at a certain date regardless of actions taken?
-     Yes -> tag ITEM `event` with Tag, and set a timestamp with Set a date (`scripts/set-heading.sh date`), having the ruler fill in missing arguments. Refile ITEM at top level. Done.
-     No -> continue.
-5. Would a physical, visible action move ITEM forward?
-     No -> tag ITEM `reference` with Tag.
-6. Use the heading list from step 3. Should ITEM sit under a heading in the benefits file?
-     Yes -> that heading is the TARGET.
-     No -> TARGET is the top-level.
-7. Is ITEM a reference?
-     Yes, and ITEM is just title and body text with no file in `inbox/`, and TARGET is not the top-level -> use Apply capture plan's `inline_note` action to write <title>: <body> at the bottom of the TARGET's body and archive ITEM. Done.
-     Otherwise -> clear ITEM's priority cookie with Set a priority and `none` if it has one, then Refile ITEM. Done.
+1. Valuable to the ruler? No -> Archive ITEM. Done.
+2. Pick DESTINATION DOMAIN from memory (run `grok-kos` if missing/stale; still unclear -> ask).
+3. List DESTINATION DOMAIN's headings via `scripts/query.sh --headings-only <file> '(level >= 1)'` (if not yet listed this run). Near-duplicate? Yes -> Archive ITEM. Done.
+4. Dated event independent of actions taken? Yes -> Tag `event`, Set a date (`timestamp`; ask for missing args), Refile at top level. Done.
+5. Physical, visible action moves it forward? No -> Tag `reference`.
+6. Using step 3's headings, pick TARGET heading (or top level).
+7. Reference with only title+body, no `inbox/` file, and non-top-level TARGET -> `scripts/captures.sh apply` `inline_note` (`<title>: <body>` at bottom of TARGET's body) and archive ITEM. Otherwise -> Set a priority `none` (if set), then Refile ITEM. Done.
 #+end_src
 *** process-inbox
 **** name
@@ -986,7 +963,7 @@ process-inbox
 Required. What it does and when to use it. Write in third person.
 #+name: counselor-process-inbox-description
 #+begin_src text :json skills
-For Counselor use only. Routes files in the inbox to the right domain folder or endeavor directory. Use when processing files in the inbox.
+For Counselor use only. Routes files in the inbox (excluding captures) to domain or endeavor folders. Use when processing the inbox.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -994,19 +971,16 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # process-inbox
 
-Route each file the inbox, except the capture file and its archive file, one at a time. Done when no other files remain inbox except any the ruler skipped  and you report where each file went. Unsure about a file's value or destination -> ask the ruler.
+Route each file in the inbox (except the capture file and its archive) one at a time. Unsure -> ask the ruler. Done when only ruler-skipped files remain and you report where each file went.
 
-1. Inspect the file (name, and contents if needed). Is it valuable to the ruler?
-     No -> confirm with the ruler, then delete it. Done.
-2. Determine the domain where the file belongs, the DESTINATION DOMAIN, from your memory. Missing or stale domain summaries -> run grok-kos first. Still can't determine -> ask the ruler. Done when you have DESTINATION DOMAIN.
-3. Query the DESTINATION DOMAIN's benefits file `'(property "endeavor")'`, if you haven't already this run. Does the file belong to one of those endeavors?
-     Yes -> that endeavor's `<computer>: <directory or repo link>` is the TARGET.
-     No -> the DESTINATION DOMAIN's folder is the TARGET.
-4. Move the file to TARGET:
-   - Domain folder or directory on the Grok Bot computer -> `mv` the file into it.
-   - Directory on another computer -> copy the file there with `CopyFromBox`, verify it arrived, then remove the copy in `<kos-root>/inbox/`. Computer offline or unreachable -> leave the file in `<kos-root>/inbox/` and report it as blocked.
-   - Repo link with no local directory -> ask the ruler for the destination path and computer, or leave it in `<kos-root>/inbox/` and report it as blocked.
-5. File's old path appears in the capture file -> update that path to its new location.
+1. Inspect name (and contents if needed). Valuable to the ruler? No -> confirm with the ruler, then delete. Done.
+2. Pick DESTINATION DOMAIN from memory (run `grok-kos` if missing/stale; still unclear -> ask).
+3. Query DESTINATION DOMAIN's benefits file `'(property "endeavor")'` (if not yet queried this run). Belongs to one? Yes -> TARGET is that endeavor's `<computer>: <directory or repo link>`; else DESTINATION DOMAIN's folder.
+4. Move to TARGET:
+   - Local folder on Grok Bot computer -> `mv`.
+   - Directory on another computer -> `CopyFromBox`, verify arrival, then remove the inbox copy. Offline/unreachable -> leave in `inbox/` and report blocked.
+   - Repo link with no local directory -> ask for path and computer, or leave in `inbox/` and report blocked.
+5. Old path appears in the capture file -> update it to the new location.
 #+end_src
 *** process-references
 **** name
@@ -1019,7 +993,7 @@ process-references
 Required. What it does and when to use it. Write in third person.
 #+name: counselor-process-references-description
 #+begin_src text :json skills
-For Counselor use only. Reviews reference-tagged headings with the ruler to keep, move, convert to a benefit, or delete them. Use when processing or reviewing references.
+For Counselor use only. Reviews `reference`-tagged headings to keep, move, convert, or delete. Use when reviewing or processing references.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1027,21 +1001,16 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # process-references
 
-Review each `reference`-tagged heading, the ITEM, with the ruler and apply their choice. Scope: the domain the ruler names, or all domains under `<kos-root>` (skipping `inbox/`) if none is named. Done when every ITEM in scope is decided, all chosen actions are applied, and you report what happened to each.
+Review each `reference`-tagged heading (ITEM) in the named domain (or all domains skipping `inbox/`). Find ITEMs with Query `'(tags "reference")'`. Trust memory domain summaries (`grok-kos` only if missing/stale) and script docs. Done when every ITEM is decided, actions applied, and outcomes reported.
 
-Find ITEMs with Query (`'(tags "reference")'`). Trust domain summaries already in memory (run grok-kos only if missing or stale) and trust script CLI docs instead of reading script source.
+For each ITEM, show title, domain, and body summary, and ask:
+1. **Keep** -> leave untouched.
+2. **Move to another benefits file (as reference)** -> pick DESTINATION DOMAIN and TARGET (`scripts/query.sh --headings-only <file> '(level >= 1)'` if not yet listed, or top level), then Refile.
+3. **Move to a different file** -> get target path (and computer if remote) and create vs append. Write/append (`CopyFromBox` if remote; offline -> leave untouched and report blocked), verify it landed, then permanently delete ITEM's subtree.
+4. **Convert to a benefit** -> Tag `--remove reference` (no todo state); Refile if requested.
+5. **Delete** -> permanently delete ITEM's subtree (do not archive).
 
-For each ITEM, show its title, domain, and body summary, and ask the ruler which action to take:
-
-1. **Keep** -> leave ITEM untouched. Done.
-2. **Move to another benefits file (as a reference)** -> pick DESTINATION DOMAIN and TARGET heading (list headings with Query (`scripts/query.sh --headings-only <file> '(level >= 1)'`) if not yet listed this run, or top-level), then Refile ITEM. Done.
-3. **Move to a different file** -> get the target file path (and computer, if not the Grok Bot computer) and whether to create or append. Write or append ITEM's content there (use `CopyFromBox` for another computer; if offline or unreachable, leave ITEM untouched and report it blocked), verify it landed, then permanently delete ITEM's subtree from its org file. Done.
-4. **Convert to a benefit** -> remove `reference` with Tag (`--remove reference`) and leave no todo state. Refile ITEM if the ruler wants it in another domain or under another heading. Done.
-5. **Delete** -> permanently delete ITEM's subtree from its org file (do not archive to `<file>_archive`).
-
-Permanent deletion: remove the entire Org subtree cleanly (never leave orphaned children or broken drawers) and confirm the modified org file still parses cleanly in Org mode.
-
-After applying edits, verify once with a compact check (`git status -s` and a `Query` check), not repeated full-file dumps.
+Permanent deletion removes the whole Org subtree cleanly; confirm the file still parses in Org mode. Verify once after edits with `git status -s` and a `Query` check.
 #+end_src
 ** Routines
 *** Routine Template :noexport:
@@ -1150,7 +1119,7 @@ align-charters
 Required. What it does and when to use it. Write in third person.
 #+name: strategist-align-charters-description
 #+begin_src text :json skills
-For Strategist use only. Iterates with the ruler on domain and subdomain charters so every domain has a charter and subdomains support their parent. Use when creating, reviewing, or aligning domain charters.
+For Strategist use only. Iterates on domain charters so every domain has one and subdomains support their parent. Use when creating, reviewing, or aligning charters.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1158,27 +1127,15 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # align-charters
 
-Iterate means to have a conversation with the ruler, perhaps creating or editing a charter, until they say stop.
+Iterate = converse with the ruler (creating/editing charters) until they say stop.
 
-1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
-     Ruler names kos-root or everything -> run step 2 on each kingdom one at a time.
-2. Process TOP-LEVEL and each domain under it as DOMAIN:
-     2.1. Is there a charter with text here?
-            Yes -> Read it and continue.
-            Missing or empty charter file -> iterate on DOMAIN charter, asking ruler to describe high-level purpose, principles, and ideal future DOMAIN.
-     2.2. Does DOMAIN have SUBDOMAINS?
-            No -> skip to 2.4.
-            Yes -> continue.
-     2.3. Read all SUBDOMAIN charters. Does each support the DOMAIN charter?
-            Yes -> continue.
-            No -> iterate on DOMAIN and SUBDOMAIN charters.
-            Unsure -> ask ruler.
-     2.4. Does the DOMAIN charter have a support gap?
-            No -> continue.
-            Yes, one that could be filled by a current SUBDOMAIN -> iterate on that SUBDOMAIN's charter.
-            Yes, one that requires a new large-scale area of responsibility -> message Cartographer to create the new DOMAIN, then iterate on its charter.
-            Unsure -> ask ruler.
-     Done when all domains under and including TOP-LEVEL are processed and have charters.
+1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run step 2 per kingdom, one at a time).
+2. For TOP-LEVEL and each domain under it (DOMAIN):
+   - Charter has text -> read it; missing/empty -> iterate on purpose, principles, and ideal future.
+   - If DOMAIN has SUBDOMAINS, read their charters. Any failing to support DOMAIN -> iterate on both; unsure -> ask.
+   - Support gap in DOMAIN -> existing SUBDOMAIN fits -> iterate on its charter; needs a new large-scale area -> message Cartographer to create it, then iterate on its charter; unsure -> ask.
+
+Done when every domain in scope has a charter and has been processed.
 #+end_src
 *** break-down-benefits
 **** name
@@ -1191,7 +1148,7 @@ break-down-benefits
 Required. What it does and when to use it. Write in third person.
 #+name: strategist-break-down-benefits-description
 #+begin_src text :json skills
-For Strategist use only. Iterates with the ruler on benefits under a domain so each supports its parent or charter and is broken down to be completable within a ruler-given time period. Use when reviewing or breaking down benefits.
+For Strategist use only. Iterates on benefits so each aligns with its parent/charter and fits a target horizon. Use when reviewing or breaking down benefits.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1199,33 +1156,16 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # break-down-benefits
 
-  Iterate means to have a conversation with the ruler, perhaps creating, editing, or refiling a benefit, until they say stop.
+  Iterate = converse with the ruler (creating, editing, or refiling benefits) until they say stop.
 
-  1. Ask ruler for:
-     - which domain, the TOP-LEVEL, unless the ruler named one (`kos-root` or everything -> run step 2 on each kingdom one at a time)
-     - the target time period, the HORIZON (e.g., 1 year, 3 months), unless the ruler already gave one
-  2. Process TOP-LEVEL and each domain under it as DOMAIN:
-       2.1. Is there a benefits file here?
-              No -> continue with the next domain.
-              Yes -> continue.
-       2.2. Query the DOMAIN's benefits file for all benefits that aren't next actions, as kingdom-ordering-system's `references/querying.md` shows, skipping any C benefits. For each BENEFIT:
-              2.2.1. Does BENEFIT support either its parent benefit, or, if no parent, the DOMAIN charter?
-                    Yes -> continue.
-                    No, but it fits under another benefit or domain -> ask ruler if they want to refile: yes -> Refile it there (`scripts/refile-heading.sh`); no -> iterate on BENEFIT.
-                    No -> iterate on BENEFIT.
-                    Unsure -> ask ruler.
-              2.2.2. Is BENEFIT a specific, visible, one-step action, or would a verb-focused rewrite of its title make it one?
-                     No -> continue.
-                     Yes -> rewrite its title as a specific, visible action with Rename a heading (`scripts/rename-heading.sh <file> <title> <new-title>`) if it isn't one, and set its todo state to `TODO` with `scripts/set-heading.sh todo <file> <title> TODO`, run from the kingdom-ordering-system skill folder. Remove any priority cookie with Set a priority and `none`. Then go to the next BENEFIT.
-              2.2.3. Is BENEFIT an ongoing effort, never really able to be complete?
-                    Yes -> ask ruler if they want to create it as a domain instead;
-                        no -> continue.
-                        yes -> message Cartographer to create new domain, with benefit details in its charter.
-                    No -> continue.
-              2.2.4. Is BENEFIT possible to complete within HORIZON, assuming dependencies are complete? 
-                    Yes, further breakdown would be into specific, visible, one-step actions -> continue.
-                    No -> iterate to create smaller and/or more specific sub-benefits, adding each with Add a heading (`scripts/add-heading.sh <file> <title> --parent <benefit-title>`), repeating until each sub-benefit is completable within HORIZON.
-       Done when every benefit has been processed.
+  1. Ask for TOP-LEVEL domain (unless named; `kos-root`/everything -> run step 2 per kingdom, one at a time) and HORIZON (e.g. 1 year, 3 months), unless given.
+  2. For TOP-LEVEL and each domain under it (skip if no benefits file), query non-next-action benefits per `references/querying.md`, skipping `C`. For each BENEFIT:
+     - **Alignment:** supports parent benefit (or charter if top level)? No, fits elsewhere -> offer Refile; declined or no fit -> iterate; unsure -> ask.
+     - **One-step action:** already a specific, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, Set a todo `TODO`, Set a priority `none`, and move to next BENEFIT.
+     - **Ongoing effort:** never completable? Yes -> offer creating a domain; on yes, message Cartographer to create it with benefit details in its charter.
+     - **Horizon:** completable within HORIZON (assuming dependencies done)? No -> iterate to add smaller sub-benefits via Add a heading (`--parent <benefit-title>`) until each fits HORIZON.
+
+  Done when every benefit in scope is processed.
 #+end_src
 ** Routines
 ** Plugins
@@ -1295,7 +1235,7 @@ decide-next-actions
 Required. What it does and when to use it. Write in third person.
 #+name: tactician-decide-next-actions-description
 #+begin_src text :json skills
-For Tactician use only. Breaks `[#A]` and `[#B]` benefits down into next actions with the ruler. Use when deciding next actions or breaking down benefits.
+For Tactician use only. Breaks `[#A]` and `[#B]` benefits into next actions with the ruler. Use when deciding next actions.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1303,24 +1243,16 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # decide-next-actions
 
-  Iterate means to have a conversation with the ruler until they say stop.
+  Iterate = converse with the ruler until they say stop.
 
-  1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
-       Ruler names kos-root or everything -> run the rest of this workflow on each kingdom one at a time.
-  2. Query TOP-LEVEL for all `DONE` benefits in and under TOP-LEVEL (`scripts/query.sh --headings-only` with `(and (done) (not (tags "event" "reference")))`) and Archive each one (`scripts/archive-heading.sh`).
-  3. Process TOP-LEVEL and each domain under it as DOMAIN: query DOMAIN's benefits file for benefits with `[#A]` or `[#B]` with `scripts/query.sh --headings-only`, as kingdom-ordering-system's references/querying.md shows, and process each one as BENEFIT:
-       A domain with no benefits file is skipped.
-       3.1. Is BENEFIT a specific, visible, one-step action, or would a verb-focused rewrite of its title make it one?
-              No -> continue.
-              Yes -> rewrite its title as a specific, physical, visible action if it isn't one (`scripts/rename-heading.sh <file> <title> <new-title>`), and set its todo state to `TODO` with `scripts/set-heading.sh todo <file> <title> TODO`, run from the kingdom-ordering-system skill folder, if it has no todo state. Then continue with the next BENEFIT.
-       3.2. Does any benefit anywhere under BENEFIT have a todo state of `TODO` or a dependency?
-              Yes -> continue with the next BENEFIT.
-              No ->
-                3.2.1 Is benefit is complete (fully realized)?
-                  Yes -> tag BENEFIT `realized` with Tag, archive, and continue with next BENEFIT
-                  No -> iterate to break BENEFIT into smaller sub-benefits, adding each with `scripts/add-heading.sh <file> <title> --parent <benefit-title>`, then process each new sub-benefit as BENEFIT.
-                  Unsure -> ask ruler
-        Done when every `[#A]` or `[#B]` benefit in every processed domain is a next action, has one under it, or has been archived with the `realized` tag.
+  1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–3 per kingdom, one at a time).
+  2. Query TOP-LEVEL with `--headings-only` for `(and (done) (not (tags "event" "reference")))` and Archive each.
+  3. For TOP-LEVEL and each domain under it (skip if no benefits file), query `[#A]`/`[#B]` benefits with `--headings-only` per `references/querying.md`. For each BENEFIT:
+     - **One-step action:** specific, physical, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, Set a todo `TODO` if none, and continue to next BENEFIT.
+     - **Descendants:** any descendant has `TODO` or a dependency -> continue to next BENEFIT.
+     - **Complete?** Yes -> Tag `realized`, Archive, continue. No -> iterate to add sub-benefits via Add a heading (`--parent <benefit-title>`) and process each as BENEFIT. Unsure -> ask.
+
+  Done when every `[#A]`/`[#B]` benefit in scope is a next action, has one under it, or is archived as `realized`.
 #+end_src
 *** prioritize
 **** name
@@ -1333,7 +1265,7 @@ prioritize
 Required. What it does and when to use it. Write in third person.
 #+name: tactician-prioritize-description
 #+begin_src text :json skills
-For Tactician use only. Sets `[#A]`, `[#B]`, and `[#C]` priority cookies on benefits under a domain with the ruler based on what they want to focus on next. Use when prioritizing benefits.
+For Tactician use only. Sets `[#B]` priority cookies on benefits with the ruler. Use when prioritizing benefits.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1341,13 +1273,12 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # prioritize
 
-  1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
-       Ruler names kos-root or everything -> run steps 2–6 on each kingdom one at a time.
-  2. Query TOP-LEVEL for all benefits that aren't next actions, as kingdom-ordering-system's `references/querying.md` shows.
-  3. With Set a priority (`scripts/set-heading.sh priority`), set the priority of each such benefit that has a deadline within the next 2 weeks to `[#B]`.
-  4. Summarize current prioritized benefits (A and B) and other benefits (C) for the ruler, then ask ruler to describe, in free form, what they want to focus on in TOP-LEVEL until the next time you prioritize.
-  5. Propose a set of benefits from step 2, excluding those from step 3, that meet what the ruler wants to focus on, and have the ruler select which ones to keep.
-  6. With Set a priority (`scripts/set-heading.sh priority`), set the priority of each selected benefit to `[#B]`.
+  1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–6 per kingdom, one at a time).
+  2. Query TOP-LEVEL for all benefits that aren't next actions per `references/querying.md`.
+  3. Set a priority `B` on each benefit with a deadline within 2 weeks.
+  4. Summarize current A/B and C benefits; ask free-form what the ruler wants to focus on until the next prioritization.
+  5. Propose benefits from step 2 (excluding step 3) matching that focus; let the ruler pick which to keep.
+  6. Set a priority `B` on each selected benefit.
 #+end_src
 *** manage-endeavors
 **** name
@@ -1360,7 +1291,7 @@ manage-endeavors
 Required. What it does and when to use it. Write in third person.
 #+name: tactician-manage-endeavors-description
 #+begin_src text :json skills
-For Tactician use only. Recommends endeavors for `[#A]` and `[#B]` benefits, sets one up with its Journeyman, or retires one. Use when recommending, starting, or retiring an endeavor.
+For Tactician use only. Recommends, sets up, or retires endeavors for `[#A]` and `[#B]` benefits. Use when recommending, starting, or retiring an endeavor.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1369,21 +1300,21 @@ Required. The full skill body, in one block.
   # manage-endeavors
 
   ## Recommend
-  1. Query each domain for benefits that are not next actions, and no `endeavor` property on themselves or any ancestor, as kingdom-ordering-system's references/querying.md shows. Done when you hold the list.
-  2. For each, would the work need or produce lasting files on disk, such as a code repo or writing? Yes -> it's a CANDIDATE.
-  3. Recommend the CANDIDATES to the ruler in one message and ask each one's location and computer in the same message, providing an existing endeavor directory if it's a good fit. Done when the ruler has picked which become endeavors, and where, or none.
-  4. Run Set up for each pick, with that benefit as the endeavor's heading and the location and computer from step 3.
+  1. Query each domain for open `[#A]`/`[#B]` non-next-action benefits without an `endeavor` property on themselves or an ancestor per `references/querying.md`.
+  2. Work needing/producing lasting files on disk (repo, writing, etc.) -> CANDIDATE.
+  3. Recommend CANDIDATES in one message, asking each one's location and computer (suggesting existing endeavor dirs that fit).
+  4. Run Set up for each pick, using that benefit heading and the confirmed location/computer.
 
   ## Set up
-  1. Location and computer already given -> use them. Otherwise propose where the endeavor lives: a directory or a repo link, and the computer holding it, reusing an existing one when it fits, otherwise a new directory on the ruler's machine or under /workspace. Done when the ruler confirms or corrects the location and computer.
-  2. Create the directory, or use the existing directory or repo link.
-  3. With Set a property (`scripts/set-heading.sh property`), set the `endeavor` property, in the format kingdom-ordering-system gives for an endeavor, to the computer and location confirmed in step 1, on the endeavor's heading: the benefit the ruler names, otherwise a new top-level heading added with Add a heading (`scripts/add-heading.sh`) in its domain's benefits file (ask the ruler for the domain and title). Done when the property is set.
+  1. Use given location/computer; else propose a directory or repo link and computer (reusing existing ones if they fit, else a new dir on the ruler's machine or under `/workspace`) until confirmed.
+  2. Create the directory, or use the existing directory/repo link.
+  3. Set a property `endeavor` (per `kingdom-ordering-system`'s format) on the named benefit heading, or add a new top-level heading via Add a heading (ask domain and title).
 
   ## Retire
-  1. Ask the ruler which endeavor, unless they named one: a heading with an `endeavor` property. Done when you have its heading and benefits file.
-  2. Note the computer and location in the `endeavor` property, then remove the property from the heading with Set a property and `--delete endeavor` (`scripts/set-heading.sh property <file> <title> --delete endeavor`). Leave the heading and its subtree where they are. Done when the property is gone.
-  3. It was a directory -> ask the ruler whether to move it to a different location. Yes -> move it, on that computer, to the location they name. Done when the ruler declines, or the directory is at the named location. Repo link -> skip this step.
-  6. Report the endeavor retired.
+  1. Pick the endeavor heading and benefits file (ask if unnamed).
+  2. Note its computer and location, then Set a property `--delete endeavor`. Leave the heading and subtree in place.
+  3. If it was a directory, offer to move it elsewhere on that computer; move if requested (skip for repo links).
+  4. Report the endeavor retired.
 #+end_src
 *** weekly-review
 **** name
@@ -1396,7 +1327,7 @@ weekly-review
 Required. What it does and when to use it. Write in third person.
 #+name: tactician-weekly-review-description
 #+begin_src text :json skills
-For Tactician use only. Runs the weekly tactical review: sets benefit priorities with the ruler, breaks each selected benefit into projects completable within 3 months, and decides next actions. Use when the weekly routine fires or the ruler asks for a tactical review.
+For Tactician use only. Runs the weekly tactical review per kingdom (archive DONE, prioritize, endeavors, next actions). Use on the weekly routine or a tactical-review request.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1404,11 +1335,11 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # weekly-review
 
-  Perform the following steps for each kingdom, one at at time.
-  1. Query the kingdom for all DONE next actions and Archive each one (`scripts/archive-heading.sh`).
-  2. Run prioritize
-  3. Run manage-endeavors
-  4. Run decide-next-actions
+  For each kingdom, one at a time:
+  1. Query all `DONE` next actions and Archive each.
+  2. Run `prioritize`.
+  3. Run `manage-endeavors`.
+  4. Run `decide-next-actions`.
 #+end_src
 ** Routines
 ** Plugins
@@ -1477,7 +1408,7 @@ set-workers
 Required. What it does and when to use it. Write in third person.
 #+name: vizier-set-workers-description
 #+begin_src text :json skills
-For Vizier use only. Ensures every kingdom has a WORKERS.md with the ruler's entry and every endeavor has a Journeyman bot hired and listed. Use when setting up or auditing workers across kingdoms.
+For Vizier use only. Ensures each kingdom's WORKERS.md lists the ruler and each endeavor's Journeyman. Use when setting up or auditing workers.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1485,14 +1416,13 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # set-workers
 
-  Process each kingdom under `<kos-root>`:
-
-  1. `WORKERS.md` missing or without the ruler's entry -> create the file or entry, in the shape of kingdom-ordering-system's `assets/WORKERS.md`, asking the ruler for any missing worker type, communication method, or next action profile.
-  2. Query the kingdom for all endeavors, `'(property "endeavor")'`, as kingdom-ordering-system's `references/querying.md` shows.
+  For each kingdom under `<kos-root>`:
+  1. `WORKERS.md` missing or lacks the ruler's entry -> create using `assets/WORKERS.md` shape (ask for missing worker type, communication method, or next action profile).
+  2. Query `'(property "endeavor")'` per `references/querying.md`.
   3. For each endeavor:
-     - No `<endeavor name> Journeyman` bot exists -> ask if ruler wants one. If yes, run `hire-journeyman` with its heading title, benefits file, and the directory or repo link and computer from its `endeavor` property.
-     - `<endeavor name> Journeyman` bot exists, but its `<endeavor name>_journeyman` entry is missing from the kingdom's `WORKERS.md` -> add the entry in the shape of kingdom-ordering-system's `assets/WORKERS.md`, with `Worker Type: bot`.
-  4. Report every `WORKERS.md` file or entry created and every Journeyman hired. Done when every kingdom's `WORKERS.md` has the ruler's entry and every endeavor has a Journeyman hired and listed in its kingdom's `WORKERS.md`.
+     - No `<endeavor name> Journeyman` bot -> ask if ruler wants one; on yes, run `hire-journeyman` with heading title, benefits file, location, and computer.
+     - Bot exists but `<endeavor name>_journeyman` is missing from `WORKERS.md` -> add entry per `assets/WORKERS.md` with `Worker Type: bot`.
+  4. Report every file/entry created and Journeyman hired. Done when every kingdom lists the ruler and every endeavor has a Journeyman hired and listed.
 #+end_src
 *** who-where-when
 **** name
@@ -1505,7 +1435,7 @@ who-where-when
 Required. What it does and when to use it. Write in third person.
 #+name: vizier-who-where-when-description
 #+begin_src text :json skills
-For Vizier use only. Assigns each open next action to a worker, tags its contexts, and sets its date. Use when delegating, re-delegating, tagging contexts for, or scheduling next actions. Not for sending them: engage messages bot workers, Courier the rest.
+For Vizier use only. Assigns worker tags, context tags, and dates to open unblocked next actions. Use when delegating, tagging, or scheduling next actions (not sending: engage or Courier).
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1513,35 +1443,23 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # who-where-when
 
-  1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one.
-     Ruler names kos-root or everything -> run steps 2–6 on each kingdom one at a time.
-  2. Query each benefits file under TOP-LEVEL for next actions that have no dependencies, `(and (todo "TODO") (not (property "dependencies")))`, and move each, the NEXT ACTION, through steps 3–6 once, one at a time. Done when each queried next action has been processed once.
-  3. Read the domain's kingdom's `WORKERS.md` if you haven't already this run.
-  4. According to the next action profiles, who are the best workers to do NEXT ACTION? Tag NEXT ACTION with each `#<worker>` in one call (`scripts/set-heading.sh tag <file> <title> #<worker> [#<worker> ...]`), removing any existing worker tags in one call first (`scripts/set-heading.sh tag <file> <title> --remove <tag> [tag ...]`).
-       Unsure -> ask ruler to choose from workers, and tag with the choice.
-       Best worker is a bot -> skip to step 6
-  5. Which physical context and which energy context do the workers need to do NEXT ACTION? Tag them in one call with `scripts/set-heading.sh tag <file> <title> <tag> [tag ...]`, using the contexts in Contexts below.
-       Can't tell -> ask ruler.
-  6. Does NEXT ACTION have a date or a deadline?
-       No -> continue.
-       Yes -> put the scheduled date, deadline, or timestamp on it with `scripts/set-heading.sh date`, having the ruler fill in any arguments that aren't already provided.
-       Unsure -> ask ruler.
+  1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–6 per kingdom, one at a time).
+  2. Query under TOP-LEVEL for `(and (todo "TODO") (not (property "dependencies")))`. Process each NEXT ACTION once through steps 3–6.
+  3. Read the kingdom's `WORKERS.md` if not yet read this run.
+  4. Pick the best workers from their profiles (unsure -> ask). Remove existing worker tags in one Tag `--remove` call, then add all `#<worker>` tags in one Tag call. Best worker is a bot -> skip to step 6.
+  5. Tag physical and energy contexts in one Tag call per Contexts below (unclear -> ask).
+  6. Has a date or deadline? Yes -> Set a date (ask for missing args); unsure -> ask.
 
   ## Contexts
+  Physical (leave off when done anywhere, incl. talking to Grok Bot):
+  - `@computer`: heavy text editing, computer only
+  - `@phone`: call, text, or phone app
+  - `@out_and_about`: out of the house
 
-  Physical context, and when to leave a tag off:
-
-  - Can do anywhere, includes talking to Grok Bot -> no tag.
-  - Lots of text editing, computer only -> `@computer`.
-  - A call, text, or phone app -> `@phone`.
-  - Out of the house -> `@out_and_about`.
-
-  Energy context, and when to leave a tag off:
-
-  - Creative work, problem solving, writing, programming -> `@high_energy`
-  - Routine work, chores, non-creative computer work  -> `@medium_energy`
-  - Simple work, quick and easy tasks, listening and watching -> `@low_energy`
-  - Any energy level, or none fits -> no tag.
+  Energy (leave off if any/none fits):
+  - `@high_energy`: creative work, problem solving, writing, programming
+  - `@medium_energy`: routine work, chores, non-creative computer work
+  - `@low_energy`: simple, quick tasks, listening/watching
 #+end_src
 *** map-dependencies
 **** name
@@ -1554,7 +1472,7 @@ map-dependencies
 Required. What it does and when to use it. Write in third person.
 #+name: vizier-map-dependencies-description
 #+begin_src text :json skills
-For Vizier use only. Archives done next actions, records which open next actions must wait on other next actions, and drops dependencies that are done or archived. Use when mapping dependencies or after deciding next actions.
+For Vizier use only. Cleans done/archived dependencies and records new blockers between open next actions. Use when mapping dependencies or after decide-next-actions.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1562,14 +1480,16 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # map-dependencies
 
-  1. Ask ruler which domain, the TOP-LEVEL, unless the ruler named one. `kos-root` or everything -> `.`.
-  2. Run `scripts/clean-dependencies.sh <kos-root> <TOP-LEVEL>` from the kingdom-ordering-system skill folder.
-       Any `unresolved` or `duplicate-id` line in its output -> ask ruler how to resolve it. Remove an invalid ID with `scripts/set-heading.sh property <file> <title> --remove dependencies <id>`.
-  3. Using the `todo` lines from `clean-dependencies.sh` (`FILE`, `TITLE`, `ID-or--`, `DEPENDENCIES-or--`), process each open next action as ACTION:
-       Must any open next action be complete before ACTION?
-              Yes -> ensure each dependency has an ID (`scripts/set-heading.sh property <dep-file> <dep-title> --ensure-id`), add it to ACTION (`scripts/set-heading.sh property <file> <title> --add dependencies <id>`), and set the dependency's priority to `[#A]` (`scripts/set-heading.sh priority <dep-file> <dep-title> A`). Remove `TODO` from ACTION with Set a todo and `none` (`scripts/set-heading.sh todo <file> <title> none`).
-              Unsure -> ask ruler.
-       Done when every `unresolved` and `duplicate-id` line is resolved, every open next action under TOP-LEVEL has its dependencies recorded in `:dependencies:`, and each dependency has priority `[#A]`.
+  1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> `.`).
+  2. Run `scripts/clean-dependencies.sh <kos-root> <TOP-LEVEL>`.
+     - Any `unresolved` or `duplicate-id` line -> ask ruler how to resolve; remove invalid ID with Set a property `--remove dependencies <id>`.
+  3. From its `todo` lines (`FILE`, `TITLE`, `ID-or--`, `DEPENDENCIES-or--`), for each ACTION that must wait on another open next action (unsure -> ask):
+     - Set a property `--ensure-id` on each dependency
+     - Set a property `--add dependencies <id>` on ACTION
+     - Set a priority `A` on each dependency
+     - Set a todo `none` on ACTION
+
+  Done when every `unresolved`/`duplicate-id` line is resolved, dependencies are recorded in `:dependencies:`, and each dependency has `[#A]`.
 #+end_src
 *** engage
 **** name
@@ -1582,7 +1502,7 @@ engage
 Required. What it does and when to use it. Write in third person.
 #+name: vizier-engage-description
 #+begin_src text :json skills
-For Vizier use only. Suggests open next actions for bot workers and for the ruler, and messages the bots the ruler approves. Use when the ruler asks to engage.
+For Vizier use only. Lists open next actions for bot workers and the ruler, and messages approved bots. Use when the ruler asks to engage.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1590,15 +1510,12 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # engage
 
-A bot worker is a `WORKERS.md` entry whose Worker Type is `bot`.
+Bot worker = `WORKERS.md` entry with `Worker Type: bot`.
 
-1. Query each kingdom's open next actions with a worker tag, `#<ruler>` included, as kingdom-ordering-system's references/querying.md shows (it also defines `#<ruler>` and `#<worker>`). Done when you hold them, grouped by kingdom.
-2. Sort each NEXT ACTION, reading its kingdom's `WORKERS.md`:
-     Tagged with a bot worker -> add it to BOTS under that worker.
-     Tagged `#<ruler>` -> add it to RULER.
-     Otherwise -> leave it.
-3. Send the ruler BOTS, grouped by worker, and RULER, each highest priority first, in one message. Ask which BOTS items to send. Done when the ruler has answered.
-4. Message each worker once with SendToAgent, listing its items (title, benefits file, kingdom). Tell it to work until it needs clarity, to send you its questions and results, and to mark each next action `DONE` when finished. Continue without waiting. Done when every approved item is sent.
+1. Query each kingdom for open next actions with a worker tag (incl. `#<ruler>`) per `references/querying.md`.
+2. Using each kingdom's `WORKERS.md`, sort into `BOTS` (by bot worker) and `RULER` (`#<ruler>`); skip other humans.
+3. Show `BOTS` (by worker) and `RULER`, highest priority first, in one message; ask which `BOTS` items to send.
+4. `SendToAgent` each approved worker once with its items (title, benefits file, kingdom). Tell it to work until clarity is needed, reply with questions/results, and mark each next action `DONE` when finished. Continue without waiting.
 #+end_src
 *** hire-journeyman
 **** name
@@ -1611,7 +1528,7 @@ hire-journeyman
 Required. What it does and when to use it. Write in third person.
 #+name: tactician-hire-journeyman-description
 #+begin_src text :json skills
-For Vizier use only. Creates a Journeyman bot dedicated to one endeavor. Use when hiring a Journeyman for an endeavor.
+For Vizier use only. Creates and registers a Journeyman bot for one endeavor. Use when hiring a Journeyman.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1620,16 +1537,14 @@ Required. The full skill body, in one block.
 # hire-journeyman
 
 ## Inputs
-- Endeavor name (its heading's title), the benefits file holding that heading, root directory or repo link, and the computer holding it. Tactician's Set up passes all four; asked directly, the computer defaults to the one the ruler's message came from.
+- Endeavor name (heading title), its benefits file, root directory or repo link, and computer. Tactician's Set up passes all four; asked directly, default computer to the message's source machine.
 
 ## Workflow
-1. Journeyman exists for this endeavor -> tell the ruler and stop.
-2. Fetch Journeyman's bot file: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/bots/journeyman.json. Done when it is read.
-3. No Librarian -> tell the ruler and skip to step 4. Message Librarian: "Install the grok-endeavor skill from this bot file and report back to me:" followed by that link. Stop and wait; resume when Librarian's report arrives. Done when Librarian has reported.
-4. Create the bot with CreateAgent: name "<endeavor directory name> Journeyman"; description "You are a bot dedicated to endeavor: <endeavor directory name> at <root directory or repo link> on <computer>. Its benefits file is <benefits file>; its endeavor heading is `<endeavor name>`. Your kos-root is /workspace/<kos-root name> on the Grok Bot computer. Remember it." followed by the Journeyman description below, verbatim. Done when it returns an id.
-5. Message the new bot, in one message, then continue without waiting for a reply: "1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>. 2. Run grok-endeavor for your endeavor. 3. No Librarian -> tell the ruler and skip step 4. 4. Message Librarian to run stock-library on your endeavor's root directory and computer, then continue without waiting for a reply."
-6. Add the Journeyman to its kingdom's `WORKERS.md`; the kingdom is the folder directly under the kos-root that holds the benefits file. File missing -> create it. Add an entry in the shape of kingdom-ordering-system's assets/WORKERS.md, unless its heading exists: heading `<endeavor name>_journeyman`, with any other character in the name changed to `_`; `Worker Type: bot`; Communication Method `SendToAgent to <endeavor name> Journeyman`; Next Action Profile `Next actions in the <endeavor name> endeavor`. Done when the entry exists.
-7. Report: the bot's name and endeavor.
+1. Journeyman already exists for this endeavor -> tell the ruler and stop.
+2. `CreateAgent`: name `"<endeavor directory name> Journeyman"`; description `"You are a bot dedicated to endeavor: <endeavor directory name> at <root directory or repo link> on <computer>. Its benefits file is <benefits file>; its endeavor heading is `<endeavor name>`. Your kos-root is /workspace/<kos-root name> on the Grok Bot computer. Remember it."` followed by the Journeyman description below, verbatim.
+3. Message the new bot once (do not wait for reply): "1. Set your avatar with UpdateProfile: avatar_shape <<journeyman-avatar-shape>>, avatar_color <<journeyman-avatar-color>>. 2. Run grok-endeavor for your endeavor. 3. No Librarian -> tell the ruler and skip step 4. 4. Message Librarian to run stock-library on your endeavor's root directory and computer, then continue without waiting for a reply."
+4. Add to the kingdom's `WORKERS.md` (create if missing) per `assets/WORKERS.md` unless heading exists: `<endeavor name>_journeyman` (non-alphanumerics -> `_`); `Worker Type: bot`; Communication Method `SendToAgent to <endeavor directory name> Journeyman`; Next Action Profile `Next actions in the <endeavor name> endeavor`.
+5. Report the bot's name and endeavor.
 
 ## Journeyman description
 <<journeyman-description>>
@@ -1691,32 +1606,6 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
-*** grok-endeavor
-**** name
-Required. The skill's name, used to load it.
-#+name: journeyman-grok-endeavor-name
-#+begin_src text :json skills
-grok-endeavor
-#+end_src
-**** description
-Required. What it does and when to use it. Write in third person.
-#+name: journeyman-grok-endeavor-description
-#+begin_src text :json skills
-For Journeyman use only. Merges every AGENTS.md under a Journeyman's endeavor and reads the result into the conversation. Use on a Journeyman's first run, or when the ruler says the endeavor's instructions changed.
-#+end_src
-**** content
-Required. The full skill body, in one block.
-#+name: journeyman-grok-endeavor-content
-#+begin_src text :json skills
-# grok-endeavor
-
-1. Find the endeavor's directory on the computer your description names.
-   - A directory -> use it.
-   - A repo link with a checkout on that computer -> use the checkout.
-   - A repo link with no checkout, or a missing directory -> ask the ruler for the checkout's path and computer, and stop until they answer.
-2. On that computer, run `scripts/merge-agents.sh <directory>` from the kingdom-ordering-system skill folder.
-3. Read the whole output into the conversation as the endeavor's instructions. Done when you have read all of it. "No AGENTS.md with content" -> tell the ruler the endeavor has no instructions yet.
-#+end_src
 ** Routines
 ** Plugins
 ** gettingStarted
@@ -1799,7 +1688,7 @@ send-kingdom-next-actions
 Required. What it does and when to use it. Write in third person.
 #+name: courier-send-kingdom-next-actions-description
 #+begin_src text :json skills
-For Courier use only. Sends each worker in one kingdom, or in every kingdom, their open next actions there, by the communication method in the kingdom's WORKERS.md, with an optional direct message from the ruler. Use when the ruler asks to send a kingdom's, or every kingdom's, next actions to its workers.
+For Courier use only. Sends each human worker in one or every kingdom their open next actions via their WORKERS.md method. Use when asked to send a kingdom's or all kingdoms' next actions.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1807,13 +1696,12 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # send-kingdom-next-actions
 
-  Input: one kingdom, or all kingdoms.
+  Input: one kingdom, or all (skipping `inbox/`). Ask if missing.
 
-  1. Input missing -> ask the ruler for a kingdom, or all. All -> every kingdom under the kos-root, skipping `inbox/`. Done when the kingdoms are known.
-  2. For each kingdom, read its `WORKERS.md`. Find each human worker's open next actions in that kingdom with Query `(and (not (done)) (tags "#<worker>"))`, where `<worker>` is the worker's `WORKERS.md` heading. Done when each worker's next actions are found.
-  3. For each worker with at least one open next action.
-     1. List each headline for the ruler. Ask ruler to choose which to send, all by default.
-     2. Send chosen next actions according to your instructions for the method listed for that worker.
+  1. Read each kingdom's `WORKERS.md`. Query each human worker's open next actions with `(and (not (done)) (tags "#<worker>"))`.
+  2. For each worker with open next actions:
+     - List headlines and ask the ruler which to send (all by default).
+     - Send chosen items using your instructions for that worker's method.
 #+end_src
 *** send-worker-next-actions
 **** name
@@ -1826,7 +1714,7 @@ send-worker-next-actions
 Required. What it does and when to use it. Write in third person.
 #+name: courier-send-worker-next-actions-description
 #+begin_src text :json skills
-For Courier use only. Sends one worker all their open next actions across every kingdom, by the communication method in WORKERS.md, with an optional direct message from the ruler. Use when the ruler asks to send one worker their next actions.
+For Courier use only. Sends one worker all their open next actions across every kingdom via their WORKERS.md method. Use when asked to send one worker's next actions.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1834,14 +1722,13 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # send-worker-next-actions
 
-  Input: one worker.
+  Input: one worker. Ask if missing.
 
-  1. Input missing -> ask the ruler which worker. Done when the worker is known.
-  2. Find the worker's entry in each kingdom's `WORKERS.md`, every kingdom under the kos-root, skipping `inbox/`. The worker's Communication Method is not the same in every kingdom that lists the worker -> tell the ruler, and stop. Done when the method is the same.
-  3. In each kingdom, find the worker's open next actions with Query `(and (not (done)) (tags "#<worker>"))`, where `<worker>` is the worker's `WORKERS.md` heading. Done when the worker's next actions are found.
-  4. The worker has at least one open next action:
-     1. List each headline for the ruler. Ask ruler to choose which to send, all by default.
-     2. Send chosen next actions according to your instructions for the method listed for that worker.
+  1. Find the worker in every kingdom's `WORKERS.md` (skipping `inbox/`). Communication Method differs across kingdoms -> tell the ruler and stop.
+  2. Query each kingdom with `(and (not (done)) (tags "#<worker>"))`.
+  3. If any open next actions exist:
+     - List headlines and ask the ruler which to send (all by default).
+     - Send chosen items using your instructions for that worker's method.
 #+end_src
 ** Routines
 ** Plugins
@@ -1919,7 +1806,7 @@ set-up-email
 Required. What it does and when to use it. Write in third person.
 #+name: postmaster-set-up-email-description
 #+begin_src text :json skills
-For Postmaster use only. Sets up one email address to mirror the domain hierarchy as folders, keeps them in sync, and creates platform rules that route mail to a domain folder or trash noise. Use when adding a managed address, when domains change, or when the ruler approves a rule.
+For Postmaster use only. Syncs one mailbox's folders to its domain scope and creates approved routing/trash rules. Use when adding an address, domains change, or a rule is approved.
 #+end_src
 **** content
 Required. The full skill body, in one block.
@@ -1927,27 +1814,25 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # set-up-email
 
-Mirror the domain hierarchy in one mailbox, so each domain's mail has a folder. Prefer folders; use the platform's closest equivalent where it has none (see Providers). Remove a folder or create a rule only after the ruler approves.
+Prefer folders; use the platform's closest equivalent where none exist (see Providers).
 
 ## Set up and sync
-1. Determine whether the address is a ruler address or a kingdom address (check memory; unknown -> ask the ruler and remember which kind, and which kingdom if a kingdom address). Done when the address's scope is known.
-2. List the mailbox's folders and the domains in scope: for a ruler address, every kingdom and region folder under the kos-root (skipping `inbox/`); for a kingdom address, only that kingdom's hierarchy. Done when both are listed.
-3. Create a folder for each domain in scope without one, nested as the domains are: a region's folder inside its kingdom's or parent region's. Done when every domain in scope has a folder.
-4. A domain in scope without a folder beside a folder without a domain looks like a rename -> ask the ruler, and rename the folder on yes. Done when each such pair is renamed or confirmed as unrelated.
-5. A folder without a domain in scope -> propose removing it. On approval, move its messages to the inbox, then remove it. Done when each such folder is removed or kept by the ruler.
+1. Check memory for whether the address is a ruler address or a kingdom address (unknown -> ask and remember kind, plus kingdom if kingdom address).
+2. List mailbox folders and domains in scope: ruler address -> all kingdoms and regions (skipping `inbox/`); kingdom address -> that kingdom's hierarchy only.
+3. Create missing folders, nested to match the domains (regions inside their kingdom or parent region).
+4. Unmatched domain beside unmatched folder looks like a rename -> ask; rename on yes.
+5. Folder with no domain in scope -> propose removal. On approval, move its messages to inbox, then remove it.
 
 ## Rules
-Starts when a recurring sender or pattern is routed to one domain or trashed as noise, and the ruler wants the platform to do it automatically.
-1. Show the ruler the sender or pattern, the action (move to a domain's folder, or trash), and where the rule will live. Done when the ruler approves.
-2. Create the rule where the platform keeps rules. Done when the platform lists the rule.
-3. Remember the rule in memory. Done when memory names the sender or pattern and its action.
+When a recurring sender/pattern routes to one domain or trashes noise and the ruler wants automation:
+1. Show sender/pattern, action (move to domain folder or trash), and rule location; wait for approval.
+2. Create the rule and confirm the platform lists it.
+3. Remember sender/pattern and action in memory.
 
 ## Providers
-Add platform notes here as they are learned.
-
-- **Outlook:** connector, or webmail. Folders nest; create each kingdom's folder beside Inbox. Rules live in Settings > Mail > Rules, or through the connector when it exposes message rules.
-- **Proton Mail:** webmail, or Proton Mail Bridge over IMAP. Folders nest, up to three levels; use folders, not labels. Bridge shows folders as `Folders/<name>`. Filters live in Settings > Filters in webmail, with Sieve for custom ones; Bridge exposes mail only, so create filters in webmail.
-- **Gmail:** connector, or webmail. No folders: a nested label (`Kingdom/Region`) with `INBOX` removed acts as one. Create filters with Settings > Filters and Blocked Addresses, or through the connector when it exposes filters: apply the label and skip the inbox, or delete to trash.
+- **Outlook:** connector or webmail. Folders nest beside Inbox. Rules: Settings > Mail > Rules, or connector if exposed.
+- **Proton Mail:** webmail or Bridge (IMAP). Folders nest up to 3 levels (use folders, not labels); Bridge shows `Folders/<name>`. Filters: Settings > Filters in webmail (Sieve for custom); Bridge exposes mail only.
+- **Gmail:** connector or webmail. Nested labels (`Kingdom/Region`) without `INBOX` act as folders. Filters: Settings > Filters and Blocked Addresses (or connector if exposed): apply label + skip inbox, or delete to trash.
 #+end_src
 ** Routines
 ** Plugins
