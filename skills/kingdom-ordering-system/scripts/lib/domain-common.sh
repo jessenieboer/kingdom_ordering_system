@@ -1,10 +1,8 @@
 # shellcheck shell=bash
-# Shared helpers for the domain scripts (append-archive, create-domain, merge-workers, move-domain,
-# rename-domain, retire-domain, show-domains). Sourced by each script from its own directory.
+# Shared helpers for domain.sh, create-kos-root.sh, and clean-dependencies.sh.
 # Not executable; source it, do not run it.
-prog=$(basename "$0" .sh)
-
-fail() { printf '%s\n' "${prog}: $1" >&2; exit "${2:-1}"; }
+# shellcheck source=common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/common.sh"
 
 # kos_root ARG: set root to the absolute kos-root path without trailing slash.
 kos_root() {
@@ -27,7 +25,7 @@ kos_rel() {
 }
 
 # kos_parent ARG: set prel to the parent domain path, or . for the kos-root itself.
-# shellcheck disable=SC2034 # prel is read by the sourcing script (move-domain.sh)
+# shellcheck disable=SC2034 # prel is read by domain.sh (move)
 kos_parent() {
   local d=$1
   while [[ ${d} == ./* ]]; do d=${d#./}; done

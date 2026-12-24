@@ -7,56 +7,29 @@
 # Exit codes: 0 success, 1 missing file or Emacs error (no or duplicate heading), 2 bad usage.
 set -Eeuo pipefail
 shopt -s inherit_errexit
+
+# shellcheck source=lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/common.sh"
+
 if [[ $# -lt 3 || $# -gt 4 ]]; then
   printf '%s\n' "Usage: refile-heading.sh FILE TITLE TARGET-FILE [TARGET-HEADING]" >&2
   exit 2
 fi
-file=$1
-title=$2
-target_file=$3
-target_heading=${4:-}
-if [[ ! -f ${file} ]]; then
-  printf '%s\n' "refile-heading: No such file: ${file}" >&2
-  exit 1
-fi
-export KOS_REFILE_FILE=${file}
-export KOS_REFILE_TITLE=${title}
-export KOS_REFILE_TARGET_FILE=${target_file}
-export KOS_REFILE_TARGET_HEADING=${target_heading}
-script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-emacs -Q --batch --load "${script_dir}/lib/org-heading.el" --eval '(progn
+file=$1 title=$2 target_file=$3 target_heading=${4:-}
+require_emacs
+require_file "${file}"
+export KOS_REFILE_FILE=${file} KOS_REFILE_TITLE=${title}
+export KOS_REFILE_TARGET_FILE=${target_file} KOS_REFILE_TARGET_HEADING=${target_heading}
+emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
   (require (quote org))
-  (setq make-backup-files nil backtrace-on-error-noninteractive nil org-id-track-globally nil)
-  (condition-case err (let* ((src (find-file-noselect (getenv "KOS_REFILE_FILE")))
-         (dst (find-file-noselect (expand-file-name (getenv "KOS_REFILE_TARGET_FILE"))))
-         (title (getenv "KOS_REFILE_TITLE"))
-         (thead (getenv "KOS_REFILE_TARGET_HEADING")))
-    (dolist (b (list src dst))
-      (with-current-buffer b (unless (derived-mode-p (quote org-mode)) (org-mode))))
-    (let ((spos (with-current-buffer src (kos-find-heading title)))
-          (tpos (unless (string-empty-p thead)
-                  (with-current-buffer dst (kos-find-heading thead)))))
-      (when (and tpos (eq src dst))
-        (with-current-buffer src
-          (save-excursion
-            (goto-char spos)
-            (when (and (>= tpos spos) (< tpos (save-excursion (org-end-of-subtree t t) (point))))
-              (error "Target heading %s is inside the subtree being moved" thead)))))
-      (with-current-buffer src
-        (goto-char spos)
-        (org-back-to-heading t)
-        (let ((inhibit-message t)) (org-cut-subtree)))
-      (with-current-buffer dst
-        (if (string-empty-p thead)
-            (progn
-              (goto-char (point-max))
-              (unless (or (bobp) (bolp)) (insert "\n"))
-              (org-paste-subtree 1))
-          (goto-char (kos-find-heading thead))
-          (let ((level (org-current-level)))
-            (org-end-of-subtree t t)
-            (unless (bolp) (insert "\n"))
-            (org-paste-subtree (1+ level))))
-        (unless (or (bobp) (bolp)) (insert "\n"))))
-    (save-some-buffers t))
+  (kos-batch-init)
+  (condition-case err
+      (let* ((src (find-file-noselect (getenv "KOS_REFILE_FILE")))
+             (dst (find-file-noselect (expand-file-name (getenv "KOS_REFILE_TARGET_FILE"))))
+             (title (getenv "KOS_REFILE_TITLE"))
+             (thead (getenv "KOS_REFILE_TARGET_HEADING")))
+        (dolist (b (list src dst))
+          (with-current-buffer b (unless (derived-mode-p (quote org-mode)) (org-mode))))
+        (kos-refile-subtree src (with-current-buffer src (kos-find-heading title)) dst thead)
+        (save-some-buffers t))
     (error (message "refile-heading: %s" (error-message-string err)) (kill-emacs 1))))'

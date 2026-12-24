@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Query org files with org-ql: print each match's file, outline path, and subtree.
 # Usage: query.sh [--headings-only] FILE-OR-DIR 'ORG-QL-QUERY'
-# A directory is searched recursively for *.org files. The query is an org-ql sexp, e.g. '(priority)'.
-# --headings-only prints only each match's heading line instead of its whole subtree, so a match
-# whose ancestor also matches is not repeated inside the ancestor's subtree.
-# Before loading org-ql, any byte-compiled .elc in the org-ql install that is older than its .el
-# source is recompiled, so no "newer than byte-compiled file" warnings appear.
+# A directory is searched recursively for *.org files.
+# --headings-only prints only each match's heading line instead of its whole subtree.
 # Env: KOS_ELPA (default ~/.local/share/kingdom-emacs/elpa) holds the org-ql install.
 # Requires: bash 4.4+, emacs with org-ql.
 # Exit codes: 0 success, 1 missing path or org-ql load failure, 2 bad usage or unreadable query.
 set -Eeuo pipefail
 shopt -s inherit_errexit
+
+# shellcheck source=lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/common.sh"
+
 usage() {
   printf '%s\n' "Usage: query.sh [--headings-only] FILE-OR-DIR 'ORG-QL-QUERY'" >&2
   exit 2
@@ -20,37 +21,20 @@ if [[ $# -eq 3 && $1 == "--headings-only" ]]; then
   headings_only=1
   shift
 fi
-if [[ $# -ne 2 ]]; then
-  usage
-fi
-path=$1
-query=$2
-if [[ ! -e ${path} ]]; then
-  printf '%s\n' "query: No such file or directory: ${path}" >&2
-  exit 1
-fi
+[[ $# -eq 2 ]] || usage
+path=$1 query=$2
+[[ -e ${path} ]] || fail "No such file or directory: ${path}"
+require_emacs
 "${HOME}/.local/bin/kos-sync" ensure > /dev/null 2>&1 || true # restart the background sync after a computer restart
-export KOS_QUERY_PATH=${path}
-export KOS_QUERY=${query}
-export KOS_QUERY_HEADINGS_ONLY=${headings_only}
+export KOS_QUERY_PATH=${path} KOS_QUERY=${query} KOS_QUERY_HEADINGS_ONLY=${headings_only}
 export KOS_ELPA=${KOS_ELPA:-${HOME}/.local/share/kingdom-emacs/elpa}
-emacs -Q --batch --eval '(progn
-  (setq backtrace-on-error-noninteractive nil load-prefer-newer t)
-  (require (quote package))
-  (setq package-user-dir (getenv "KOS_ELPA"))
-  (package-initialize)
-  (when (file-directory-p package-user-dir)
-    (require (quote bytecomp))
-    (let ((byte-compile-verbose nil)
-          (byte-compile-warnings nil))
-      (dolist (elc (directory-files-recursively package-user-dir "[.]elc$"))
-        (let ((el (substring elc 0 -1)))
-          (when (and (file-writable-p elc) (file-exists-p el) (file-newer-than-file-p el elc))
-            (condition-case nil (byte-compile-file el) (error nil)))))))
+emacs -Q --batch --load "${lib_dir}/elpa-common.el" --eval '(progn
+  (kos-elpa-init)
+  (kos-elpa-recompile-stale)
   (condition-case err
       (require (quote org-ql))
     (error
-     (message "query: org-ql failed to load from %s: %s" (getenv "KOS_ELPA") (error-message-string err))
+     (message "query: org-ql failed to load from %s: %s" (kos-elpa-dir) (error-message-string err))
      (kill-emacs 1)))
   (let* ((path (expand-file-name (getenv "KOS_QUERY_PATH")))
          (headings-only (not (string-empty-p (or (getenv "KOS_QUERY_HEADINGS_ONLY") ""))))
