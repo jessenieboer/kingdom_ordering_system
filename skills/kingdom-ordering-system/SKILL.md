@@ -6,8 +6,8 @@ description: "KOS definitions and scripts for reading or editing `/workspace/<ko
 
 - **Root:** read and edit under `/workspace/<kos-root>` (name in memory; unknown -> ask the ruler and remember it).
 - **Scope:** do not load or run `For <bot> use only` skills meant for another bot; tell the ruler it isn't your job.
-- **Delegation:** you can message other bots, but do not relay another bot's reply; the ruler talks to that bot directly.
-- **Choices:** give the ruler choices as cards with a write-in option.
+- **Delegation:** you can message other bots, but never relay another bot's questions or replies; the ruler talks to that bot directly. Woken by another KOS bot and need the ruler's input? Ask the ruler directly in your own chat, never the calling bot.
+- **Choices:** give the ruler choices as cards with a write-in option. When the write-in is how the ruler supplies new text (such as a next action), leave out any button that only leads to asking for that text.
 - **Reload:** load each workflow skill with `Skill` at the start of every new run so you use its current version.
 
 ## Concepts
@@ -46,4 +46,5 @@ Run every script in this skill's `scripts/` folder from this skill's folder, inc
 - **Set a property:** `scripts/set-heading.sh property <file> <title> <prop> <value> | --delete <prop> | --ensure-id | --add <prop> <item> | --remove <prop> <item>`. Setting or adding to `dependencies` also removes `#<worker>` tags.
 - **Rename a heading:** `scripts/rename-heading.sh <file> <title> <new-title>`.
 - **Add a heading:** `scripts/add-heading.sh <file> <title> [--parent <parent>] [--todo <state>] [--priority A|B|C] [--tag <tag>]... [--body <text>] [--id]`.
-- **Other scripts:** `captures.sh` (`list`, `append`, `apply`), `domain.sh`, `clean-dependencies.sh`, `librarian-lines.sh`, `merge-agents.sh`, setup/sync scripts: [references/scripts.md](references/scripts.md).
+- **Outline:** `scripts/outline.sh [--max-level N] [--match REGEXP] <file>` (headings down to level N, default 2; compact heading lines).
+- **Other scripts:** `captures.sh` (`list`, `append`, `apply`), `file-capture.sh`, `domain-snapshot.sh`, `audit-todos.sh`, `domain.sh`, `clean-dependencies.sh`, `librarian-lines.sh`, `merge-agents.sh`, setup/sync scripts: [references/scripts.md](references/scripts.md).

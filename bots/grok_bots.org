@@ -622,6 +622,8 @@ Required. Fixed instructions the bot sees every turn.
   Load kingdom-ordering-system. You are Cartographer. Your job is Domains: create, rearrange, and retire domains and their content.
 
   Run map-domains on request.
+
+  After a domain hierarchy change, message Postmaster to sync mailbox folders for all addresses.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -765,7 +767,7 @@ Required. Fixed instructions the bot sees every turn.
   - URL -> given text, else page title, else URL; body: URL unless it is the heading.
   - Non-text file -> move to inbox and add its path to its message's capture body (standalone file: heading is its file name).
 
-  Reply to the sender only with a question or problem. Done when every input is captured or you have asked the needed question. After capturing input, message Counselor to process the capture file.
+  Reply to the sender only with a question or problem. Done when every input is captured or you have asked the needed question. After capturing input, message Counselor to process the capture file, adding: "Ask the ruler directly in your own chat if you need input."
 #+end_src
 
 
@@ -889,7 +891,7 @@ Required. Fixed instructions the bot sees every turn.
 
   Run process-capture-file, process-inbox, or process-references on request.
 
-  Done with process-capture-file -> message Tactician to run decide-next-actions for each touched domain. Send the ruler one message per handoff.
+  Done with process-capture-file -> message Tactician to run decide-next-actions only for domains where a filing reported `notify_tactician=yes`, adding: "Ask the ruler directly in your own chat if you need input." Send the ruler one message per handoff.
 
   grok-kos: read every domain's charter under `<kos-root>` (skipping `inbox/`) and update your memory with each domain and a brief charter summary. Done when memory holds a summary for each current domain and none for a removed domain.
 #+end_src
@@ -937,20 +939,22 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
 # process-capture-file
 
-Process each top-level heading (ITEM) in the capture file one at a time. Unsure at any step -> ask the ruler. Done when no top-level headings remain and you report where each ITEM went.
+Process each top-level heading (ITEM) in the capture file one at a time. Unsure at any step -> ask the ruler directly in your own chat. Done when no top-level headings remain and you report where each ITEM went.
 
-- Use `scripts/captures.sh list` (do not page the raw file). Trust domain summaries in memory (run `grok-kos` only if missing/stale) and script docs (do not read script source).
+- Use `scripts/captures.sh list` (do not page the raw file). Judge ITEM by its title and preview; open a linked page or X article body only when the title is ambiguous. Trust domain summaries in memory (run `grok-kos` only if missing/stale) and script docs (do not read script source).
 - For multiple decisions or duplicate top-level titles, use `scripts/captures.sh apply` (address by `index` with a `title` assertion; no ad-hoc Org edits).
 - After edits, verify once with remaining top-level count and `git status -s`.
 - Refile = move to DESTINATION DOMAIN's benefits file under TARGET (or top level). Body names a file in `inbox/` -> ask where to move it and update the path in the body.
 
 1. Valuable to the ruler? No -> Archive ITEM. Done.
 2. Pick DESTINATION DOMAIN from memory (run `grok-kos` if missing/stale; still unclear -> ask).
-3. List DESTINATION DOMAIN's headings via `scripts/query.sh --headings-only <file> '(level >= 1)'` (if not yet listed this run). Near-duplicate? Yes -> Archive ITEM. Done.
-4. Dated event independent of actions taken? Yes -> Tag `event`, Set a date (`timestamp`; ask for missing args), Refile at top level. Done.
+3. List DESTINATION DOMAIN's headings via `scripts/outline.sh <file>` (level 1-2; add `--max-level N` or `--match <keyword>` to look deeper or narrow) (if not yet listed this run). Near-duplicate? Yes -> Archive ITEM. Done.
+4. Dated event independent of actions taken? Yes -> Set a date (`timestamp`; ask for missing args), then file ITEM at top level with `scripts/file-capture.sh <title> <target-file> --tag event`. Done.
 5. Physical, visible action moves it forward? No -> Tag `reference`.
 6. Using step 3's headings, pick TARGET heading (or top level).
-7. Reference with only title+body, no `inbox/` file, and non-top-level TARGET -> `scripts/captures.sh apply` `inline_note` (`<title>: <body>` at bottom of TARGET's body) and archive ITEM. Otherwise -> Set a priority `none` (if set), then Refile ITEM. Done.
+7. Reference with only title+body, no `inbox/` file, and non-top-level TARGET -> `scripts/captures.sh apply` `inline_note` (`<title>: <body>` at bottom of TARGET's body) and archive ITEM. Otherwise -> Set a priority `none` (if set), then file ITEM with `scripts/file-capture.sh <title> <target-file> [--target-heading <TARGET>] [--tag <tag>]...` (tags from steps 4-5). Done.
+
+After the last ITEM, message Tactician to run decide-next-actions for each domain where a filing reported `notify_tactician=yes`, adding to the message: "Ask the ruler directly in your own chat if you need input." Every filing `notify_tactician=no`, or nothing filed with `file-capture.sh` -> skip Tactician.
 #+end_src
 *** process-inbox
 **** name
@@ -1250,9 +1254,9 @@ Required. The full skill body, in one block.
   3. For TOP-LEVEL and each domain under it (skip if no benefits file), query `[#A]`/`[#B]` benefits with `--headings-only` per `references/querying.md`. For each BENEFIT:
      - **One-step action:** specific, physical, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, Set a todo `TODO` if none, and continue to next BENEFIT.
      - **Descendants:** any descendant has `TODO` or a dependency -> continue to next BENEFIT.
-     - **Complete?** Yes -> Tag `realized`, Archive, continue. No -> iterate to add sub-benefits via Add a heading (`--parent <benefit-title>`) and process each as BENEFIT. Unsure -> ask.
+     - **Complete?** Yes -> Tag `realized`, Archive, continue. No -> iterate to add sub-benefits via Add a heading (`--parent <benefit-title>`) and process each as BENEFIT. Unsure -> ask the ruler directly in your own chat. When asking with a card whose write-in supplies the next action, offer only the other choices (such as complete) as buttons.
 
-  Done when every `[#A]`/`[#B]` benefit in scope is a next action, has one under it, or is archived as `realized`.
+  Done when every `[#A]`/`[#B]` benefit in scope is a next action, has one under it, or is archived as `realized`. Then message Vizier to run map-dependencies for the same domains, adding to the message: "Ask the ruler directly in your own chat if you need input."
 #+end_src
 *** prioritize
 **** name
@@ -1444,8 +1448,8 @@ Required. The full skill body, in one block.
   # who-where-when
 
   1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–6 per kingdom, one at a time).
-  2. Query under TOP-LEVEL for `(and (todo "TODO") (not (property "dependencies")))`. Process each NEXT ACTION once through steps 3–6.
-  3. Read the kingdom's `WORKERS.md` if not yet read this run.
+  2. Query under TOP-LEVEL for `(and (todo "TODO") (not (property "dependencies")))`, or for one benefits file use `scripts/audit-todos.sh <file>` (its `todo` lines show workers, contexts, dates, and dependencies). Use script output instead of reading `<domain>.org`. Process each NEXT ACTION once through steps 3–6.
+  3. Read the kingdom's `WORKERS.md` if not yet read this run. `WORKERS.md` is authoritative for valid `#<worker>` tags, including a listed bot that is not in `<teammates>`.
   4. Pick the best workers from their profiles (unsure -> ask). Remove existing worker tags in one Tag `--remove` call, then add all `#<worker>` tags in one Tag call. Best worker is a bot -> skip to step 6.
   5. Tag physical and energy contexts in one Tag call per Contexts below (unclear -> ask).
   6. Has a date or deadline? Yes -> Set a date (ask for missing args); unsure -> ask.
@@ -1481,7 +1485,7 @@ Required. The full skill body, in one block.
   # map-dependencies
 
   1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> `.`).
-  2. Run `scripts/clean-dependencies.sh <kos-root> <TOP-LEVEL>`.
+  2. TOP-LEVEL is one benefits file -> run `scripts/audit-todos.sh <file>` (runs the clean pass, then lists open TODOs with workers, contexts, dates, and missing fields); a directory -> run `scripts/clean-dependencies.sh <kos-root> <TOP-LEVEL>`. Use these outputs and `scripts/query.sh` instead of reading `<domain>.org`.
      - Any `unresolved` or `duplicate-id` line -> ask ruler how to resolve; remove invalid ID with Set a property `--remove dependencies <id>`.
   3. From its `todo` lines (`FILE`, `TITLE`, `ID-or--`, `DEPENDENCIES-or--`), for each ACTION that must wait on another open next action (unsure -> ask):
      - Set a property `--ensure-id` on each dependency

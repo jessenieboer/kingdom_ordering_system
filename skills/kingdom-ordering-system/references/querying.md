@@ -27,6 +27,7 @@ scripts/query.sh <kingdom> '(tags "reference")'                                #
 
 # structure
 scripts/query.sh <benefits file> '(level >= 1)'                                # every heading and subheading
+scripts/outline.sh <benefits file>                                             # shallow outline: level 1-2 headings only (--max-level N, --match REGEXP)
 scripts/query.sh <kingdom> '(property "endeavor")'                             # endeavors
 scripts/query.sh <kingdom> '(and (priority "A" "B") (not (done)) (not (todo)) (not (tags "event" "reference")) (not (property "endeavor")) (not (ancestors (property "endeavor"))))'   # open A/B benefits with no endeavor on them or above
 scripts/query.sh <kingdom>/<region>/<region>.org '(heading "Exact title")'     # one heading's subtree
