@@ -1163,10 +1163,10 @@ Required. The full skill body, in one block.
   Iterate = converse with the ruler (creating, editing, or refiling benefits) until they say stop.
 
   1. Ask for TOP-LEVEL domain (unless named; `kos-root`/everything -> run step 2 per kingdom, one at a time) and HORIZON (e.g. 1 year, 3 months), unless given.
-  2. For TOP-LEVEL and each domain under it (skip if no benefits file), query non-next-action benefits per `references/querying.md`, skipping `C`. For each BENEFIT:
+  2. Review TOP-LEVEL and each domain under it one domain (or small group) at a time (skip if no benefits file): run `scripts/review-benefits.sh <domain>.org`, which prints the charter and only the reviewable benefits (skipping `C` and `[#C]` subtrees). Work from that output. When a domain has a large backlog (>15 benefits), offer them to the ruler in thematic batches (e.g. 5–10 per card), and apply confirmed archives or refiles in one call each (`archive-heading.sh <file> <title> [<title> ...]`, `refile-heading.sh <file> --titles-stdin <target-file> [<target-heading>]`). For each BENEFIT:
      - **Alignment:** supports parent benefit (or charter if top level)? No, fits elsewhere -> offer Refile; declined or no fit -> iterate; unsure -> ask.
-     - **One-step action:** already a specific, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, Set a todo `TODO`, Set a priority `none`, and move to next BENEFIT.
-     - **Ongoing effort:** never completable? Yes -> offer creating a domain; on yes, message Cartographer to create it with benefit details in its charter.
+     - **One-step action:** already a specific, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, run `scripts/promote-todo.sh <file> <title>` (marks `TODO` and clears the priority), and move to next BENEFIT.
+     - **Ongoing effort:** never completable? Yes -> offer creating a domain; on yes, message Cartographer to create it with benefit details in its charter, naming the source headings to move into it; refile them there once Cartographer confirms.
      - **Horizon:** completable within HORIZON (assuming dependencies done)? No -> iterate to add smaller sub-benefits via Add a heading (`--parent <benefit-title>`) until each fits HORIZON.
 
   Done when every benefit in scope is processed.
@@ -1250,9 +1250,9 @@ Required. The full skill body, in one block.
   Iterate = converse with the ruler until they say stop.
 
   1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–3 per kingdom, one at a time).
-  2. Query TOP-LEVEL with `--headings-only` for `(and (done) (not (tags "event" "reference")))` and Archive each.
-  3. For TOP-LEVEL and each domain under it (skip if no benefits file), query `[#A]`/`[#B]` benefits with `--headings-only` per `references/querying.md`. For each BENEFIT:
-     - **One-step action:** specific, physical, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed, Set a todo `TODO` if none, and continue to next BENEFIT.
+  2. Run `scripts/domain-snapshot.sh <TOP-LEVEL dir or benefits file>` once: it archives `DONE` headings and prints `[#A]`/`[#B]` benefits (`ab`), open `TODO`s (`todo`), headings with `:dependencies:` (`depends`), and `[#A]`/`[#B]` benefits with no open `TODO` under them (`empty`).
+  3. For each BENEFIT in `ab`:
+     - **One-step action:** specific, physical, visible one-step action (or verb rewrite makes it one)? Yes -> Rename a heading if needed. If the BENEFIT itself is listed under `depends`, it is blocked: leave it without `TODO` and continue. Otherwise Set a todo `TODO` if none (or `scripts/promote-todo.sh`, which refuses blocked headings), and continue to next BENEFIT.
      - **Descendants:** any descendant has `TODO` or a dependency -> continue to next BENEFIT.
      - **Complete?** Yes -> Tag `realized`, Archive, continue. No -> iterate to add sub-benefits via Add a heading (`--parent <benefit-title>`) and process each as BENEFIT. Unsure -> ask the ruler directly in your own chat. When asking with a card whose write-in supplies the next action, offer only the other choices (such as complete) as buttons.
 
@@ -1278,11 +1278,11 @@ Required. The full skill body, in one block.
   # prioritize
 
   1. Ask which domain is TOP-LEVEL unless named (`kos-root`/everything -> run steps 2–6 per kingdom, one at a time).
-  2. Query TOP-LEVEL for all benefits that aren't next actions per `references/querying.md`.
-  3. Set a priority `B` on each benefit with a deadline within 2 weeks.
+  2. Run `scripts/prioritize-summary.sh <TOP-LEVEL dir or file>`: it lists benefits that aren't next actions and aren't blocked by `:dependencies:`, in `deadline`, `ab`, `c`, and `unprioritized` sections (`--all` adds deeper `c`/unprioritized headings). Use it for steps 3–5.
+  3. Set a priority `B` on each benefit in the `deadline` section.
   4. Summarize current A/B and C benefits; ask free-form what the ruler wants to focus on until the next prioritization.
   5. Propose benefits from step 2 (excluding step 3) matching that focus; let the ruler pick which to keep.
-  6. Set a priority `B` on each selected benefit.
+  6. Set a priority `B` on each selected benefit; for several in one file, use `scripts/set-heading.sh priority <file> --titles-stdin B`.
 #+end_src
 *** manage-endeavors
 **** name

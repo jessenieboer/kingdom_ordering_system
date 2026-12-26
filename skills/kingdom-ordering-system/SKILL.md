@@ -37,14 +37,15 @@ description: "KOS definitions and scripts for reading or editing `/workspace/<ko
 Run every script in this skill's `scripts/` folder from this skill's folder, including scripts named in a bot's description or skill. `<title>` is heading text without stars, todo state, or tags.
 
 - **Query:** `scripts/query.sh [--headings-only] <file-or-dir> '<org-ql query>'` (prints file, outline path, and subtree, or heading line only with `--headings-only`). Skip `inbox/`. Examples: [references/querying.md](references/querying.md).
-- **Refile:** `scripts/refile-heading.sh <file> <title> <target-file> [<target-heading>]` (top level if target heading omitted).
-- **Archive:** `scripts/archive-heading.sh <file> <title>` (moves subtree to the file's archive file).
-- **Set a priority:** `scripts/set-heading.sh priority <file> <title> A|B|C|none`.
+- **Refile:** `scripts/refile-heading.sh <file> <title> <target-file> [<target-heading>]` (top level if target heading omitted). Several headings to the same target: `scripts/refile-heading.sh <file> --titles-stdin <target-file> [<target-heading>]` (one title per line).
+- **Archive:** `scripts/archive-heading.sh <file> <title> [<title> ...]` (moves subtrees to the file's archive file; `--titles-stdin` reads titles one per line).
+- **Set a priority:** `scripts/set-heading.sh priority <file> <title> A|B|C|none` (`none` succeeds when the heading has no cookie). Several headings: `<title>` = `--titles-stdin` (one title per line).
 - **Tag:** `scripts/set-heading.sh tag <file> <title> [--remove] <tag> [tag ...]`.
-- **Set a todo:** `scripts/set-heading.sh todo <file> <title> <state>` (`TODO`, `DONE`, file-defined keyword, or `none`).
+- **Set a todo:** `scripts/set-heading.sh todo <file> <title> <state>` (`TODO`, `DONE`, file-defined keyword, or `none`). Several headings: `<title>` = `--titles-stdin` (one title per line).
 - **Set a date:** `scripts/set-heading.sh date <file> <title> timestamp|scheduled|deadline YYYY-MM-DD [time] [repeater] [warning] [--to <date> [time]]`.
 - **Set a property:** `scripts/set-heading.sh property <file> <title> <prop> <value> | --delete <prop> | --ensure-id | --add <prop> <item> | --remove <prop> <item>`. Setting or adding to `dependencies` also removes `#<worker>` tags.
 - **Rename a heading:** `scripts/rename-heading.sh <file> <title> <new-title>`.
 - **Add a heading:** `scripts/add-heading.sh <file> <title> [--parent <parent>] [--todo <state>] [--priority A|B|C] [--tag <tag>]... [--body <text>] [--id]`.
 - **Outline:** `scripts/outline.sh [--max-level N] [--match REGEXP] <file>` (headings down to level N, default 2; compact heading lines).
-- **Other scripts:** `captures.sh` (`list`, `append`, `apply`), `file-capture.sh`, `domain-snapshot.sh`, `audit-todos.sh`, `domain.sh`, `clean-dependencies.sh`, `librarian-lines.sh`, `merge-agents.sh`, setup/sync scripts: [references/scripts.md](references/scripts.md).
+- **Promote to next action:** `scripts/promote-todo.sh [--force] <file> <title> [<title> ...]` (marks `TODO` and clears the priority cookie; skips a heading with `:dependencies:` and prints `blocked: <title>`).
+- **Other scripts:** `captures.sh` (`list`, `append`, `apply`), `file-capture.sh`, `domain-snapshot.sh`, `audit-todos.sh`, `review-benefits.sh`, `prioritize-summary.sh`, `domain.sh`, `clean-dependencies.sh`, `librarian-lines.sh`, `merge-agents.sh`, setup/sync scripts: [references/scripts.md](references/scripts.md).

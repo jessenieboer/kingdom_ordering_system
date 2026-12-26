@@ -8,6 +8,8 @@ A worker tag is `#<worker>`: `#` plus the worker's `WORKERS.md` heading. The rul
 # benefits
 scripts/query.sh <kingdom> '(not (tags "event" "reference"))'                  # benefits
 scripts/query.sh <kingdom> '(and (not (todo)) (not (done)) (not (tags "event" "reference")))'   # benefits that aren't next actions
+scripts/query.sh <kingdom> '(and (not (todo)) (not (done)) (not (tags "event" "reference")) (not (property "dependencies")))'   # benefits that aren't next actions, for prioritize (blocked ones excluded); or scripts/prioritize-summary.sh <kingdom>
+scripts/query.sh <benefits file> '(and (not (todo)) (not (done)) (not (tags "event" "reference")) (not (priority "C")) (not (ancestors (priority "C"))))'   # non-[#C] benefits that aren't next actions, outside [#C] subtrees, for break-down-benefits; or scripts/review-benefits.sh <benefits file>
 scripts/query.sh <kingdom> '(and (not (todo)) (not (done)) (not (tags "event" "reference")) (deadline :to 14))'   # benefits that aren't next actions with a deadline within the next 2 weeks, overdue included
 scripts/query.sh <kingdom> '(priority "A" "B")'                                # benefits with [#A] or [#B]
 scripts/query.sh <kingdom> '(property "dependencies")'                         # benefits that depend on other benefits
