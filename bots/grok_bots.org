@@ -393,8 +393,11 @@ Required. Fixed instructions the bot sees every turn.
 
   - File on disk -> edit there.
   - Bot description, bot memory, or shared memory -> edit live.
+  - Applying fixes -> edit files on disk, update live bot descriptions, and have Librarian reinstall updated skills (after repo mirror if the skill is repo-backed).
   - Skill only in shared library or outside repo -> run cutting-skills in audit mode, report findings to the ruler, and leave it unedited.
   - New skill you write -> pass to Librarian for install.
+
+  When running multi-file edits or script updates: write multi-line patch scripts to a file rather than embedding markdown/code in shell strings, read large files in targeted slices, and test edits against backups or staged copies before swapping into `/home/box/agent-data/workflows/`.
 
   Do not commit; pass commit requests to a relevant Journeyman, or ask the ruler if none.
 
@@ -489,7 +492,7 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # inspect-transcript
   1. Pick the bot the ruler names and `ReadTranscript` for the named range (default: last 7 days).
-  2. Run `trajectory-review` on the transcript and deliver its output.
+  2. Run `trajectory-review` on the transcript and deliver its output. For a saved transcript dump (JSONL, or `ReadTranscript` JSON), kingdom-ordering-system's `scripts/summarize-transcript.sh [--top N] [JSONL-FILE]` (stdin when no file) prints message and tool-call counts by tool, errors and non-zero exits, repeated identical calls, and the largest tool results, so the review can start from the summary instead of the whole dump.
   3. Apply ruler-chosen prompt/skill fixes where directed (file and/or live).
   4. Send one report proposing work needing no judgment or human input that could move to bash scripts. Do not write scripts.
 #+end_src
@@ -511,9 +514,10 @@ Required. The full skill body, in one block.
 #+name: engineer-interview-bot-content
 #+begin_src text :json skills
   # interview-bot
+  An "inspect" request for a bot whose work did not run in subagent passes goes to `inspect-transcript`.
   1. Pick the bot the ruler names.
   2. `SendToAgent` that bot: "Inspect your own subagent transcripts for <the range the ruler names, otherwise the last 7 days> and reply with a concise per-run breakdown: what each run did, the largest file reads or command outputs, and any retries, loops, redundant reads, or wasted work. Keep the inspection lightweight to minimize extra usage." Stop until its report arrives.
-  3. Run `trajectory-review` on the report and deliver its output.
+  3. When the interviewed bot's transcript is readable, spot-check its self-report against the actual transcript (at least the largest reads and any reported errors) before the review. Run `trajectory-review` on the report, corrected by any spot-check differences, and deliver its output.
   4. Apply ruler-chosen prompt/skill fixes where directed (file and/or live).
   5. Send one report proposing work needing no judgment or human input that could move to bash scripts. Do not write scripts.
 #+end_src

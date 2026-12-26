@@ -43,11 +43,9 @@ done
 [[ -e $target ]] || fail "No such file or directory: ${target}"
 require_emacs
 
-files=()
 if [[ -d $target ]]; then
-  while IFS= read -r -d '' f; do
-    files+=("$f")
-  done < <(find "${target}" -type f -name '*.org' ! -name '.*' ! -name '*_archive' ! -path '*/inbox/*' -print0 | sort -z)
+  collect_org_files "${target}"
+  files=("${org_files[@]}")
 else
   require_readable_file "${target}"
   files=("${target}")
@@ -55,7 +53,7 @@ fi
 
 kept=()
 for f in "${files[@]}"; do
-  if grep -qE '^\*+ ' "$f"; then
+  if org_file_has_heading "$f"; then
     kept+=("$f")
   fi
 done
@@ -85,17 +83,14 @@ if [[ ${#kept[@]} -gt 0 ]]; then
                  (org-back-to-heading t)
                  (let* ((title (org-get-heading t t t t))
                         (level (org-current-level))
-                        (cookie (let ((c (nth 3 (org-heading-components)))) (and c (char-to-string c))))
+                        (cookie (kos-priority-cookie))
                         (todo (org-get-todo-state))
-                        (all-tags (org-get-tags))
-                        (dep (org-entry-get (point) "dependencies"))
-                        (path (mapconcat (function identity)
-                                         (append (org-get-outline-path) (list title)) " > "))
+                        (dep (kos-dependencies))
+                        (path (kos-outline-path title))
                         (dl (org-entry-get (point) "DEADLINE")))
                    (when (and (not todo)
-                              (not (member "reference" all-tags))
-                              (not (member "event" all-tags))
-                              (not (and dep (not (string-empty-p (string-trim dep))))))
+                              (kos-benefit-p)
+                              (not dep))
                      (when dl
                        (let ((day (org-time-string-to-absolute dl)))
                          (when (<= (- day today) 14)

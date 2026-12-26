@@ -47,7 +47,7 @@ export PATH="${HOME}/.local/bin:${PATH}"
 "${dest}" ensure "${root}"
 status=$("${dest}" status || true)
 printf '%s\n' "${status}"
-if grep -q running <<< "${status}"; then
+if [[ ${status} == running* ]]; then
   exit 0
 fi
 printf '%s\n' "install-kos-sync: kos-sync is not running" >&2

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Modify org headings' todo state, tags, priority cookie, property, or date by exact title.
-# Usage: set-heading.sh todo FILE TITLE STATE
+# Usage: set-heading.sh todo FILE TITLE [TITLE ...] STATE
 #        set-heading.sh todo FILE --titles-stdin STATE
 #        set-heading.sh tag FILE TITLE [--remove] TAG [TAG ...]
-#        set-heading.sh priority FILE TITLE PRIORITY
+#        set-heading.sh priority FILE TITLE [TITLE ...] PRIORITY
 #        set-heading.sh priority FILE --titles-stdin PRIORITY
 #        set-heading.sh property FILE TITLE PROPERTY VALUE
 #        set-heading.sh property FILE TITLE --delete PROPERTY
@@ -16,8 +16,8 @@
 #   tag       TAG may start with @ (context) or # (worker); all tags are checked before changing.
 #   priority  PRIORITY is A, B, or C (with or without [# ]), or none to clear the cookie.
 #             none on a heading that has no cookie succeeds and changes nothing.
-#   --titles-stdin  (todo and priority only) TITLE is the literal --titles-stdin: read one title
-#             per line from stdin and apply the change to every one in a single Emacs pass.
+#   todo and priority accept several titles, or --titles-stdin in place of the titles to read
+#             one title per line from stdin, and apply the change to every one in a single Emacs pass.
 #             Every title is checked first; if any is missing or duplicated, nothing changes.
 #   property  prints the new value (the ID for --ensure-id); nothing when deleted. Setting or
 #             adding to dependencies also removes local #<worker> tags. Re-attaches detached
@@ -35,10 +35,10 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/common.sh"
 
 usage() {
   printf '%s\n' \
-    "Usage: set-heading.sh todo FILE TITLE STATE" \
+    "Usage: set-heading.sh todo FILE TITLE [TITLE ...] STATE" \
     "       set-heading.sh todo FILE --titles-stdin STATE" \
     "       set-heading.sh tag FILE TITLE [--remove] TAG [TAG ...]" \
-    "       set-heading.sh priority FILE TITLE PRIORITY" \
+    "       set-heading.sh priority FILE TITLE [TITLE ...] PRIORITY" \
     "       set-heading.sh priority FILE --titles-stdin PRIORITY" \
     "       set-heading.sh property FILE TITLE PROPERTY VALUE" \
     "       set-heading.sh property FILE TITLE --delete PROPERTY" \
@@ -48,21 +48,6 @@ usage() {
   exit 2
 }
 
-# Read the titles for a todo/priority run: the single TITLE, or one per line of stdin
-# when TITLE is --titles-stdin. Sets titles_text (newline-separated).
-read_titles() {
-  titles_text=
-  if [[ $1 == "--titles-stdin" ]]; then
-    local line
-    while IFS= read -r line || [[ -n $line ]]; do
-      [[ -n $line ]] || continue
-      titles_text+="$line"$'\n'
-    done
-    [[ -n $titles_text ]] || fail_usage "--titles-stdin: no titles on stdin"
-  else
-    titles_text=$1
-  fi
-}
 
 [[ $# -ge 1 ]] || usage
 sub=$1
@@ -71,10 +56,10 @@ require_emacs
 
 case "${sub}" in
   todo)
-    [[ $# -eq 3 ]] || usage
-    file=$1 title=$2 value=$3
+    [[ $# -ge 3 ]] || usage
+    file=$1 value=${*: -1}
+    read_titles auto "${@:2:$#-2}"
     require_file "${file}"
-    read_titles "${title}"
     export KOS_SET_FILE=${file} KOS_SET_TITLES=${titles_text} KOS_SET_VALUE=${value}
     emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
       (require (quote org))
@@ -142,10 +127,10 @@ case "${sub}" in
     ;;
 
   priority)
-    [[ $# -eq 3 ]] || usage
-    file=$1 title=$2 value=$3
+    [[ $# -ge 3 ]] || usage
+    file=$1 value=${*: -1}
+    read_titles auto "${@:2:$#-2}"
     require_file "${file}"
-    read_titles "${title}"
     export KOS_SET_FILE=${file} KOS_SET_TITLES=${titles_text} KOS_SET_VALUE=${value}
     emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
       (require (quote org))
@@ -166,7 +151,7 @@ case "${sub}" in
               (cond
                ((not (string-equal p "NONE")) (org-priority (string-to-char p)))
                ;; Removing an absent cookie is a no-op, not an error.
-               ((nth 3 (org-heading-components)) (org-priority (quote remove)))))
+               ((kos-priority-cookie) (org-priority (quote remove)))))
             (when (buffer-modified-p) (save-buffer)))
         (error (message "set-heading priority: %s" (error-message-string err)) (kill-emacs 1))))'
     ;;

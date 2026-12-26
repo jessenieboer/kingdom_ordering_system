@@ -22,27 +22,19 @@ usage() {
 }
 
 force=
-if [[ $# -ge 1 && $1 == "--force" ]]; then
-  force=1
-  shift
-fi
+args=()
+for arg in "$@"; do
+  case $arg in
+    --force) force=1 ;;
+    -h | --help) usage ;;
+    *) args+=("$arg") ;;
+  esac
+done
+set -- "${args[@]}"
 [[ $# -ge 2 ]] || usage
 file=$1
 shift
-titles_text=
-if [[ $# -eq 1 && $1 == "--titles-stdin" ]]; then
-  while IFS= read -r line || [[ -n $line ]]; do
-    [[ -n $line ]] || continue
-    titles_text+="$line"$'\n'
-  done
-  [[ -n $titles_text ]] || fail_usage "--titles-stdin: no titles on stdin"
-else
-  for title in "$@"; do
-    [[ $title != "--titles-stdin" ]] || usage
-    [[ -n $title ]] || fail_usage "Empty title"
-    titles_text+="$title"$'\n'
-  done
-fi
+read_titles auto "$@"
 require_emacs
 require_file "${file}"
 export KOS_PROMOTE_FILE=${file} KOS_PROMOTE_TITLES=${titles_text} KOS_PROMOTE_FORCE=${force}
@@ -66,18 +58,17 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
         (dolist (title titles)
           (goto-char (kos-find-heading title))
           (org-back-to-heading t)
-          (let ((dep (org-entry-get (point) "dependencies")))
-            (if (and (not force) dep (not (string-empty-p (string-trim dep))))
-                (push title blocked)
+          (if (and (not force) (kos-dependencies))
+              (push title blocked)
               (unless (string-equal (org-get-todo-state) "TODO")
                 (org-todo "TODO")
                 (setq changed t))
               (goto-char (kos-find-heading title))
               (org-back-to-heading t)
-              (when (nth 3 (org-heading-components))
+              (when (kos-priority-cookie)
                 (org-priority (quote remove))
                 (setq changed t))
-              (princ (format "promoted\t%s\n" title)))))
+              (princ (format "promoted\t%s\n" title))))
         (when (and changed (buffer-modified-p)) (save-buffer))
         (dolist (title (nreverse blocked))
           (princ (format "blocked: %s\n" title)))

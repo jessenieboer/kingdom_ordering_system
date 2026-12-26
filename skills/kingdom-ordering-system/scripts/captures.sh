@@ -39,8 +39,8 @@ case "${sub}" in
     case $1 in -h | --help) usage ;; esac
     file=$1
     shift
-    from=1 limit= preview=120
-    seen_from= seen_limit= seen_preview=
+    from=1 limit='' preview=120
+    seen_from='' seen_limit='' seen_preview=''
     is_uint() { [[ $1 =~ ^(0|[1-9][0-9]*)$ && ${#1} -le 9 ]]; }
     while [[ $# -gt 0 ]]; do
       case $1 in
@@ -135,8 +135,8 @@ case "${sub}" in
     [[ $# -ge 2 ]] || usage
     file=$1
     shift
-    heading= source_name= body= body_file=
-    has_body= has_body_file= batch= jsonl=
+    heading='' source_name='' body='' body_file=''
+    has_body='' has_body_file='' batch='' jsonl=''
     if [[ $1 == "--batch" ]]; then
       [[ $# -eq 2 ]] || usage
       batch=1 jsonl=$2
@@ -172,7 +172,7 @@ case "${sub}" in
     }
     trap cleanup EXIT
     if [[ -n ${batch} ]]; then
-      mode=batch
+      mode='batch'
       if [[ ${jsonl} == "-" ]]; then
         input=${work}/batch.jsonl
         cat > "${input}"

@@ -2,6 +2,7 @@
 # Shared helpers for domain.sh, create-kos-root.sh, and clean-dependencies.sh.
 # Not executable; source it, do not run it.
 # shellcheck source=common.sh
+# shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/common.sh"
 
 # kos_root ARG: set root to the absolute kos-root path without trailing slash.

@@ -1,6 +1,7 @@
 ;;; org-heading.el --- shared Org heading helpers for the kingdom-ordering-system scripts -*- lexical-binding: t -*-
 ;; Loaded with emacs --load from: set-heading.sh, rename-heading.sh, add-heading.sh,
-;; refile-heading.sh, archive-heading.sh, clean-dependencies.sh, and captures.sh (apply).
+;; refile-heading.sh, archive-heading.sh, clean-dependencies.sh, captures.sh (apply), outline.sh,
+;; review-benefits.sh, domain-snapshot.sh, prioritize-summary.sh, promote-todo.sh, audit-todos.sh, and file-capture.sh.
 
 (require 'org)
 
@@ -188,6 +189,27 @@ With non-empty TARGET-HEADING, paste as its last child; otherwise at top level."
   "Return body text of the entry at point, without planning, drawers, or children."
   (let ((b (kos-own-body-bounds)))
     (if (< (car b) (cdr b)) (buffer-substring-no-properties (car b) (cdr b)) "")))
+
+(defun kos-priority-cookie ()
+  "Return the priority cookie letter of the heading at point as a string, or nil."
+  (let ((c (nth 3 (org-heading-components))))
+    (and c (char-to-string c))))
+
+(defun kos-outline-path (&optional title)
+  "Return the outline path of the heading at point, ending in TITLE (default: its own title)."
+  (mapconcat #'identity
+             (append (org-get-outline-path) (list (or title (org-get-heading t t t t))))
+             " > "))
+
+(defun kos-benefit-p ()
+  "Return non-nil unless the heading at point is tagged reference or event, locally or by inheritance."
+  (let ((all-tags (org-get-tags)))
+    (not (or (member "reference" all-tags) (member "event" all-tags)))))
+
+(defun kos-dependencies ()
+  "Return the non-blank :dependencies: value of the heading at point, or nil."
+  (let ((dep (org-entry-get (point) "dependencies")))
+    (and dep (not (string-empty-p (string-trim dep))) dep)))
 
 (provide 'org-heading)
 ;;; org-heading.el ends here

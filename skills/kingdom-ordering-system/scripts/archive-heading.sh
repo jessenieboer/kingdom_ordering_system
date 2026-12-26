@@ -23,20 +23,7 @@ usage() {
 [[ $# -ge 2 ]] || usage
 file=$1
 shift
-titles_text=
-if [[ $# -eq 1 && $1 == "--titles-stdin" ]]; then
-  while IFS= read -r line || [[ -n $line ]]; do
-    [[ -n $line ]] || continue
-    titles_text+="$line"$'\n'
-  done
-  [[ -n $titles_text ]] || fail_usage "--titles-stdin: no titles on stdin"
-else
-  for title in "$@"; do
-    [[ $title != "--titles-stdin" ]] || usage
-    [[ -n $title ]] || fail_usage "Empty title"
-    titles_text+="$title"$'\n'
-  done
-fi
+read_titles auto "$@"
 require_emacs
 require_file "${file}"
 export KOS_ARCHIVE_FILE=${file} KOS_ARCHIVE_TITLES=${titles_text}

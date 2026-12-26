@@ -11,7 +11,8 @@
 #   todo<TAB>TITLE<TAB>OUTLINE-PATH<TAB>TAGS-or--                         open TODO headings
 #   depends<TAB>TITLE<TAB>OUTLINE-PATH<TAB>DEPENDENCY-IDS                 headings with :dependencies:
 #   empty<TAB>COOKIE<TAB>TITLE<TAB>OUTLINE-PATH   [#A]/[#B] benefits with no open TODO on or under them
-#                                                 and no :dependencies: of their own (blocked, not empty)
+#                                                 and no :dependencies: of their own. A blocked [#A]/[#B]
+#                                                 benefit is listed under depends, not under empty.
 # Benefits exclude headings tagged reference or event (locally or by inheritance).
 # Requires: bash 4.4+, emacs.
 # Exit codes: 0 success, 1 missing path or Emacs error, 2 bad usage.
@@ -29,23 +30,20 @@ target=$1
 [[ -e $target ]] || fail "No such file or directory: ${target}"
 require_emacs
 
-files=()
 dir_mode=
 if [[ -d $target ]]; then
   dir_mode=1
-  while IFS= read -r -d '' f; do
-    files+=("$f")
-  done < <(find "${target}" -type f -name '*.org' ! -name '.*' ! -name '*_archive' ! -path '*/inbox/*' -print0 | sort -z)
+  collect_org_files "${target}"
+  files=("${org_files[@]}")
 else
   require_readable_file "${target}"
   files=("${target}")
 fi
 
 for f in "${files[@]}"; do
-  if [[ -n $dir_mode ]] && ! grep -qE '^\*+ ' "$f"; then
-    continue
+  if [[ -n $dir_mode ]]; then
+    org_file_has_heading "$f" || continue
   fi
-  [[ -r $f ]] || fail "Cannot read: $f"
   if [[ -n $dir_mode ]]; then
     printf 'file\t%s\n' "$f"
   fi
@@ -85,16 +83,13 @@ for f in "${files[@]}"; do
              (org-back-to-heading t)
              (let* ((title (org-get-heading t t t t))
                     (level (org-current-level))
-                    (cookie (let ((c (nth 3 (org-heading-components)))) (and c (char-to-string c))))
+                    (cookie (kos-priority-cookie))
                     (todo (org-get-todo-state))
                     (tags (org-get-tags nil t))
-                    (all-tags (org-get-tags))
-                    (benefit (not (or (member "reference" all-tags) (member "event" all-tags))))
-                    (path (mapconcat (function identity)
-                                     (append (org-get-outline-path) (list title)) " > "))
+                    (benefit (kos-benefit-p))
+                    (path (kos-outline-path title))
                     (tagstr (if tags (mapconcat (function identity) tags ",") "--"))
-                    (dep (org-entry-get (point) "dependencies"))
-                    (blocked (and dep (not (string-empty-p (string-trim dep))))))
+                    (blocked (kos-dependencies)))
                (when (and benefit cookie (member cookie (quote ("A" "B")))
                           (not (member todo org-done-keywords)))
                  (push (format "ab\t%d\t[#%s]\t%s\t%s\t%s" level cookie title path tagstr) ab)
@@ -108,7 +103,7 @@ for f in "${files[@]}"; do
                (when (string-equal todo "TODO")
                  (push (format "todo\t%s\t%s\t%s" title path tagstr) todos))
                (when blocked
-                 (push (format "depends\t%s\t%s\t%s" title path dep) deps)))
+                 (push (format "depends\t%s\t%s\t%s" title path blocked) deps)))
              (goto-char (line-end-position))))
           (dolist (group (list ab todos deps empties))
             (dolist (line (nreverse group)) (princ (concat line "\n"))))))

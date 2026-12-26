@@ -292,5 +292,195 @@ assert_rc "set-heading exits 1 without emacs" 1 env PATH="${work}/nobin" "${bash
 assert_rc "captures exits 1 without emacs" 1 env PATH="${work}/nobin" "${bash_bin}" "${scripts}/captures.sh" list "${cap}"
 assert_rc "query exits 1 without emacs" 1 env PATH="${work}/nobin" "${bash_bin}" "${scripts}/query.sh" "${f}" '(level >= 1)'
 
+# --- 13. outline.sh ---
+o="${work}/outline.org"
+cat > "${o}" <<'EOF'
+* [#A] Alpha :work:
+** Beta
+*** Gamma deep
+* Delta :reference:
+EOF
+ol=$("${scripts}/outline.sh" "${o}")
+assert_eq "outline default max level 2" "${ol}" $'* [#A] Alpha :work:\n** Beta\n* Delta :reference:'
+ol3=$("${scripts}/outline.sh" --max-level 3 "${o}")
+assert_eq "outline --max-level 3" "$(printf '%s\n' "${ol3}" | wc -l)" "4"
+olm=$("${scripts}/outline.sh" --match reference "${o}")
+assert_eq "outline --match tag" "${olm}" "* Delta :reference:"
+assert_rc "outline bad --match regexp exits 1" 1 "${scripts}/outline.sh" --match '[' "${o}"
+assert_rc "outline --max-level 0 exits 2" 2 "${scripts}/outline.sh" --max-level 0 "${o}"
+assert_rc "outline missing file exits 1" 1 "${scripts}/outline.sh" "${work}/nope.org"
+
+# --- 14. file-capture.sh ---
+fc="${work}/fc"
+mkdir -p "${fc}/inbox" "${fc}/K"
+printf '* Buy milk\n* Read book\n* Ref item\n* Doomed\n' > "${fc}/inbox/captures.org"
+printf '* Buy milk\n  existing\n* Top\n' > "${fc}/K/K.org"
+fc_out=$("${scripts}/file-capture.sh" "Buy milk" "${fc}/K/K.org" --tag @errand)
+printf '%s\n' "${fc_out}" > "${work}/fc.out"
+assert_contains "file-capture files when target already has the title" "${work}/fc.out" $'filed\tBuy milk\t'
+assert_contains "file-capture reports added tag" "${work}/fc.out" "@errand"
+assert_contains "file-capture remaining" "${work}/fc.out" "remaining=3"
+assert_contains "file-capture notify yes" "${work}/fc.out" "notify_tactician=yes"
+assert_not_contains "file-capture leaves no temporary ID" "${fc}/K/K.org" ":ID:"
+fc_ref=$("${scripts}/file-capture.sh" "Ref item" "${fc}/K/K.org" --target-heading Top --tag reference)
+printf '%s\n' "${fc_ref}" > "${work}/fc-ref.out"
+assert_contains "file-capture reference-only notify no" "${work}/fc-ref.out" "notify_tactician=no"
+assert_contains "file-capture under target heading" "${fc}/K/K.org" "** Ref item"
+before_cap=$(cat "${fc}/inbox/captures.org")
+assert_rc "file-capture missing target heading exits 1" 1 "${scripts}/file-capture.sh" "Read book" "${fc}/K/K.org" --target-heading Nope --tag @x
+assert_eq "file-capture failed refile leaves capture untagged" "$(cat "${fc}/inbox/captures.org")" "${before_cap}"
+assert_rc "file-capture invalid tag exits 1" 1 "${scripts}/file-capture.sh" "Read book" "${fc}/K/K.org" --tag "bad tag"
+assert_eq "file-capture invalid tag leaves capture unchanged" "$(cat "${fc}/inbox/captures.org")" "${before_cap}"
+assert_rc "file-capture empty title exits 2" 2 "${scripts}/file-capture.sh" "" "${fc}/K/K.org"
+
+# --- 15. domain-snapshot.sh ---
+ds="${work}/ds"
+mkdir -p "${ds}/K" "${ds}/inbox"
+printf '* DONE Done one\n* [#A] Empty A\n* [#B] Blocked B\n  :PROPERTIES:\n  :dependencies: zzz\n  :END:\n* TODO Open\n' > "${ds}/K/K.org"
+printf '# no headings\n' > "${ds}/K/notes.org"
+printf '* TODO Inbox item\n' > "${ds}/inbox/captures.org"
+printf '* Archived\n' > "${ds}/K/K.org_archive"
+ds_out=$("${scripts}/domain-snapshot.sh" "${ds}")
+printf '%s\n' "${ds_out}" > "${work}/ds.out"
+assert_contains "domain-snapshot dir prints file record" "${work}/ds.out" $'file\t'"${ds}/K/K.org"
+assert_contains "domain-snapshot archives DONE" "${work}/ds.out" $'archived\tDone one'
+assert_contains "domain-snapshot lists blocked under depends" "${work}/ds.out" $'depends\tBlocked B\t'
+assert_contains "domain-snapshot lists empty benefit" "${work}/ds.out" $'empty\t[#A]\tEmpty A'
+assert_not_contains "domain-snapshot skips heading-less file" "${work}/ds.out" "notes.org"
+assert_not_contains "domain-snapshot skips inbox" "${work}/ds.out" "captures.org"
+assert_not_contains "domain-snapshot skips archive" "${work}/ds.out" "K.org_archive"
+assert_contains "domain-snapshot moved DONE to archive" "${ds}/K/K.org_archive" "Done one"
+if [[ $(id -u) -ne 0 ]]; then
+  printf '* Hidden\n' > "${ds}/K/locked.org"
+  chmod 000 "${ds}/K/locked.org"
+  assert_rc "domain-snapshot unreadable file in dir exits 1" 1 "${scripts}/domain-snapshot.sh" "${ds}"
+  assert_rc "prioritize-summary unreadable file in dir exits 1" 1 "${scripts}/prioritize-summary.sh" "${ds}"
+  chmod 644 "${ds}/K/locked.org"
+  rm -f "${ds}/K/locked.org"
+fi
+
+# --- 16. audit-todos.sh ---
+at_out=$("${scripts}/audit-todos.sh" "${ds}/K/K.org")
+printf '%s\n' "${at_out}" > "${work}/at.out"
+assert_contains "audit-todos lists TODO with missing fields" "${work}/at.out" $'todo\tOpen\tOpen\tworkers=--\tcontexts=--\tdates=--\tdeps=--\tmissing: worker, context, date'
+assert_rc "audit-todos missing file exits 1" 1 "${scripts}/audit-todos.sh" "${ds}/K/nope.org"
+
+# --- 17. review-benefits.sh ---
+rb="${work}/rb"
+mkdir -p "${rb}"
+printf 'Charter text' > "${rb}/charter.txt"
+cat > "${rb}/rb.org" <<'EOF'
+* [#A] Goal
+** TODO Next
+* [#C] Later
+** Under C
+* Ref :reference:
+* Plain
+EOF
+rb_out=$("${scripts}/review-benefits.sh" "${rb}/rb.org")
+assert_eq "review-benefits output" "${rb_out}" $'== charter: '"${rb}"$'/charter.txt\nCharter text\nbenefit\t1\t[#A]\tGoal\tGoal\nbenefit\t1\t--\tPlain\tPlain'
+
+# --- 18. promote-todo.sh ---
+pt="${work}/pt.org"
+cat > "${pt}" <<'EOF'
+* [#A] Blocked
+  :PROPERTIES:
+  :dependencies: zzz
+  :END:
+* [#B] Free
+* Other
+EOF
+pt_rc=0
+pt_out=$("${scripts}/promote-todo.sh" "${pt}" Blocked Free) || pt_rc=$?
+assert_eq "promote-todo blocked exits 1" "${pt_rc}" "1"
+printf '%s\n' "${pt_out}" > "${work}/pt.out"
+assert_contains "promote-todo reports blocked" "${work}/pt.out" "blocked: Blocked"
+assert_contains "promote-todo promotes unblocked" "${work}/pt.out" $'promoted\tFree'
+assert_contains "promote-todo marks TODO and clears cookie" "${pt}" "* TODO Free"
+assert_contains "promote-todo leaves blocked unchanged" "${pt}" "* [#A] Blocked"
+"${scripts}/promote-todo.sh" "${pt}" --force Blocked > /dev/null
+assert_contains "promote-todo --force after FILE" "${pt}" "* TODO Blocked"
+printf 'Other\r\n\r\n' | "${scripts}/promote-todo.sh" "${pt}" --titles-stdin > /dev/null
+assert_contains "promote-todo stdin strips CR" "${pt}" "* TODO Other"
+assert_rc "promote-todo empty title exits 2" 2 "${scripts}/promote-todo.sh" "${pt}" ""
+
+# --- 19. prioritize-summary.sh ---
+ps="${work}/ps"
+mkdir -p "${ps}/K"
+cat > "${ps}/K/K.org" <<'EOF'
+* [#A] Now
+* [#C] Later
+** [#C] Later child
+* Someday
+** Someday child
+EOF
+ps_out=$("${scripts}/prioritize-summary.sh" "${ps}")
+printf '%s\n' "${ps_out}" > "${work}/ps.out"
+assert_contains "prioritize-summary ab section" "${work}/ps.out" $'ab\tK\t[#A]\tNow\tNow'
+assert_contains "prioritize-summary c section" "${work}/ps.out" $'c\tK\tLater\tLater'
+assert_not_contains "prioritize-summary level-1 only by default" "${work}/ps.out" "Later child"
+ps_all=$("${scripts}/prioritize-summary.sh" "${ps}" --all)
+printf '%s\n' "${ps_all}" > "${work}/ps-all.out"
+assert_contains "prioritize-summary --all includes children" "${work}/ps-all.out" "Later child"
+assert_contains "prioritize-summary unprioritized child with --all" "${work}/ps-all.out" "Someday child"
+mkdir -p "${ps}/empty"
+ps_empty=$("${scripts}/prioritize-summary.sh" "${ps}/empty")
+assert_eq "prioritize-summary empty dir" "${ps_empty}" $'== deadline\n(none)\n== ab\n(none)\n== c\n(none)\n== unprioritized\n(none)'
+
+# --- 20. batch titles ---
+bt="${work}/bt.org"
+printf '* B1\n* B2\n* B3\n* B4\n' > "${bt}"
+"${scripts}/set-heading.sh" todo "${bt}" B1 B2 TODO
+assert_contains "set-heading todo multiple titles B1" "${bt}" "* TODO B1"
+assert_contains "set-heading todo multiple titles B2" "${bt}" "* TODO B2"
+printf 'B3\r\n' | "${scripts}/set-heading.sh" priority "${bt}" --titles-stdin A
+assert_contains "set-heading priority stdin strips CR" "${bt}" "* [#A] B3"
+assert_rc "set-heading todo empty title exits 2" 2 "${scripts}/set-heading.sh" todo "${bt}" "" TODO
+assert_rc "set-heading priority empty title exits 2" 2 "${scripts}/set-heading.sh" priority "${bt}" "" A
+before_bt=$(cat "${bt}")
+assert_rc "set-heading batch missing title exits 1" 1 "${scripts}/set-heading.sh" todo "${bt}" B4 Missing DONE
+assert_eq "set-heading batch failure changes nothing" "$(cat "${bt}")" "${before_bt}"
+rc=0
+printf '\n\n' | "${scripts}/archive-heading.sh" "${bt}" --titles-stdin > /dev/null 2>&1 || rc=$?
+assert_eq "archive-heading blank stdin exits 2" "${rc}" "2"
+printf '* R1\n* R2\n* R3\n' > "${work}/rsrc.org"
+printf '* T\n' > "${work}/rdst.org"
+"${scripts}/refile-heading.sh" "${work}/rsrc.org" R1 R2 -- "${work}/rdst.org" T
+assert_contains "refile-heading multiple titles with --" "${work}/rdst.org" "** R2"
+assert_eq "refile-heading multiple titles emptied source" "$(cat "${work}/rsrc.org")" "* R3"
+assert_rc "refile-heading empty title exits 2" 2 "${scripts}/refile-heading.sh" "${work}/rsrc.org" "" "${work}/rdst.org"
+printf 'R3\r\n' | "${scripts}/refile-heading.sh" "${work}/rsrc.org" --titles-stdin "${work}/rdst.org"
+assert_contains "refile-heading stdin strips CR" "${work}/rdst.org" "* R3"
+printf '* A1\n* A2\n' > "${work}/asrc.org"
+"${scripts}/archive-heading.sh" "${work}/asrc.org" A1 A2
+assert_contains "archive-heading multiple titles" "${work}/asrc.org_archive" "A2"
+
+# --- 21. query.sh skips inbox/ ---
+qs="${work}/qs"
+mkdir -p "${qs}/inbox" "${qs}/K"
+printf '* TODO Inbox capture\n' > "${qs}/inbox/captures.org"
+printf '* TODO Domain task\n' > "${qs}/K/K.org"
+if "${scripts}/query.sh" "${qs}" '(todo "TODO")' --headings-only > "${work}/qs.out" 2> "${work}/qs.err"; then
+  assert_contains "query finds domain task" "${work}/qs.out" "Domain task"
+  assert_not_contains "query skips inbox" "${work}/qs.out" "Inbox capture"
+  "${scripts}/query.sh" "${qs}/inbox" '(todo "TODO")' --headings-only > "${work}/qs-in.out"
+  assert_contains "query of inbox itself still searches it" "${work}/qs-in.out" "Inbox capture"
+else
+  printf 'SKIP: query.sh (%s)\n' "$(head -1 "${work}/qs.err")"
+fi
+
+# --- 22. install-kos-sync.sh reports a failed start ---
+ih="${work}/insthome"
+mkdir -p "${ih}/.local/bin" "${work}/fakebin"
+cat > "${ih}/.local/bin/kos-sync" <<'EOF'
+#!/usr/bin/env bash
+case $1 in status) echo "not running" ;; *) exit 0 ;; esac
+EOF
+chmod +x "${ih}/.local/bin/kos-sync"
+printf '#!/usr/bin/env bash\nexit 0\n' > "${work}/fakebin/install"
+chmod +x "${work}/fakebin/install"
+assert_rc "install-kos-sync exits 1 when sync is not running" 1 env HOME="${ih}" PATH="${work}/fakebin:${PATH}" "${scripts}/install-kos-sync.sh" "${work}"
+
+
 printf '\nSUMMARY: %d passed, %d failed\n' "${pass}" "${fail}"
 [[ ${fail} -eq 0 ]]

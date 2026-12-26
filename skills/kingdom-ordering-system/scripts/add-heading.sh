@@ -25,8 +25,8 @@ usage() {
 [[ $# -ge 2 ]] || usage
 file=$1 title=$2
 shift 2
-parent= todo= priority= body= make_id=
-has_parent= has_todo= has_priority= has_body= tags=
+parent='' todo='' priority='' body='' make_id=''
+has_parent='' has_todo='' has_priority='' has_body='' tags=''
 while [[ $# -gt 0 ]]; do
   case $1 in
     --parent | --todo | --priority | --tag | --body)

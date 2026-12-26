@@ -2,6 +2,7 @@
 # Refile org headings' subtrees by exact title (no stars, todo state, or tags).
 # Usage: refile-heading.sh FILE TITLE TARGET-FILE [TARGET-HEADING]
 #        refile-heading.sh FILE --titles-stdin TARGET-FILE [TARGET-HEADING]
+#        refile-heading.sh FILE TITLE [TITLE ...] -- TARGET-FILE [TARGET-HEADING]
 # With TARGET-HEADING the subtree becomes its last child; without, it goes to the end of TARGET-FILE at top level.
 # Stars are re-leveled to fit. TARGET-FILE is created when missing. Both files are saved.
 # --titles-stdin reads one title per line from stdin and refiles them all to the same target in one
@@ -18,21 +19,29 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/common.sh"
 
 usage() {
   printf '%s\n' "Usage: refile-heading.sh FILE TITLE TARGET-FILE [TARGET-HEADING]" \
-    "       refile-heading.sh FILE --titles-stdin TARGET-FILE [TARGET-HEADING]" >&2
+    "       refile-heading.sh FILE --titles-stdin TARGET-FILE [TARGET-HEADING]" \
+    "       refile-heading.sh FILE TITLE [TITLE ...] -- TARGET-FILE [TARGET-HEADING]" >&2
   exit 2
 }
 
-[[ $# -ge 3 && $# -le 4 ]] || usage
-file=$1 title=$2 target_file=$3 target_heading=${4:-}
-titles_text=
-if [[ $title == "--titles-stdin" ]]; then
-  while IFS= read -r line || [[ -n $line ]]; do
-    [[ -n $line ]] || continue
-    titles_text+="$line"$'\n'
-  done
-  [[ -n $titles_text ]] || fail_usage "--titles-stdin: no titles on stdin"
+# Two forms: FILE TITLE TARGET-FILE [TARGET-HEADING] (or --titles-stdin as TITLE), and
+# FILE TITLE [TITLE ...] -- TARGET-FILE [TARGET-HEADING] with "--" before the target.
+[[ $# -ge 1 ]] || usage
+file=$1
+sep=-1
+for ((i = 2; i < $#; i++)); do
+  if [[ ${!i} == "--" ]]; then sep=$i; break; fi
+done
+if [[ ${sep} -ge 0 ]]; then
+  rest=$(($# - sep))
+  [[ ${rest} -ge 1 && ${rest} -le 2 && ${sep} -ge 3 ]] || usage
+  read_titles auto "${@:2:sep-2}"
+  target_file=${*:sep+1:1}
+  target_heading=${*:sep+2:1}
 else
-  titles_text=$title
+  [[ $# -ge 3 && $# -le 4 ]] || usage
+  title=$2 target_file=$3 target_heading=${4:-}
+  if [[ ${title} == "--titles-stdin" ]]; then read_titles stdin; else read_titles positional "${title}"; fi
 fi
 require_emacs
 require_file "${file}"

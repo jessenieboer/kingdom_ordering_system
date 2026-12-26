@@ -13,7 +13,6 @@ shopt -s inherit_errexit
 
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/common.sh"
-scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 
 if [[ $# -ne 1 ]]; then
   printf '%s\n' "Usage: audit-todos.sh FILE" >&2
@@ -23,12 +22,8 @@ file=$1
 require_readable_file "${file}"
 require_emacs
 abs=$(cd "$(dirname "${file}")" && pwd -P)/$(basename "${file}")
-d=$(dirname "${abs}")
-root=${d}
-while [[ ${d} != / ]]; do
-  if [[ -d ${d}/inbox ]]; then root=${d}; break; fi
-  d=$(dirname "${d}")
-done
+find_kos_root "${abs}"
+root=${kos_root_found:-$(dirname "${abs}")}
 "${scripts_dir}/clean-dependencies.sh" "${root}" "${abs}"
 
 export KOS_AUDIT_FILE=${abs}
@@ -45,8 +40,7 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
            (org-back-to-heading t)
            (when (string-equal (org-get-todo-state) "TODO")
              (let* ((title (org-get-heading t t t t))
-                    (path (mapconcat (function identity)
-                                     (append (org-get-outline-path) (list title)) " > "))
+                    (path (kos-outline-path title))
                     (tags (org-get-tags nil t))
                     (workers (seq-filter (lambda (tg) (string-prefix-p "#" tg)) tags))
                     (contexts (seq-filter (lambda (tg) (string-prefix-p "@" tg)) tags))
@@ -74,7 +68,7 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
                                 (if workers (mapconcat (function identity) workers ",") "--")
                                 (if contexts (mapconcat (function identity) contexts ",") "--")
                                 (if dates (mapconcat (function identity) dates "; ") "--")
-                                (if (and dep (not (string-empty-p dep))) dep "--")))
+                                (if (kos-dependencies) dep "--")))
                  (when missing
                    (princ (format "\tmissing: %s" (mapconcat (function identity) (nreverse missing) ", "))))
                  (princ "\n"))))

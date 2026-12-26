@@ -44,6 +44,7 @@ rel=${rel#/}
 [[ ${rel} != inbox && ${rel} != inbox/* ]] || fail "inbox is not a domain" 2
 
 export KOS_CLEAN_ROOT=${root} KOS_CLEAN_TOP=${topdir}
+# shellcheck disable=SC2154 # lib_dir is set by lib/common.sh, sourced via lib/domain-common.sh
 emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
   (require (quote org))
   (require (quote org-archive))
@@ -101,9 +102,7 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
                  out)
            (forward-line 1)))
         (nreverse out))))
-  (defun kos-list-deps ()
-    (let ((deps (org-entry-get nil "dependencies")))
-      (and deps (not (string-empty-p (string-trim deps))))))
+  (defun kos-list-deps () (kos-dependencies))
   (defun kos-emit (kind &rest fields)
     (princ (mapconcat (function identity) (cons kind fields) "\t"))
     (princ "\n"))
@@ -197,5 +196,5 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
                             (kos-goto-index (nth 0 h) (nth 6 h))
                             (org-entry-get nil "dependencies"))))
                 (kos-emit "todo" (kos-rel file) (nth 2 h) (or (nth 5 h) "-")
-                          (if (and deps (not (string-empty-p (string-trim deps)))) deps "-")))))))
+                          (if (kos-dependencies) deps "-")))))))
     (error (message "clean-dependencies: %s" (error-message-string err)) (kill-emacs 1))))'
