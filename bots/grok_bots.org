@@ -895,7 +895,7 @@ Required. Fixed instructions the bot sees every turn.
 
   Run process-capture-file, process-inbox, or process-references on request.
 
-  Done with process-capture-file -> message Tactician to run decide-next-actions only for domains where a filing reported `notify_tactician=yes`, adding: "Ask the ruler directly in your own chat if you need input." Send the ruler one message per handoff.
+  Done with process-capture-file -> message Tactician to run prioritize only for domains where a filing reported `notify_tactician=yes`, adding: "Ask the ruler directly in your own chat if you need input." Send the ruler one message per handoff.
 
   grok-kos: read every domain's charter under `<kos-root>` (skipping `inbox/`) and update your memory with each domain and a brief charter summary. Done when memory holds a summary for each current domain and none for a removed domain.
 #+end_src
@@ -958,7 +958,7 @@ Process each top-level heading (ITEM) in the capture file one at a time. Unsure 
 6. Using step 3's headings, pick TARGET heading (or top level).
 7. Reference with only title+body, no `inbox/` file, and non-top-level TARGET -> `scripts/captures.sh apply` `inline_note` (`<title>: <body>` at bottom of TARGET's body) and archive ITEM. Otherwise -> Set a priority `none` (if set), then file ITEM with `scripts/file-capture.sh <title> <target-file> [--target-heading <TARGET>] [--tag <tag>]...` (tags from steps 4-5). Done.
 
-After the last ITEM, message Tactician to run decide-next-actions for each domain where a filing reported `notify_tactician=yes`, adding to the message: "Ask the ruler directly in your own chat if you need input." Every filing `notify_tactician=no`, or nothing filed with `file-capture.sh` -> skip Tactician.
+After the last ITEM, message Tactician to run prioritize for each domain where a filing reported `notify_tactician=yes`, adding to the message: "Ask the ruler directly in your own chat if you need input." Every filing `notify_tactician=no`, or nothing filed with `file-capture.sh` -> skip Tactician.
 #+end_src
 *** process-inbox
 **** name
@@ -1204,6 +1204,7 @@ Required. Fixed instructions the bot sees every turn.
 
   Run prioritize, manage-endeavors, decide-next-actions, or weekly-review on request.
 
+  Done with prioritize -> run decide-next-actions for the same domains.
   Done with decide-next-actions -> message Vizier to run map-dependencies for the same domains.
   When only `rg` fits for searching org content, deduplicate matching lines (`rg -n ... | sort -u`).
 #+end_src
