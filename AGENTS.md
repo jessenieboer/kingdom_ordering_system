@@ -4,7 +4,7 @@ Skills and Grok Bot definitions that map kingdom concepts to implementations. Je
 
 ## Editing
 
-- File open in Jesse's Emacs (`(find-buffer-visiting "<abs path>")` is non-nil via `emacsclient --eval`) -> edit and save it through `emacsclient`, once `(buffer-modified-p …)` is nil; modified -> stop and ask Jesse.
+- File open in Jesse's Emacs (`(find-buffer-visiting "<abs path>")` is non-nil via `emacsclient --eval`) -> edit and save it through `emacsclient`, once `(buffer-modified-p …)` is nil and `(verify-visited-file-modtime buf)` is true; modified or stale -> stop and ask Jesse. Prefer targeted block edits (`replace-org-block.sh`) over whole-file replacement.
 - edit files in place; do not back up
 - Edit the org source, never a tangled output (`bots/*.json`). In `bots/grok_bots.org`, named blocks that expand `<<refs>>` need `:noweb yes`; bot blocks carry a `:json` header
 - per-bot skills live in `bots/grok_bots.org`, not skills/
@@ -18,6 +18,11 @@ Skills and Grok Bot definitions that map kingdom concepts to implementations. Je
 ## Environment
 
 - The nixos host has no `python3`; use `rg`, `sed`, or `awk`.
+- `shellcheck` is not on `PATH` on `nixos`; lint script copies on the Grok Bot computer instead.
+
+## Staging
+
+- Stage files transferred from the Grok Bot computer to `nixos` in `.devenv/kos-staging/` in this repo, which `.gitignore` already ignores (`.devenv*`). Transfers there succeed reliably, unlike `/tmp`. Delete the staged files after syncing them into place.
 
 ## Tools
 

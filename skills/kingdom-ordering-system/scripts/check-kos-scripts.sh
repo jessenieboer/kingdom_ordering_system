@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Verification gate for KOS scripts: syntax, shellcheck, executable bit, clean kos-root.
-# Usage: check-kos-scripts.sh [--kos-root DIR] [--no-git] [SCRIPT ...]
+# Usage: check-kos-scripts.sh [--kos-root DIR] [--no-git] [SCRIPT-OR-DIR ...]
 # Checks every *.sh in this script's directory (kingdom-ordering-system/scripts/),
-# plus any SCRIPT arguments. scripts/lib/*.sh are sourced helpers and are not
+# plus any SCRIPT arguments. A DIR argument adds every *.sh directly inside DIR
+# (non-recursive, so DIR/lib/ helpers are skipped); a DIR named lib adds only its
+# executable *.sh files. scripts/lib/*.sh are sourced helpers and are not
 # checked for the executable bit; shellcheck -x still follows them.
 # Git check: git -C DIR status --porcelain must be empty. DIR defaults to
 # /workspace/jessenieboer. Skipped with --no-git, or when DIR is not a git repo.
@@ -11,7 +13,7 @@
 set -Eeuo pipefail
 
 usage() {
-  printf '%s\n' "Usage: check-kos-scripts.sh [--kos-root DIR] [--no-git] [SCRIPT ...]" >&2
+  printf '%s\n' "Usage: check-kos-scripts.sh [--kos-root DIR] [--no-git] [SCRIPT-OR-DIR ...]" >&2
 }
 
 kos_root=/workspace/jessenieboer
@@ -62,17 +64,37 @@ for f in "$script_dir"/*.sh; do
 done
 shopt -u nullglob
 
-for f in "${extra[@]}"; do
-  if [[ ! -f $f ]]; then
-    printf 'check-kos-scripts.sh: no such script: %s\n' "$f" >&2
-    exit 2
-  fi
-  abs=$(cd "$(dirname "$f")" && pwd -P)/$(basename "$f")
-  dup=0
+add_script() {
+  local abs=$1 dup=0 s
   for s in "${scripts[@]}"; do
     if [[ $s == "$abs" ]]; then dup=1; break; fi
   done
   if [[ $dup -eq 0 ]]; then scripts+=("$abs"); fi
+}
+
+for f in "${extra[@]}"; do
+  if [[ -d $f ]]; then
+    dir_abs=$(cd "$f" && pwd -P)
+    found=0
+    shopt -s nullglob
+    for g in "$dir_abs"/*.sh; do
+      if [[ $(basename "$dir_abs") == lib && ! -x $g ]]; then continue; fi
+      add_script "$g"
+      found=1
+    done
+    shopt -u nullglob
+    if [[ $found -eq 0 ]]; then
+      printf 'check-kos-scripts.sh: no *.sh scripts in directory: %s\n' "$f" >&2
+      exit 2
+    fi
+    continue
+  fi
+  if [[ ! -f $f ]]; then
+    printf 'check-kos-scripts.sh: no such script or directory: %s\n' "$f" >&2
+    exit 2
+  fi
+  abs=$(cd "$(dirname "$f")" && pwd -P)/$(basename "$f")
+  add_script "$abs"
 done
 
 if [[ ${#scripts[@]} -eq 0 ]]; then

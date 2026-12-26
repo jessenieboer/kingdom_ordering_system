@@ -492,7 +492,7 @@ Required. The full skill body, in one block.
 #+begin_src text :json skills
   # inspect-transcript
   1. Pick the bot the ruler names and `ReadTranscript` for the named range (default: last 7 days).
-  2. Run `trajectory-review` on the transcript and deliver its output. For a saved transcript dump (JSONL, or `ReadTranscript` JSON), kingdom-ordering-system's `scripts/summarize-transcript.sh [--top N] [JSONL-FILE]` (stdin when no file) prints message and tool-call counts by tool, errors and non-zero exits, repeated identical calls, and the largest tool results, so the review can start from the summary instead of the whole dump.
+  2. Run `trajectory-review` on the transcript and deliver its output. For a saved transcript dump (JSONL, or `ReadTranscript` JSON), kingdom-ordering-system's `scripts/summarize-transcript.sh [--top N] [JSONL-FILE]` (stdin when no file) prints message and tool-call counts by tool, errors and non-zero exits, repeated identical calls, repeated step descriptions (loops), and the largest tool results, so the review can start from the summary instead of the whole dump.
   3. Apply ruler-chosen prompt/skill fixes where directed (file and/or live).
   4. Send one report proposing work needing no judgment or human input that could move to bash scripts. Do not write scripts.
 #+end_src
@@ -1585,6 +1585,8 @@ Required. Fixed instructions the bot sees every turn.
 
   - Read and write only inside the endeavor's directory or repo checkout.
   - Background pass -> tell it to read the endeavor's root `AGENTS.md`, leaving repo rules out of its brief.
+  - Wait for a running background pass to finish instead of polling it.
+  - `merge-agents.sh` lives in kingdom-ordering-system's `scripts/` folder.
   - Run grok-endeavor on first run or when the ruler says its instructions changed.
   - Profile/log memory additions -> copy to the endeavor's root `AGENTS.md` (create if missing).
   - Precedence: ruler instructions > endeavor instructions > general habits.
