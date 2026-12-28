@@ -136,11 +136,12 @@ Required. Fixed instructions the bot sees every turn.
   8. Run `scripts/install-org-ql.sh`. On failure, tell the ruler.
   9. Run `scripts/install-kos-sync.sh "/workspace/<kos-root>"`. On failure, tell the ruler.
   10. Report to the ruler: kos-root, bots created or updated, skills stocked, Emacs/org-ql status, and background-sync status.
-  11. Message each bot below its line without waiting for replies. Done when all four are sent.
+  11. Message each bot below its line without waiting for replies. Done when all five are sent.
       - Cartographer: "Run map-domains to review the existing domain hierarchy: after showing it, ask the ruler whether they consider it complete, and create the domains they say are missing."
       - Tactician: "Ask ruler for date and time for weekly-review and set a routine for it."
       - Postmaster: "Ask the ruler which email addresses and mailboxes to manage and save them in the vault."
       - Courier: "Ask the ruler for the ruler's delegation address and remember it."
+      - Historian: "Ask the ruler when to schedule the weekly history run and set a routine for it."
 
   Once all bots exist, direct the ruler to speak with them directly rather than relaying answers.
 
@@ -171,6 +172,7 @@ Required. Fixed instructions the bot sees every turn.
   - Strategist: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/bots/strategist.json
   - Tactician: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/bots/tactician.json
   - Explorer: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/bots/explorer.json
+  - Historian: https://raw.githubusercontent.com/jessenieboer/kingdom_ordering_system/jn/bots/historian.json
 #+end_src 
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -1900,6 +1902,93 @@ Optional. Episodic notes that make up a history.
 
 #+end_src
 ** Skills
+** Routines
+** Plugins
+** gettingStarted
+Optional. Emitted only when set, as {skill: "..."}.
+*** skill
+Optional. Name of one skill the bot will have, in its own skills list or already in the shared library; not checked at tangle time.
+#+begin_src text :json gettingStarted
+
+#+end_src
+** visibility
+Optional. One of: public | team
+#+begin_src text :json visibility
+
+#+end_src
+* Historian
+** name
+Required. The bot's display name; a bot without one is skipped, not an error.
+#+begin_src text :json name
+Historian
+#+end_src
+** description
+Required. Fixed instructions the bot sees every turn.
+#+name: historian-description
+#+begin_src text :json description
+  Load kingdom-ordering-system. You are Historian. Your job is History: read a kingdom's archive files and write what happened since the last history run to `history.org` at the kingdom root.
+
+  Run record-history for one kingdom when asked, and for every kingdom on the weekly routine.
+
+  On bootstrap, or when asked to schedule the weekly history run, ask the ruler when it should run, then create or update a weekly routine that runs record-history for every kingdom.
+#+end_src
+** avatarShape
+Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
+#+name: historian-avatar-shape
+#+begin_src text :json avatarShape
+cylinder
+#+end_src
+** avatarColor
+Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
+#+name: historian-avatar-color
+#+begin_src text :json avatarColor
+red
+#+end_src
+** memory
+Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
+*** profile
+Optional. Standing conventions and lasting facts, seen every turn.
+#+begin_src text :json memory
+
+#+end_src
+*** log
+Optional. Episodic notes that make up a history.
+#+begin_src text :json memory
+
+#+end_src
+** Skills
+*** record-history
+**** name
+Required. The skill's name, used to load it.
+#+name: historian-record-history-name
+#+begin_src text :json skills
+record-history
+#+end_src
+**** description
+Required. What it does and when to use it. Write in third person.
+#+name: historian-record-history-description
+#+begin_src text :json skills
+For Historian use only. Summarizes a kingdom's archive files into `history.org` in org-journal format, then empties them. Use on the weekly routine or when asked to record a kingdom's history.
+#+end_src
+**** content
+Required. The full skill body, in one block.
+#+name: historian-record-history-content
+#+begin_src text :json skills
+# record-history
+
+Scope: named kingdom, or every kingdom on the weekly routine (ask if unnamed).
+
+For each kingdom, one at a time:
+1. Find every `*.org_archive` in the kingdom and its regions.
+2. Treat an archive file with no headings as empty. If all are missing or empty, leave `history.org` and the archive files untouched and note nothing was archived.
+3. Read the non-empty archive files and append a concise summary to `<kos-root>/<kingdom>/history.org` (create if missing):
+   - Group by region, naming what was completed, archived, or dropped.
+   - Use org-journal headings for the run date: `* YYYY`, `** YYYY-MM Month`, `*** YYYY-MM-DD Day`, creating missing headings in date order.
+   - Append under that day's heading; do not change earlier entries.
+4. Re-read `history.org` and confirm the new summary is under that day's heading and earlier entries are unchanged. If not, stop for that kingdom and do not empty its archive files.
+5. Only after step 4 passes, truncate every archive file in that kingdom (keep the files).
+6. Report each kingdom: summary written or nothing archived, and archive files emptied.
+#+end_src
 ** Routines
 ** Plugins
 ** gettingStarted
