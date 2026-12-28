@@ -482,5 +482,148 @@ chmod +x "${work}/fakebin/install"
 assert_rc "install-kos-sync exits 1 when sync is not running" 1 env HOME="${ih}" PATH="${work}/fakebin:${PATH}" "${scripts}/install-kos-sync.sh" "${work}"
 
 
+
+# --- 23. kos-sync.sh conflict policy and commit message ---
+sy="${work}/sync"
+mkdir -p "${sy}/bin"
+printf '#!/usr/bin/env bash\nexit 0\n' > "${sy}/bin/notify-send"
+chmod +x "${sy}/bin/notify-send"
+export GIT_AUTHOR_NAME=kos-test GIT_AUTHOR_EMAIL=kos-test@localhost GIT_COMMITTER_NAME=kos-test GIT_COMMITTER_EMAIL=kos-test@localhost
+
+# sync_setup NAME: bare origin plus a local and an other clone on main, with base files.
+sync_setup() {
+  local d="${sy}/$1"
+  mkdir -p "${d}"
+  git -c init.defaultBranch=main init -q --bare "${d}/origin.git"
+  git clone -q "${d}/origin.git" "${d}/seed" 2> /dev/null
+  (
+    cd "${d}/seed"
+    printf 'base\n' > conflict.txt
+    printf 'base\n' > moddel.txt
+    printf 'base\n' > delmod.txt
+    printf 'base\n' > keep.txt
+    git add -A && git commit -q -m init && git push -q origin HEAD:main
+  )
+  git clone -q -b main "${d}/origin.git" "${d}/local" 2> /dev/null
+  git clone -q -b main "${d}/origin.git" "${d}/other" 2> /dev/null
+}
+
+# sync_remote NAME CMD...: commit CMD's changes in the other clone and push them to origin.
+sync_remote() {
+  local d="${sy}/$1"
+  shift
+  ( cd "${d}/other" && "$@" && git add -A && git commit -q -m remote && git push -q origin main )
+}
+
+# sync_run NAME [VAR=VALUE ...]: run one kos-sync cycle on the local clone.
+sync_run() {
+  local d="${sy}/$1"
+  shift
+  env PATH="${sy}/bin:${PATH}" KOS_SYNC_STATE="${d}/state" "$@" "${scripts}/kos-sync.sh" once "${d}/local" > "${d}/out" 2> "${d}/err"
+}
+
+sync_content() { cat "$1" 2> /dev/null || printf 'MISSING'; }
+
+sync_pushed() {
+  local d="${sy}/$1/local"
+  git -C "${d}" fetch -q origin
+  [[ $(git -C "${d}" rev-parse HEAD) == "$(git -C "${d}" rev-parse origin/main)" ]] && [[ -z $(git -C "${d}" status --porcelain) ]]
+}
+
+sync_no_rebase() {
+  local gd
+  gd=$(git -C "${sy}/$1/local" rev-parse --absolute-git-dir)
+  [[ ! -e "${gd}/rebase-merge" && ! -e "${gd}/rebase-apply" ]]
+}
+
+# Content conflict on conflict.txt; local also adds local-only.txt, remote adds remote-only.txt.
+sync_content_conflict() {
+  sync_setup "$1"
+  ( cd "${sy}/$1/local" && printf 'local\n' > conflict.txt && printf 'lo\n' > local-only.txt )
+  sync_remote "$1" bash -c 'printf "remote\n" > conflict.txt; printf "ro\n" > remote-only.txt'
+}
+
+sync_content_conflict cl
+sync_run cl
+assert_eq "kos-sync default policy keeps local side of content conflict" "$(sync_content "${sy}/cl/local/conflict.txt")" "local"
+assert_eq "kos-sync default policy keeps non-conflicting local change" "$(sync_content "${sy}/cl/local/local-only.txt")" "lo"
+assert_eq "kos-sync default policy takes non-conflicting remote change" "$(sync_content "${sy}/cl/local/remote-only.txt")" "ro"
+sync_pushed cl && ok "kos-sync default policy pushes resolved result" || bad "kos-sync default policy pushes resolved result"
+
+sync_content_conflict cr
+sync_run cr KOS_SYNC_CONFLICT_POLICY=remote
+assert_eq "kos-sync remote policy keeps remote side of content conflict" "$(sync_content "${sy}/cr/local/conflict.txt")" "remote"
+assert_eq "kos-sync remote policy keeps non-conflicting local change" "$(sync_content "${sy}/cr/local/local-only.txt")" "lo"
+assert_eq "kos-sync remote policy takes non-conflicting remote change" "$(sync_content "${sy}/cr/local/remote-only.txt")" "ro"
+sync_pushed cr && ok "kos-sync remote policy pushes resolved result" || bad "kos-sync remote policy pushes resolved result"
+
+sync_content_conflict ca
+sync_run ca KOS_SYNC_CONFLICT_POLICY=abort
+assert_contains "kos-sync abort policy logs CONFLICT" "${sy}/ca/state/sync.log" "CONFLICT: rebase onto origin/main aborted"
+assert_eq "kos-sync abort policy keeps local commit" "$(sync_content "${sy}/ca/local/conflict.txt")" "local"
+assert_eq "kos-sync abort policy keeps local commit message" "$(git -C "${sy}/ca/local" log -1 --format=%s)" "kos: sync"
+sync_no_rebase ca && ok "kos-sync abort policy leaves no rebase in progress" || bad "kos-sync abort policy leaves no rebase in progress"
+sync_pushed ca && bad "kos-sync abort policy does not push" || ok "kos-sync abort policy does not push"
+
+assert_rc "kos-sync rejects bad conflict policy" 2 env KOS_SYNC_STATE="${sy}/bp-state" KOS_SYNC_CONFLICT_POLICY=bogus "${scripts}/kos-sync.sh" once "${sy}"
+
+# modify/delete: local modifies moddel.txt, remote deletes it.
+sync_setup ml
+( cd "${sy}/ml/local" && printf 'localmod\n' > moddel.txt )
+sync_remote ml git rm -q moddel.txt
+sync_run ml KOS_SYNC_CONFLICT_POLICY=local
+assert_eq "kos-sync local policy keeps local modification over remote deletion" "$(sync_content "${sy}/ml/local/moddel.txt")" "localmod"
+assert_contains "kos-sync local policy logs modify/delete resolution" "${sy}/ml/state/sync.log" "resolved conflict (local wins): moddel.txt"
+sync_pushed ml && ok "kos-sync local policy pushes modify/delete resolution" || bad "kos-sync local policy pushes modify/delete resolution"
+
+sync_setup mr
+( cd "${sy}/mr/local" && printf 'localmod\n' > moddel.txt )
+sync_remote mr git rm -q moddel.txt
+sync_run mr KOS_SYNC_CONFLICT_POLICY=remote
+assert_eq "kos-sync remote policy keeps remote deletion over local modification" "$(sync_content "${sy}/mr/local/moddel.txt")" "MISSING"
+sync_pushed mr && ok "kos-sync remote policy pushes modify/delete resolution" || bad "kos-sync remote policy pushes modify/delete resolution"
+
+# delete/modify: local deletes delmod.txt, remote modifies it.
+sync_setup dl
+( cd "${sy}/dl/local" && git rm -q delmod.txt )
+sync_remote dl bash -c 'printf "remotemod\n" > delmod.txt'
+sync_run dl KOS_SYNC_CONFLICT_POLICY=local
+assert_eq "kos-sync local policy keeps local deletion over remote modification" "$(sync_content "${sy}/dl/local/delmod.txt")" "MISSING"
+sync_pushed dl && ok "kos-sync local policy pushes delete/modify resolution" || bad "kos-sync local policy pushes delete/modify resolution"
+
+sync_setup dr
+( cd "${sy}/dr/local" && git rm -q delmod.txt )
+sync_remote dr bash -c 'printf "remotemod\n" > delmod.txt'
+sync_run dr KOS_SYNC_CONFLICT_POLICY=remote
+assert_eq "kos-sync remote policy keeps remote modification over local deletion" "$(sync_content "${sy}/dr/local/delmod.txt")" "remotemod"
+sync_pushed dr && ok "kos-sync remote policy pushes delete/modify resolution" || bad "kos-sync remote policy pushes delete/modify resolution"
+
+# add/add: both sides add add.txt with different content.
+sync_setup al
+( cd "${sy}/al/local" && printf 'localadd\n' > add.txt )
+sync_remote al bash -c 'printf "remoteadd\n" > add.txt'
+sync_run al KOS_SYNC_CONFLICT_POLICY=local
+assert_eq "kos-sync local policy keeps local side of add/add conflict" "$(sync_content "${sy}/al/local/add.txt")" "localadd"
+sync_pushed al && ok "kos-sync local policy pushes add/add resolution" || bad "kos-sync local policy pushes add/add resolution"
+
+sync_setup aar
+( cd "${sy}/aar/local" && printf 'localadd\n' > add.txt )
+sync_remote aar bash -c 'printf "remoteadd\n" > add.txt'
+sync_run aar KOS_SYNC_CONFLICT_POLICY=remote
+assert_eq "kos-sync remote policy keeps remote side of add/add conflict" "$(sync_content "${sy}/aar/local/add.txt")" "remoteadd"
+sync_pushed aar && ok "kos-sync remote policy pushes add/add resolution" || bad "kos-sync remote policy pushes add/add resolution"
+
+# Commit message.
+sync_setup cm
+( cd "${sy}/cm/local" && printf 'changed\n' > keep.txt )
+sync_run cm KOS_SYNC_COMMIT_MSG="custom sync msg"
+assert_eq "kos-sync KOS_SYNC_COMMIT_MSG sets commit message" "$(git -C "${sy}/cm/local" log -1 --format=%s)" "custom sync msg"
+sync_pushed cm && ok "kos-sync custom commit message is pushed" || bad "kos-sync custom commit message is pushed"
+
+sync_setup cdflt
+( cd "${sy}/cdflt/local" && printf 'changed\n' > keep.txt )
+sync_run cdflt
+assert_eq "kos-sync default commit message" "$(git -C "${sy}/cdflt/local" log -1 --format=%s)" "kos: sync"
+
 printf '\nSUMMARY: %d passed, %d failed\n' "${pass}" "${fail}"
 [[ ${fail} -eq 0 ]]

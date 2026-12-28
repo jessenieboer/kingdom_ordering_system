@@ -1942,7 +1942,7 @@ cylinder
 Optional. One of: black brown red orange yellow green cyan blue violet magenta gray
 #+name: historian-avatar-color
 #+begin_src text :json avatarColor
-red
+brown
 #+end_src
 ** memory
 Optional. Stable facts, not changing ones. One fact per line, emitted as {content, kind}; kind is set only under a profile or log heading.
