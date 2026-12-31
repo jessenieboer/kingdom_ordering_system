@@ -336,7 +336,10 @@ Source: a URL, or a local folder containing `SKILL.md` plus the computer holding
 
 1. Validate `<skill-name>: <source>`. Bad format -> unresolved. Local path without a computer -> ask which computer; still none -> unresolved.
 2. Unresolved -> step 4. Fetch every file and subdirectory (from its computer if local). Resolve failure or missing `SKILL.md` -> unresolved.
-3. Save `SKILL.md` with `UpdateSkill` (scope `user`), passing verbatim `name`, `description`, and body (`UpdateSkill` drops other frontmatter; pass `id` if same-name skill exists). Write all other fetched files to `/home/box/agent-data/workflows/<skill>/` on the Grok Bot computer, preserving relative paths and executable bits.
+3. Install in this order:
+   1. Stage first: `/home/box/agent-data/workflows/kingdom-ordering-system/scripts/stage-skill.sh stage <source-dir> <skill-id>` (stages under `/workspace/.skill-staging/`, never `/tmp`). Use the existing skill's id, or `<skill-name>` for a new skill.
+   2. Call `UpdateSkill` (action `"write"`, scope `user`) with the printed `NAME` and `DESCRIPTION` and the `BODY_FILE` contents verbatim (`UpdateSkill` drops other frontmatter). When updating an existing skill, pass `id: "<skill-id>"` to avoid creating a `-2` duplicate.
+   3. After `UpdateSkill` succeeds, run `stage-skill.sh restore <skill-id>` to restore auxiliary files, preserving relative paths and executable bits. Leave `/home/box/agent-data/workflows/<skill-id>/` unchanged until `UpdateSkill` succeeds.
 4. Report installed or unresolved as `<skill>: <source>`.
 #+end_src
 *** stock-library
@@ -953,7 +956,7 @@ Process each top-level heading (ITEM) in the capture file one at a time. Unsure 
 - Refile = move to DESTINATION DOMAIN's benefits file under TARGET (or top level). Body names a file in `inbox/` -> ask where to move it and update the path in the body.
 
 1. Valuable to the ruler? No -> Archive ITEM. Done.
-2. Pick DESTINATION DOMAIN from memory (run `grok-kos` if missing/stale; still unclear -> ask).
+2. Pick DESTINATION DOMAIN from memory (run `grok-kos` if missing/stale; still unclear -> ask). If the ruler names a domain not in memory, run `scripts/domain.sh show <kos-root>` and update memory before falling back to a parent domain.
 3. List DESTINATION DOMAIN's headings via `scripts/outline.sh <file>` (level 1-2; add `--max-level N` or `--match <keyword>` to look deeper or narrow) (if not yet listed this run). Near-duplicate? Yes -> Archive ITEM. Done.
 4. Dated event independent of actions taken? Yes -> Set a date (`timestamp`; ask for missing args), then file ITEM at top level with `scripts/file-capture.sh <title> <target-file> --tag event`. Done.
 5. Physical, visible action moves it forward? No -> Tag `reference`.
@@ -1318,7 +1321,7 @@ Required. The full skill body, in one block.
 
   ## Set up
   1. Use given location/computer; else propose a directory or repo link and computer (reusing existing ones if they fit, else a new dir on the ruler's machine or under `/workspace`) until confirmed.
-  2. Create the directory, or use the existing directory/repo link.
+  2. Create the directory, or use the existing directory/repo link. Before creating or moving any directory under `/home/jessenieboer/endeavors` on `nixos`, verify `mountpoint -q /home/jessenieboer/endeavors`; if unmounted, stop and warn the ruler instead of writing to the internal drive.
   3. Set a property `endeavor` (per `kingdom-ordering-system`'s format) on the named benefit heading, or add a new top-level heading via Add a heading (ask domain and title).
 
   ## Retire
@@ -1347,7 +1350,7 @@ Required. The full skill body, in one block.
   # weekly-review
 
   For each kingdom, one at a time:
-  1. Query all `DONE` next actions and Archive each.
+  1. Run `scripts/domain-snapshot.sh` on the kingdom (it archives every `DONE` heading in one pass).
   2. Run `prioritize`.
   3. Run `manage-endeavors`.
   4. Run `decide-next-actions`.
@@ -1382,6 +1385,7 @@ Required. Fixed instructions the bot sees every turn.
   - Bot asks for who-where-when -> Query `'(todo "TODO")'` under that domain first; no match -> reply that there are no next actions yet and stop.
   - Bot-initiated run -> ask the ruler any questions directly, then reply to the asking bot once when done (`priority: false`).
   - Done with map-dependencies -> run who-where-when for the same domains.
+  - Creating or retiring endeavors belongs to Tactician (manage-endeavors); tell the ruler to ask Tactician.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star
@@ -1593,6 +1597,7 @@ Required. Fixed instructions the bot sees every turn.
   - Run grok-endeavor on first run or when the ruler says its instructions changed.
   - Profile/log memory additions -> copy to the endeavor's root `AGENTS.md` (create if missing).
   - Precedence: ruler instructions > endeavor instructions > general habits.
+  - On nixos, default PATH has no python3 (use POSIX shell/sed/awk), and verify file-write exit codes before sending your final reply.
 #+end_src
 ** avatarShape
 Optional. One of: blob pebble bean egg squircle tablet capsule cylinder hex gem crystal wedge shield dome arch cloud teardrop leaf square sparkle clover flower heart house star

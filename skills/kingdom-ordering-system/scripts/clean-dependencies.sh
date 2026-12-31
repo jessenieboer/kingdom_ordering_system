@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Deterministic pre-pass for map-dependencies steps 2 and 3.1 under one top-level.
-# Usage: clean-dependencies.sh KOS-ROOT TOP-LEVEL
+# Usage: clean-dependencies.sh [--issues-only] KOS-ROOT TOP-LEVEL
+# --issues-only omits todo records whose DEPENDENCIES field is "-" (open TODOs with no
+# dependencies); every other record is printed unchanged.
 # Output, one tab-separated record per line, paths relative to KOS-ROOT:
 #   archived<TAB>FILE<TAB>TITLE
 #   dropped<TAB>FILE<TAB>TITLE<TAB>ID<TAB>done|archived
@@ -17,8 +19,13 @@ shopt -s inherit_errexit
 # shellcheck source=lib/domain-common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/lib/domain-common.sh"
 
+issues_only=
+if [[ ${1:-} == --issues-only ]]; then
+  issues_only=1
+  shift
+fi
 if [[ $# -ne 2 ]]; then
-  printf '%s\n' "Usage: clean-dependencies.sh KOS-ROOT TOP-LEVEL" >&2
+  printf '%s\n' "Usage: clean-dependencies.sh [--issues-only] KOS-ROOT TOP-LEVEL" >&2
   exit 2
 fi
 
@@ -43,7 +50,7 @@ rel=${topdir#"${root}"}
 rel=${rel#/}
 [[ ${rel} != inbox && ${rel} != inbox/* ]] || fail "inbox is not a domain" 2
 
-export KOS_CLEAN_ROOT=${root} KOS_CLEAN_TOP=${topdir}
+export KOS_CLEAN_ROOT=${root} KOS_CLEAN_TOP=${topdir} KOS_CLEAN_ISSUES_ONLY=${issues_only}
 # shellcheck disable=SC2154 # lib_dir is set by lib/common.sh, sourced via lib/domain-common.sh
 emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
   (require (quote org))
@@ -103,9 +110,13 @@ emacs -Q --batch --load "${lib_dir}/org-heading.el" --eval '(progn
            (forward-line 1)))
         (nreverse out))))
   (defun kos-list-deps () (kos-dependencies))
+  (defvar kos-issues-only (not (string-empty-p (or (getenv "KOS_CLEAN_ISSUES_ONLY") ""))))
   (defun kos-emit (kind &rest fields)
-    (princ (mapconcat (function identity) (cons kind fields) "\t"))
-    (princ "\n"))
+    (unless (and kos-issues-only
+                 (string-equal kind "todo")
+                 (string-equal (or (car (last fields)) "-") "-"))
+      (princ (mapconcat (function identity) (cons kind fields) "\t"))
+      (princ "\n")))
   (condition-case err
       (let ((inhibit-message t)
             (top-files (kos-top-files))

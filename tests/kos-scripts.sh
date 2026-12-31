@@ -625,5 +625,115 @@ sync_setup cdflt
 sync_run cdflt
 assert_eq "kos-sync default commit message" "$(git -C "${sy}/cdflt/local" log -1 --format=%s)" "kos: sync"
 
+
+# --- 24. audit-todos.sh multi-file and directory mode ---
+atdir="${work}/auditmulti"
+mkdir -p "${atdir}/K/sub" "${atdir}/K/inbox" "${atdir}/K/.hidden"
+printf '* TODO Open one\n' > "${atdir}/K/K.org"
+printf '* TODO Sub task\n' > "${atdir}/K/sub/Sub.org"
+printf '* TODO Inbox item\n' > "${atdir}/K/inbox/captures.org"
+printf '* TODO Hist\n' > "${atdir}/K/history.org"
+printf '* TODO Archived\n' > "${atdir}/K/K.org_archive"
+printf '* TODO Hidden\n' > "${atdir}/K/.hidden/H.org"
+printf '* TODO Dotfile\n' > "${atdir}/K/.dot.org"
+"${scripts}/audit-todos.sh" "${atdir}/K/K.org" > "${work}/at-single.out"
+assert_contains "audit-todos single file keeps plain todo record" "${work}/at-single.out" $'todo\tOpen one\tOpen one\tworkers=--\tcontexts=--\tdates=--\tdeps=--\tmissing: worker, context, date'
+assert_not_contains "audit-todos single file omits file header" "${work}/at-single.out" $'file\t'
+"${scripts}/audit-todos.sh" "${atdir}/K" > "${work}/at-dir.out"
+assert_contains "audit-todos directory prints file header for K.org" "${work}/at-dir.out" $'file\t'"${atdir}/K/K.org"
+assert_contains "audit-todos directory recurses into subdirectory" "${work}/at-dir.out" $'file\t'"${atdir}/K/sub/Sub.org"
+assert_contains "audit-todos directory lists nested TODO" "${work}/at-dir.out" $'todo\tSub task\tSub task\t'
+assert_not_contains "audit-todos directory skips inbox" "${work}/at-dir.out" "captures.org"
+assert_not_contains "audit-todos directory skips history.org" "${work}/at-dir.out" "history.org"
+assert_not_contains "audit-todos directory skips archive files" "${work}/at-dir.out" "K.org_archive"
+assert_not_contains "audit-todos directory skips hidden directories" "${work}/at-dir.out" ".hidden"
+assert_not_contains "audit-todos directory skips hidden files" "${work}/at-dir.out" ".dot.org"
+"${scripts}/audit-todos.sh" "${atdir}/K/K.org" "${atdir}/K/sub/Sub.org" > "${work}/at-two.out"
+assert_contains "audit-todos two files print first file header" "${work}/at-two.out" $'file\t'"${atdir}/K/K.org"
+assert_contains "audit-todos two files print second file header" "${work}/at-two.out" $'file\t'"${atdir}/K/sub/Sub.org"
+"${scripts}/audit-todos.sh" "${atdir}/K/K.org" "${atdir}/K/K.org" > "${work}/at-dup.out"
+assert_eq "audit-todos duplicate file is audited once" "$(grep -c $'^file\t' "${work}/at-dup.out")" "1"
+assert_rc "audit-todos no arguments exits 2" 2 "${scripts}/audit-todos.sh"
+
+# --- 25. clean-dependencies.sh --issues-only ---
+ikr="${work}/ikos"
+"${scripts}/create-kos-root.sh" "${ikr}" > /dev/null
+"${scripts}/domain.sh" create "${ikr}" Work > /dev/null
+ifl="${ikr}/Work/Work.org"
+idone=$("${scripts}/add-heading.sh" "${ifl}" "Done Dep" --todo DONE --id)
+iopen=$("${scripts}/add-heading.sh" "${ifl}" "Open Dep" --todo TODO --priority C --id)
+"${scripts}/add-heading.sh" "${ifl}" "Blocked Task" --todo TODO --id > /dev/null
+"${scripts}/set-heading.sh" property "${ifl}" "Blocked Task" dependencies "${idone} ${iopen} missing-id" > /dev/null
+"${scripts}/clean-dependencies.sh" "${ikr}" Work > "${work}/cd-default.out"
+assert_contains "clean-deps default lists todo with no dependencies" "${work}/cd-default.out" $'todo\tWork/Work.org\tOpen Dep\t'
+# Fresh fixture so --issues-only sees the same starting state.
+ikr2="${work}/ikos2"
+"${scripts}/create-kos-root.sh" "${ikr2}" > /dev/null
+"${scripts}/domain.sh" create "${ikr2}" Work > /dev/null
+ifl2="${ikr2}/Work/Work.org"
+idone2=$("${scripts}/add-heading.sh" "${ifl2}" "Done Dep" --todo DONE --id)
+iopen2=$("${scripts}/add-heading.sh" "${ifl2}" "Open Dep" --todo TODO --priority C --id)
+"${scripts}/add-heading.sh" "${ifl2}" "Blocked Task" --todo TODO --id > /dev/null
+"${scripts}/set-heading.sh" property "${ifl2}" "Blocked Task" dependencies "${idone2} ${iopen2} missing-id" > /dev/null
+"${scripts}/clean-dependencies.sh" --issues-only "${ikr2}" Work > "${work}/cd-issues.out"
+assert_contains "clean-deps --issues-only keeps unresolved issue" "${work}/cd-issues.out" $'unresolved\tWork/Work.org\tBlocked Task\tmissing-id'
+assert_contains "clean-deps --issues-only keeps todo that has dependencies" "${work}/cd-issues.out" $'todo\tWork/Work.org\tBlocked Task\t'
+assert_not_contains "clean-deps --issues-only omits todo with no dependencies" "${work}/cd-issues.out" $'todo\tWork/Work.org\tOpen Dep\t'
+assert_contains "clean-deps --issues-only still archives DONE" "${work}/cd-issues.out" $'archived\tWork/Work.org\tDone Dep'
+assert_rc "clean-deps --issues-only after kos-root exits 2" 2 "${scripts}/clean-dependencies.sh" "${ikr2}" Work --issues-only
+
+# --- 26. stage-skill.sh ---
+export KOS_SKILL_STAGING_ROOT="${work}/skill-staging"
+ssrc="${work}/stage-src"
+mkdir -p "${ssrc}/refs" "${ssrc}/scripts"
+cat > "${ssrc}/SKILL.md" << 'EOF'
+---
+name: "demo-skill"
+description: "A demo skill."
+---
+# demo-skill
+
+Body line.
+EOF
+printf 'aux\n' > "${ssrc}/refs/note.md"
+printf '#!/bin/sh\necho hi\n' > "${ssrc}/scripts/run.sh"
+chmod 755 "${ssrc}/scripts/run.sh"
+ss_id="kos-scripts-stage-skill-test"
+"${scripts}/stage-skill.sh" stage "${ssrc}" "${ss_id}" > "${work}/ss-stage.out"
+assert_contains "stage-skill stage prints staging dir" "${work}/ss-stage.out" "STAGING_DIR=${KOS_SKILL_STAGING_ROOT}/${ss_id}"
+assert_contains "stage-skill stage prints body file" "${work}/ss-stage.out" "BODY_FILE=${KOS_SKILL_STAGING_ROOT}/${ss_id}.body.md"
+assert_contains "stage-skill stage counts auxiliary files" "${work}/ss-stage.out" "AUX_COUNT=2"
+assert_contains "stage-skill stage prints name" "${work}/ss-stage.out" "NAME=demo-skill"
+assert_contains "stage-skill stage prints description" "${work}/ss-stage.out" "DESCRIPTION=A demo skill."
+assert_eq "stage-skill body drops frontmatter" "$(cat "${KOS_SKILL_STAGING_ROOT}/${ss_id}.body.md")" $'# demo-skill\n\nBody line.'
+assert_eq "stage-skill stages auxiliary file" "$(cat "${KOS_SKILL_STAGING_ROOT}/${ss_id}/refs/note.md")" "aux"
+assert_eq "stage-skill keeps auxiliary executable bit" "$(stat -c '%a' "${KOS_SKILL_STAGING_ROOT}/${ss_id}/scripts/run.sh")" "755"
+assert_rc "stage-skill rejects invalid skill id" 2 "${scripts}/stage-skill.sh" stage "${ssrc}" '../evil'
+mkdir -p "${work}/stage-empty"
+assert_rc "stage-skill missing SKILL.md exits 2" 2 "${scripts}/stage-skill.sh" stage "${work}/stage-empty" "${ss_id}-empty"
+mkdir -p "${work}/stage-nofm"
+printf '# no frontmatter\n' > "${work}/stage-nofm/SKILL.md"
+assert_rc "stage-skill missing frontmatter exits 2" 2 "${scripts}/stage-skill.sh" stage "${work}/stage-nofm" "${ss_id}-nofm"
+assert_rc "stage-skill missing command exits 2" 2 "${scripts}/stage-skill.sh"
+swf="${work}/stage-workflows"
+mkdir -p "${swf}/${ss_id}"
+printf 'installed skill md\n' > "${swf}/${ss_id}/SKILL.md"
+"${scripts}/stage-skill.sh" restore "${ss_id}" "${swf}" > "${work}/ss-restore.out"
+assert_contains "stage-skill restore reports restored count" "${work}/ss-restore.out" $'restored\t2\t'"${swf}/${ss_id}"
+assert_eq "stage-skill restore leaves installed SKILL.md unchanged" "$(cat "${swf}/${ss_id}/SKILL.md")" "installed skill md"
+assert_eq "stage-skill restore copies auxiliary file" "$(cat "${swf}/${ss_id}/refs/note.md")" "aux"
+assert_eq "stage-skill restore preserves executable bit" "$(stat -c '%a' "${swf}/${ss_id}/scripts/run.sh")" "755"
+if [[ ! -e "${KOS_SKILL_STAGING_ROOT}/${ss_id}" && ! -e "${KOS_SKILL_STAGING_ROOT}/${ss_id}.body.md" ]]; then
+  ok "stage-skill restore removes staging directory and body file"
+else
+  bad "stage-skill restore removes staging directory and body file"
+fi
+assert_rc "stage-skill restore missing staging exits 1" 1 "${scripts}/stage-skill.sh" restore "${ss_id}" "${swf}"
+if grep -Fq python3 "${scripts}/stage-skill.sh"; then
+  bad "stage-skill.sh does not use python3"
+else
+  ok "stage-skill.sh does not use python3"
+fi
+unset KOS_SKILL_STAGING_ROOT
 printf '\nSUMMARY: %d passed, %d failed\n' "${pass}" "${fail}"
 [[ ${fail} -eq 0 ]]
